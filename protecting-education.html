@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Application Process | Selective College Database</title>
+    <link rel="stylesheet" href="style.css">
+    </head>
+<body style="overflow-y: auto;"> <div id="super-nav">
+        <a href="index.html" style="text-decoration: none;">
+            <h1 id="logo-title">Where to Go, Selective College Database</h1>
+        </a>
+        <div class="super-nav-links">
+            <a href="index.html" class="super-link">Map</a>
+            <a href="application-process.html" class="super-link">The Application Process</a>
+            <a href="dorm-essentials.html" class="super-link">Dorm Essentials</a>
+            <a href="protecting-education.html" class="super-link active">Protecting Education</a>
+        </div>
+    </div>
+
+<div class="content-page white-section" style="max-width: 1100px;">
+        <h2 class="editorial-title">Protecting Education</h2>
+        <p class="editorial-subtitle">News, policy updates, and my personal takes on the future of higher education.</p>
+
+        <div class="news-grid">
+            
+            <div class="news-article featured-article">
+                <img src="https://via.placeholder.com/800x400?text=Featured+Story+Image" alt="Featured News" class="article-img">
+                <div class="article-preview">
+                    <span class="news-tag">Breaking Policy</span>
+                    <h3 class="article-headline">The Future of Standardized Testing in Admissions</h3>
+                    <p class="article-excerpt">With many top-tier universities extending their test-optional policies, what does this mean for the next generation of applicants?</p>
+                </div>
+                
+                <div class="hidden-take">
+                    <p>Here is my full take on the standardized testing situation.</p>
+                    <p>While test-optional sounds great in theory, it actually puts much more pressure on your GPA and AP scores. If you are a strong test-taker, submitting an SAT score is still one of the best ways to stand out in a crowded applicant pool.</p>
+                </div>
+                <div class="hidden-link">https://www.nytimes.com</div> </div>
+
+            <div class="news-article">
+                <img src="https://via.placeholder.com/400x300?text=Story+2+Image" alt="News 2" class="article-img">
+                <div class="article-preview">
+                    <span class="news-tag">Financial Aid</span>
+                    <h3 class="article-headline">FAFSA Delays Cause Panic Among Seniors</h3>
+                    <p class="article-excerpt">The rollout of the new simplified FAFSA has been riddled with glitches...</p>
+                </div>
+                <div class="hidden-take">
+                    <p>My take: Don't panic, but don't delay. Every single college knows about the FAFSA issues because they are dealing with it too. Keep an eye on your portals and communicate with the financial aid offices directly if your deadlines are approaching.</p>
+                </div>
+                <div class="hidden-link">https://www.wsj.com</div>
+            </div>
+
+            <div class="news-article">
+                <img src="https://via.placeholder.com/400x300?text=Story+3+Image" alt="News 3" class="article-img">
+                <div class="article-preview">
+                    <span class="news-tag">Campus Life</span>
+                    <h3 class="article-headline">Universities Crack Down on Free Speech Protests</h3>
+                    <p class="article-excerpt">Recent events have sparked a nationwide debate on the limits of expression on campus.</p>
+                </div>
+                <div class="hidden-take">
+                    <p>When choosing a college, it is more important than ever to look at their administrative track record regarding student organizations and speech...</p>
+                </div>
+                <div class="hidden-link">https://www.washingtonpost.com</div>
+            </div>
+
+        </div> </div> <div id="article-modal" class="modal-overlay">
+        <div class="editorial-modal-content">
+            <button id="close-article-btn" class="close-modal-btn">✖</button>
+            <span id="modal-tag" class="news-tag"></span>
+            <h2 id="modal-headline" class="editorial-headline"></h2>
+            <img id="modal-image" src="" alt="Story Image">
+            
+            <div class="modal-body">
+                <h4>My Take:</h4>
+                <div id="modal-take-content"></div> 
+            </div>
+            
+            <a id="modal-source-link" href="#" target="_blank" class="source-btn">Read the Original Story</a>
+        </div>
+    </div>
+    </div> <footer class="site-footer">
+        <div class="footer-container">
+            
+            <div class="footer-brand">
+                <h3>Where to Go</h3>
+                <p>Selective College Database</p>
+            </div>
+            
+            <div class="footer-links">
+                <a href="index.html">Map</a>
+                <a href="application-process.html">The Application Process</a>
+                <a href="dorm-essentials.html">Dorm Essentials</a>
+                <a href="protecting-education.html">Protecting Education</a>
+            </div>
+            
+            <div class="footer-social">
+                <a href="#" target="_blank" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </a>
+                <a href="#" aria-label="Email">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                </a>
+            </div>
+
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 Where to Go. All rights reserved.</p>
+        </div>
+    </footer>
+<script>
+        const articles = document.querySelectorAll('.news-article');
+        const modal = document.getElementById('article-modal');
+        const closeBtn = document.getElementById('close-article-btn');
+
+        // Modal elements to be filled
+        const modalTag = document.getElementById('modal-tag');
+        const modalHeadline = document.getElementById('modal-headline');
+        const modalImage = document.getElementById('modal-image');
+        const modalTakeContent = document.getElementById('modal-take-content');
+        const modalSourceLink = document.getElementById('modal-source-link');
+
+        // When any article is clicked...
+        articles.forEach(article => {
+            article.addEventListener('click', function() {
+                // 1. Extract the data from the clicked article
+                let tag = this.querySelector('.news-tag').innerText;
+                let headline = this.querySelector('.article-headline').innerText;
+                let imgSrc = this.querySelector('.article-img').src;
+                let takeHTML = this.querySelector('.hidden-take').innerHTML;
+                let sourceUrl = this.querySelector('.hidden-link').innerText;
+
+                // 2. Inject that data into the pop-up modal
+                modalTag.innerText = tag;
+                modalHeadline.innerText = headline;
+                modalImage.src = imgSrc;
+                modalTakeContent.innerHTML = takeHTML;
+                modalSourceLink.href = sourceUrl;
+
+                // 3. Show the modal
+                modal.classList.add('active');
+            });
+        });
+
+        // Close logic
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // Close if the user clicks the dark background overlay
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
+</body>
+</html>

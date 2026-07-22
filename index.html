@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US College Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+<div id="super-nav">
+        <a href="index.html" style="text-decoration: none;">
+            <h1 id="logo-title">Where to Go, Selective College Database</h1>
+        </a>
+        
+        <div class="super-nav-links">
+            <a href="index.html" class="super-link active">Map</a>
+            <a href="application-process.html" class="super-link">The Application Process</a>
+            <a href="dorm-essentials.html" class="super-link">Dorm Essentials</a>
+            <a href="protecting-education.html" class="super-link">Protecting Education</a>
+        </div>
+    </div>
+<div id="top-nav">
+        <div class="search-group">
+            <input type="text" id="college-search" placeholder="Find Your College...">
+            <button id="search-btn">🔍</button>
+            <button id="reset-search-btn">✖</button>
+        </div>
+        
+        <div class="dropdown">
+            <button id="state-dropdown-btn" class="dropbtn">State ▾</button>
+            <div id="state-dropdown-content" class="dropdown-content"></div>
+        </div>
+
+        <div class="dropdown">
+            <button id="setting-dropdown-btn" class="dropbtn"> Setting ▾</button>
+            <div id="setting-dropdown-content" class="dropdown-content"></div>
+        </div>
+
+        <div class="dropdown">
+            <button id="size-dropdown-btn" class="dropbtn">Size ▾</button>
+            <div id="size-dropdown-content" class="dropdown-content"></div>
+        </div>
+
+        <div class="dropdown">
+            <button id="aid-dropdown-btn" class="dropbtn">Need Based Aid ▾</button>
+            <div id="aid-dropdown-content" class="dropdown-content"></div>
+        </div>
+
+        <div class="dropdown">
+            <button id="acceptance-dropdown-btn" class="dropbtn">Acceptance Rate ▾</button>
+            <div id="acceptance-dropdown-content" class="dropdown-content"></div>
+        </div>
+
+        <div class="dropdown">
+            <button id="type-dropdown-btn" class="dropbtn">Public/Private ▾</button>
+            <div id="type-dropdown-content" class="dropdown-content"></div>
+        </div>
+
+        <div class="dropdown">
+            <button id="more-filters-btn" class="dropbtn">☰ More</button>
+            
+            <div id="more-filters-content" class="hamburger-panel">
+                
+                <div class="hamburger-header">
+                    <h3>More Filters</h3>
+                </div>
+
+                <div class="hamburger-scroll-area">
+                    
+                    <div class="flat-filter-section">
+                        <div class="flat-filter-header">
+                            <h4 class="flat-filter-title">Gender</h4>
+                            <button class="flat-reset-btn" id="reset-gender">Reset ↩</button>
+                        </div>
+                        <div id="gender-dropdown-content" class="flat-filter-content">
+                            </div>
+                    </div>
+                    <div class="flat-filter-section">
+                        <div class="flat-filter-header">
+                            <h4 class="flat-filter-title">HBCU</h4>
+                            <button class="flat-reset-btn" id="reset-hbcu">Reset ↩</button>
+                        </div>
+                        <div id="hbcu-dropdown-content" class="flat-filter-content">
+                            </div>
+                    </div>
+                    <div class="flat-filter-section">
+                        <div class="flat-filter-header">
+                            <h4 class="flat-filter-title">Athletic Division</h4>
+                            <button class="flat-reset-btn" id="reset-athletic">Reset ↩</button>
+                        </div>
+                        <div id="athletic-dropdown-content" class="flat-filter-content">
+                            </div>
+                    </div>
+                    </div>
+                    
+                </div>
+        </div>
+
+<div class="right-nav-buttons">
+            <button id="nav-tile-btn" class="fav-box-btn" title="Toggle Grid View">
+                <svg id="grid-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <svg id="map-icon" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+            </button>
+
+            <button id="nav-favorites-btn" class="fav-box-btn">
+                <span class="heart-icon">♥</span>
+            </button>
+        </div>
+    </div> <div id="tile-view-panel">
+        <div id="tile-grid" class="tile-grid">
+            </div>
+    </div>
+
+<div id="email-popup" class="email-popup">
+        <button id="close-email-popup" class="close-popup-btn">✖</button>
+        <h4>Join Our Newsletter</h4>
+        <p>Sign up to our email list to learn more about the best colleges in America</p>
+        
+        <form id="email-form" action="https://splitforms.com/api/submit" method="POST">
+            <input type="hidden" name="access_key" value="196a4c6546a04087b5b39809a4f1b8f1">
+            <input type="checkbox" name="botcheck" style="display:none">
+            
+            <div class="form-input-group">
+                <input type="email" name="email" id="email-input" placeholder="Your email" required>
+                <button type="submit" id="email-submit-btn">Subscribe</button>
+            </div>
+        </form>
+    </div>
+    <div id="promo-popup" class="email-popup hidden">
+        <button id="close-promo-popup" class="close-popup-btn">✖</button>
+        <h4>TestMasters</h4>
+        <p>A guaranteed increase of 200 points on SAT or increase of 4 points on ACT</p>
+        
+        <a href="https://www.testmasters.com/coupon/CP433" target="_blank" id="promo-btn">Click to save $25</a>
+    </div>
+
+    <div id="map"></div>
+
+    <div id="side-panel">
+        <button id="close-panel">✖</button>
+
+        
+        <div id="slideshow-container">
+            <button id="prev-arrow" class="slide-arrow">&#10094;</button>
+            
+            <img id="panel-image" src="" alt="College Photo">
+            
+            <button id="next-arrow" class="slide-arrow">&#10095;</button>
+        </div>
+        <div id="favorites-panel">
+        <button id="close-favorites">✖</button>
+        <h2 style="text-align: center; margin-top: 25px;">My Favorites</h2>
+       <div id="favorites-list">
+            
+            <div class="category-zone" id="zone-reach" data-category="reach">
+                <h3 class="zone-title" style="color: #666666; border-bottom: 2px solid #dddddd;">Reach</h3>
+                <div class="zone-content"></div>
+            </div>
+
+            <div class="category-zone" id="zone-target" data-category="target">
+                <h3 class="zone-title" style="color: #666666; border-bottom: 2px solid #dddddd;">Target</h3>
+                <div class="zone-content"></div>
+            </div>
+
+            <div class="category-zone" id="zone-safety" data-category="safety">
+                <h3 class="zone-title" style="color: #666666; border-bottom: 2px solid #dddddd;">Safety</h3>
+                <div class="zone-content"></div>
+            </div>
+
+        </div>
+    <button id="copy-favorites-btn" class="copy-list-btn">Copy List</button>
+    </div>
+        <div class="panel-header-row">
+            <div class="panel-spacer"></div>
+            
+            <h2 id="panel-title">College Name</h2>
+            
+            <button id="panel-favorite-btn" class="fav-box-btn">
+                <span id="panel-heart-icon" class="heart-icon">♡</span>
+            </button>
+        </div>
+    <p id="panel-location">City, State</p> 
+    <div id="panel-info">
+        <button id="open-report-btn" style="background:none; border:none; color:#a8d5e2; cursor:pointer; font-size: 12px; margin-top: 20px; text-decoration: underline;">
+    Report an Issue
+        </button>
+        </div>
+    </div>
+    
+</div>
+
+<div id="report-modal" class="modal-overlay">
+    <div class="report-modal-content">
+        <button id="close-report-btn" class="close-modal-btn">✖</button>
+        <h3>Report an Issue</h3>
+        <p id="report-college-name">For: [College Name]</p>
+        
+        <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+            <input type="hidden" name="college-name" id="hidden-college-name">
+            
+            <textarea name="issue" placeholder="Describe the error (e.g., wrong tuition, outdated link)..." required></textarea>
+            <button type="submit" class="purchase-btn">Submit</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
+

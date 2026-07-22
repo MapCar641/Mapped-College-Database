@@ -1,0 +1,1388 @@
+// 1. Create a global variable to store the spreadsheet data
+let allColleges = [];
+let slideInterval; // Keeps track of the slideshow timer
+let currentPhotos = []; // Stores the current college's photos
+let currentPhotoIndex = 0; // Tracks which photo number we are on
+// 1. Initialize the map and center it on the US (Latitude, Longitude)
+let map = L.map('map').setView([37.8, -96.0], 4);
+// Create a transparent folder to hold our pins so we can easily erase them
+let markerGroup = L.layerGroup().addTo(map);
+let currentlyOpenCollege = null;
+let currentFilteredColleges = [];
+
+// --- CUSTOM ICON SYSTEM ---
+// This function draws a beautiful map pin using SVG code so we can inject any color!
+const createCustomIcon = (color) => {
+    return L.divIcon({
+        className: 'custom-svg-icon', 
+        html: `<svg viewBox="0 0 24 24" width="30" height="40" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="${color}" stroke="#ffffff" stroke-width="1.5"/></svg>`,
+        iconSize: [30, 40],
+        iconAnchor: [15, 40] // Anchors the very bottom point of the pin to the coordinates
+    });
+};
+
+// Create our two specific colors
+let defaultIcon = createCustomIcon('#356d7a'); // Standard Leaflet Blue
+let selectedIcon = createCustomIcon('#000000'); // Your Custom Dark Green
+
+// This variable will track whichever marker is currently selected so we can turn it back to blue later
+let activeMarker = null;
+
+// 2. Add the OpenStreetMap tiles (the visual streets and state lines)
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+// Tell PapaParse to read the CSV file
+// Tell PapaParse to read the CSV file
+Papa.parse("colleges.csv", {
+    download: true,
+    header: true, 
+    complete: function(results) {
+        // Save the parsed data to our global variable
+        allColleges = results.data;
+        
+        // Build BOTH dropdown checklists and draw all pins initially
+        buildStateDropdown();
+        buildSettingDropdown();
+        buildSizeDropdown();
+        buildAidDropdown();
+        buildAcceptanceDropdown();
+        buildGenderDropdown(); // NEW
+        buildTypeDropdown();   // NEW
+        buildHBCUDropdown();
+        buildAthleticDropdown();
+
+        drawPins(allColleges);
+    }
+});
+
+function buildAthleticDropdown() {
+    let dropdownContent = document.getElementById('athletic-dropdown-content');
+    let options = ["Division I", "Division II", "Division III", "NAIA"];
+
+    dropdownContent.innerHTML = ""; // Clear content
+    
+    // Add checkboxes
+    for (let i = 0; i < options.length; i++) {
+        dropdownContent.innerHTML += `
+            <label>
+                <input type="checkbox" class="athletic-checkbox" value="${options[i]}"> ${options[i]}
+            </label>
+        `;
+    }
+
+    // Add listener to the reset button
+    document.getElementById('reset-athletic').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.athletic-checkbox');
+        for(let i = 0; i < checkboxes.length; i++) checkboxes[i].checked = false; 
+        applyFilters(); 
+    });
+
+    // Add listeners to checkboxes
+    let checkboxes = document.querySelectorAll('.athletic-checkbox');
+    for(let i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', applyFilters);
+    }
+}
+
+// Function to build the HBCU dropdown menu
+function buildHBCUDropdown() {
+    let dropdownContent = document.getElementById('hbcu-dropdown-content');
+    let options = ["Yes", "No"]; // The exact values from your CSV column
+
+    dropdownContent.innerHTML = ""; // Clear out any placeholder text
+    
+    for (let i = 0; i < options.length; i++) {
+        dropdownContent.innerHTML += `
+            <label>
+                <input type="checkbox" class="hbcu-checkbox" value="${options[i]}"> ${options[i]}
+            </label>
+        `;
+    }
+
+    // Add a listener to the Reset button we built in the HTML
+    document.getElementById('reset-hbcu').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.hbcu-checkbox');
+        for(let i = 0; i < checkboxes.length; i++) checkboxes[i].checked = false; 
+        applyFilters(); 
+    });
+
+    // Add listeners to the actual checkboxes
+    let checkboxes = document.querySelectorAll('.hbcu-checkbox');
+    for(let i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', applyFilters);
+    }
+}
+
+
+// Function to build the Gender dropdown menu
+function buildGenderDropdown() {
+    let dropdownContent = document.getElementById('gender-dropdown-content');
+    let options = ["All Women", "All Men", "Coeducational"];
+
+    // Just clear the box, don't generate a reset button!
+    dropdownContent.innerHTML = ""; 
+    
+    for (let i = 0; i < options.length; i++) {
+        dropdownContent.innerHTML += `
+            <label>
+                <input type="checkbox" class="gender-checkbox" value="${options[i]}"> ${options[i]}
+            </label>
+        `;
+    }
+
+    // The listener stays exactly the same, but now it connects to the HTML button!
+    document.getElementById('reset-gender').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.gender-checkbox');
+        for(let i = 0; i < checkboxes.length; i++) checkboxes[i].checked = false; 
+        applyFilters(); 
+    });
+
+    let checkboxes = document.querySelectorAll('.gender-checkbox');
+    for(let i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', applyFilters);
+    }
+}
+
+// Function to build the Public/Private dropdown menu
+function buildTypeDropdown() {
+    let dropdownContent = document.getElementById('type-dropdown-content');
+    let options = ["Public", "Private"];
+
+    dropdownContent.innerHTML = `<label id="reset-type"><span>↩</span> Reset</label>`;
+    
+    for (let i = 0; i < options.length; i++) {
+        dropdownContent.innerHTML += `
+            <label>
+                <input type="checkbox" class="type-checkbox" value="${options[i]}"> ${options[i]}
+            </label>
+        `;
+    }
+
+    document.getElementById('reset-type').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.type-checkbox');
+        for(let i = 0; i < checkboxes.length; i++) checkboxes[i].checked = false; 
+        applyFilters(); 
+    });
+
+    let checkboxes = document.querySelectorAll('.type-checkbox');
+    for(let i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', applyFilters);
+    }
+}
+
+// Function to build the Acceptance Rate dual-slider
+function buildAcceptanceDropdown() {
+    let dropdownContent = document.getElementById('acceptance-dropdown-content');
+
+    dropdownContent.innerHTML = `
+        <label id="reset-acceptance">
+            <span>↩</span> Reset
+        </label>
+        <div class="slider-container">
+            <div class="slider-wrapper">
+                <span class="static-label">1%</span>
+                <div class="slider-track-container">
+                    <div class="slider-track"></div>
+                    <div class="slider-fill" id="slider-fill"></div>
+                    
+                    <input type="range" min="1" max="100" value="1" class="dual-slider" id="slider-1">
+                    <input type="range" min="1" max="100" value="100" class="dual-slider" id="slider-2">
+                    
+                    <div class="tooltip" id="tooltip-1">1%</div>
+                    <div class="tooltip" id="tooltip-2">100%</div>
+                </div>
+                <span class="static-label">100%</span>
+            </div>
+        </div>
+    `;
+
+    let slider1 = document.getElementById('slider-1');
+    let slider2 = document.getElementById('slider-2');
+    let tooltip1 = document.getElementById('tooltip-1');
+    let tooltip2 = document.getElementById('tooltip-2');
+    let fill = document.getElementById('slider-fill');
+
+    let minGap = 1;
+
+    function updateUI(event) {
+        let val1 = parseInt(slider1.value);
+        let val2 = parseInt(slider2.value);
+
+        if (event && event.target.id === 'slider-1') {
+            if (val1 > val2 - minGap) {
+                val1 = val2 - minGap;
+                slider1.value = val1;
+            }
+        } else if (event && event.target.id === 'slider-2') {
+            if (val2 < val1 + minGap) {
+                val2 = val1 + minGap;
+                slider2.value = val2;
+            }
+        } else {
+            if (val1 > val2) {
+                let temp = val1; val1 = val2; val2 = temp;
+            }
+        }
+
+        let percent1 = ((val1 - 1) / 99) * 100;
+        let percent2 = ((val2 - 1) / 99) * 100;
+
+        // PURE MATH: Calculates the exact pixel center of a 16px wide circle!
+        let exactLeft1 = `calc(${percent1}% + ${8 - (percent1 * 0.16)}px)`;
+        let exactLeft2 = `calc(${percent2}% + ${8 - (percent2 * 0.16)}px)`;
+        let exactWidth = `calc(${percent2 - percent1}% - ${(percent2 - percent1) * 0.16}px)`;
+
+        // Apply the exact math to the green line
+        fill.style.left = exactLeft1;
+        fill.style.width = exactWidth;
+
+        // Update tooltip text
+        tooltip1.innerText = val1 + "%";
+        tooltip2.innerText = val2 + "%";
+
+        // Apply the exact math to the floating tooltips
+        tooltip1.style.left = exactLeft1;
+        tooltip2.style.left = exactLeft2;
+    }
+
+// Update the visual lines AND the map markers instantly while dragging
+    slider1.addEventListener('input', function(event) {
+        updateUI(event);
+        applyFilters();
+    });
+    
+    slider2.addEventListener('input', function(event) {
+        updateUI(event);
+        applyFilters();
+    });
+
+    document.getElementById('reset-acceptance').addEventListener('click', function() {
+        slider1.value = 1;
+        slider2.value = 100;
+        updateUI();
+        applyFilters(); 
+    });
+
+    updateUI(); 
+}
+
+// Function to build the Campus Setting dropdown menu dynamically
+function buildSettingDropdown() {
+    let dropdownContent = document.getElementById('setting-dropdown-content');
+
+    // 1. Find all unique settings from the 'Location' column
+    let settings = [];
+    for (let i = 0; i < allColleges.length; i++) {
+        let loc = allColleges[i].Location; 
+        if (loc && !settings.includes(loc)) {
+            settings.push(loc);
+        }
+    }
+    settings.sort();
+
+    // 2. Add the Reset button first
+    dropdownContent.innerHTML = `
+        <label id="reset-settings">
+            <span style="margin-right: 6px; font-size: 16px; font-weight: bold;">↩</span> Reset
+        </label>
+    `;
+
+    // 3. Create a checkbox for every setting we found
+    for (let i = 0; i < settings.length; i++) {
+        dropdownContent.innerHTML += `
+            <label>
+                <input type="checkbox" class="setting-checkbox" value="${settings[i]}"> ${settings[i]}
+            </label>
+        `;
+    }
+
+    // 4. Add a Listener for the Reset Button
+    document.getElementById('reset-settings').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.setting-checkbox');
+        for(let i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = false; 
+        }
+        applyFilters(); // Re-run the filters to update the map
+    });
+
+    // 5. Add Listeners for all the Checkboxes
+    let checkboxes = document.querySelectorAll('.setting-checkbox');
+    for(let i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', function() {
+            applyFilters();
+        });
+    }
+}
+
+// Function to build the Campus Size dropdown menu
+function buildSizeDropdown() {
+    let dropdownContent = document.getElementById('size-dropdown-content');
+
+    // The exact options you requested
+    let sizes = ["Small <5,000", "Medium 5,000-14,999", "Large >15,000"];
+
+    // Add the Reset button first
+    dropdownContent.innerHTML = `
+        <label id="reset-sizes">
+            <span>↩</span> Reset
+        </label>
+    `;
+
+    // Create a checkbox for every size option
+    for (let i = 0; i < sizes.length; i++) {
+        dropdownContent.innerHTML += `
+            <label>
+                <input type="checkbox" class="size-checkbox" value="${sizes[i]}"> ${sizes[i]}
+            </label>
+        `;
+    }
+
+    // Add a Listener for the Reset Button
+    document.getElementById('reset-sizes').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.size-checkbox');
+        for(let i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = false; 
+        }
+        applyFilters(); // Re-run the filters to update the map
+    });
+
+    // Add Listeners for all the Checkboxes
+    let checkboxes = document.querySelectorAll('.size-checkbox');
+    for(let i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', function() {
+            applyFilters();
+        });
+    }
+}
+
+// 4. Listen for clicks on the search button (Upgraded for partial matches)
+document.getElementById('search-btn').addEventListener('click', function() {
+    
+    // Grab whatever the user typed and make it lowercase
+    let searchTerm = document.getElementById('college-search').value.toLowerCase();
+
+   // Loop through all the saved colleges to find a match
+    for (let i = 0; i < allColleges.length; i++) {
+        let college = allColleges[i];
+        
+        // Prepare search terms for comparison
+        let nameMatch = college.Name ? college.Name.toLowerCase().includes(searchTerm) : false;
+        let nicknameMatch = college.Nickname ? college.Nickname.toLowerCase().includes(searchTerm) : false;
+
+        // Check if the search term matches EITHER the full name OR the nickname
+        if (nameMatch || nicknameMatch) {
+            
+            // We found a match! Fly the map to those coordinates
+            map.flyTo([college.Latitude, college.Longitude], 15);
+            
+            // Open the side panel!
+            openPanel(college);
+            
+            return; // Stop searching once we find the first match
+        }
+    }
+
+    // If the loop finishes and no match is found, warn the user
+    alert("College not found. Try checking your spelling!");
+});
+
+// 6. Listen for clicks on the Search Reset button (✖)
+document.getElementById('reset-search-btn').addEventListener('click', function() {
+    // Clear the text out of the search box
+    document.getElementById('college-search').value = '';
+    
+    // Zoom the map back out to view the whole US
+    map.flyTo([37.8, -96.0], 4);
+    
+    // Close the side panel
+    document.getElementById('side-panel').classList.remove('open');
+    
+    // Turn the active marker back to blue
+    if (activeMarker) {
+        activeMarker.setIcon(defaultIcon);
+        activeMarker = null;
+    }
+});
+
+// 5. Listen for the 'Enter' key inside the search box
+document.getElementById('college-search').addEventListener('keypress', function(event) {
+    // Check if the specific key pressed was the Enter key
+    if (event.key === 'Enter') {
+        // Prevent the default page reload that sometimes happens with Enter keys
+        event.preventDefault();
+        // Programmatically "click" the search button
+        document.getElementById('search-btn').click();
+    }
+});
+
+// Function to build the Need Based Aid dropdown menu
+function buildAidDropdown() {
+    let dropdownContent = document.getElementById('aid-dropdown-content');
+
+    // The exact options you requested
+    let aidOptions = [
+        "100% Meet Without Loans", 
+        "100% Meet With Loans", 
+        "100% Meet Without Loans Under Certain Income"
+    ];
+
+    // Add the Reset button first
+    dropdownContent.innerHTML = `
+        <label id="reset-aid">
+            <span>↩</span> Reset
+        </label>
+    `;
+
+    // Create a checkbox for every aid option
+    for (let i = 0; i < aidOptions.length; i++) {
+        dropdownContent.innerHTML += `
+            <label>
+                <input type="checkbox" class="aid-checkbox" value="${aidOptions[i]}"> ${aidOptions[i]}
+            </label>
+        `;
+    }
+
+    // Add a Listener for the Reset Button
+    document.getElementById('reset-aid').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.aid-checkbox');
+        for(let i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = false; 
+        }
+        applyFilters(); 
+    });
+
+    // Add Listeners for all the Checkboxes
+    let checkboxes = document.querySelectorAll('.aid-checkbox');
+    for(let i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', function() {
+            applyFilters();
+        });
+    }
+}
+
+// Function to populate and slide out the side panel
+function openPanel(college) {
+    currentlyOpenCollege = college; 
+    
+    // --- NEW: SMART PANEL MEMORY ---
+    // Check if the favorites panel is currently open before we close it
+    if (document.getElementById('favorites-panel').classList.contains('open')) {
+        window.returnToFavorites = true; // Memorize that we came from the favorites list!
+    } else {
+        window.returnToFavorites = false;
+    }
+    
+    // Now safely close the favorites panel so they don't overlap awkwardly
+    document.getElementById('favorites-panel').classList.remove('open');
+    
+    // 1. Populate Title and Location
+    let titleEl = document.getElementById('panel-title');
+    titleEl.innerText = college.Name;
+    
+    // Store the URL in a data attribute so we can grab it when clicked
+    titleEl.setAttribute('data-url', college['Home Page'] || '');
+    
+    // Add the click listener to the title
+    titleEl.onclick = function() {
+        let url = this.getAttribute('data-url');
+        if (url) {
+            window.open(url, '_blank'); // Opens in a new tab
+        } else {
+            alert("Sorry, no website available for this college.");
+        }
+    };
+    
+    // Grab the city and state, providing a fallback if the spreadsheet is empty
+    let city = college['City'] || 'Unknown City';
+    let state = college['State'] || 'Unknown State';
+    document.getElementById('panel-location').innerText = `${city}, ${state}`;
+
+    // 2. Populate Info
+    document.getElementById('panel-info').innerHTML = `
+        <b>Acceptance Rate:</b> ${college['Acceptance Rate'] || 'N/A'}<br>
+        <b>Total Undergrad Size:</b> ${college['Total Undergrade Size'] || 'N/A'}<br>
+        <b>Freshmen Class Size:</b> ${college['Freshmen Class Size'] || 'N/A'}<br>
+        <b>Tuition:</b> ${college['Tuition'] || 'N/A'}<br>
+        <b>Location:</b> ${college['Location'] || 'N/A'}<br>
+        <b>Public or Private:</b> ${college['Public or Private'] || 'N/A'}<br>
+        <b>Athletic Division:</b> ${college['Division Description'] || 'N/A'}<br>
+        <b>Gender:</b> ${college['Gender'] || 'N/A'}<br>
+        <b>PWI:</b> ${college['PWI'] || 'N/A'}<br>
+        <b>HBCU:</b> ${college['HBCU'] || 'N/A'}
+    `;
+
+    // 3. Slideshow Logic Update
+    currentPhotos = [];
+    if (college['Photo 1']) { currentPhotos.push(college['Photo 1']); }
+    if (college['Photo 2']) { currentPhotos.push(college['Photo 2']); }
+    if (college['Photo 3']) { currentPhotos.push(college['Photo 3']); }
+
+    if (currentPhotos.length === 0) {
+        currentPhotos = ["https://via.placeholder.com/600x250?text=No+Photo+Available"];
+    }
+
+    currentPhotoIndex = 0;
+    document.getElementById('panel-image').src = currentPhotos[currentPhotoIndex];
+    resetSlideshowTimer();
+
+    // 4. Slide open the panel
+    document.getElementById('side-panel').classList.add('open');
+    
+    // --- MARKER COLOR LOGIC (NOW INSIDE THE FUNCTION!) ---
+    
+    // If there is already a green marker, turn it back to blue
+    if (activeMarker) {
+        activeMarker.setIcon(defaultIcon);
+    }
+    
+    // Set our tracker to the new marker we just clicked/searched
+    activeMarker = college.marker;
+    
+    // Turn the new marker green (Only if it currently exists on the map!)
+    if (activeMarker && markerGroup.hasLayer(activeMarker)) {
+        activeMarker.setIcon(selectedIcon);
+    }
+    checkFavoriteStatus();
+}
+
+// Function to move to the Next slide
+function nextSlide() {
+    currentPhotoIndex = (currentPhotoIndex + 1) % currentPhotos.length;
+    document.getElementById('panel-image').src = currentPhotos[currentPhotoIndex];
+}
+
+// Function to move to the Previous slide
+function prevSlide() {
+    currentPhotoIndex = (currentPhotoIndex - 1 + currentPhotos.length) % currentPhotos.length;
+    document.getElementById('panel-image').src = currentPhotos[currentPhotoIndex];
+}
+
+// Function to reset the 10-second timer so it doesn't overlap with manual clicks
+function resetSlideshowTimer() {
+    clearInterval(slideInterval);
+    slideInterval = setInterval(nextSlide, 10000); // 10 seconds
+}
+
+// Listen for clicks on the Left Arrow
+document.getElementById('prev-arrow').addEventListener('click', function() {
+    prevSlide();
+    resetSlideshowTimer(); // Restart the 10s timer after manually clicking
+});
+
+// Listen for clicks on the Right Arrow
+document.getElementById('next-arrow').addEventListener('click', function() {
+    nextSlide();
+    resetSlideshowTimer(); // Restart the 10s timer after manually clicking
+});
+
+// Listen for clicks on the Close Button (✖)
+document.getElementById('close-panel').addEventListener('click', function() {
+    document.getElementById('side-panel').classList.remove('open');
+    clearInterval(slideInterval); 
+    
+    // Turn the active marker back to blue when the panel closes
+    if (activeMarker) {
+        activeMarker.setIcon(defaultIcon);
+        activeMarker = null; // Clear the tracker
+    }
+
+    // --- NEW: REOPEN FAVORITES ---
+    // If our memory says we came from the favorites panel, pop it back open!
+    if (window.returnToFavorites) {
+        document.getElementById('favorites-panel').classList.add('open');
+        window.returnToFavorites = false; // Wipe the memory clean
+    }
+});
+
+// --- NEW FILTER LOGIC ---
+
+// Function to draw pins based on a specific list of colleges
+function drawPins(collegesToDraw) {
+    markerGroup.clearLayers(); // Erase all current pins on the map
+
+    // Check if the side panel is currently open so we can keep the selected pin green while filtering
+    let openCollegeName = document.getElementById('panel-title').innerText;
+    let isPanelOpen = document.getElementById('side-panel').classList.contains('open');
+
+    for (let i = 0; i < collegesToDraw.length; i++) {
+        let college = collegesToDraw[i];
+
+        if (college.Latitude && college.Longitude) {
+            
+            // Decide if this specific marker should be drawn as blue or green
+            let iconToUse = defaultIcon;
+            if (isPanelOpen && college.Name === openCollegeName) {
+                iconToUse = selectedIcon;
+            }
+
+            // Create the marker with our custom icon
+            let marker = L.marker([college.Latitude, college.Longitude], { icon: iconToUse });
+            
+            // LINKING TRICK: Attach the physical marker to the college data so the search bar can find it!
+            college.marker = marker;
+            
+            // If this is the currently open college, update our tracker
+            if (isPanelOpen && college.Name === openCollegeName) {
+                activeMarker = marker;
+            }
+
+            // Listen for a click to open the side panel
+            marker.on('click', function() {
+                openPanel(college);
+            });
+
+            markerGroup.addLayer(marker);
+        }
+    }
+}
+
+// Function to build the dropdown menu dynamically
+function buildStateDropdown() {
+    let dropdownContent = document.getElementById('state-dropdown-content');
+
+    // 1. Find all unique states from the spreadsheet
+    let states = [];
+    for (let i = 0; i < allColleges.length; i++) {
+        let state = allColleges[i].State; // Grabs data from your 'State' column
+        if (state && !states.includes(state)) {
+            states.push(state);
+        }
+    }
+
+    // 2. Sort states alphabetically
+    states.sort();
+
+    // 3. Add the Reset button first (using the return symbol ↩)
+    dropdownContent.innerHTML = `
+        <label id="reset-states">
+            <span style="font-size: 16px; font-weight: bold;">↩</span> Reset
+        </label>
+    `;
+
+    // 4. Create a checkbox for every state we found
+    for (let i = 0; i < states.length; i++) {
+        dropdownContent.innerHTML += `
+            <label>
+                <input type="checkbox" class="state-checkbox" value="${states[i]}"> ${states[i]}
+            </label>
+        `;
+    }
+
+    // 5. Add a Listener for the Reset Button
+    document.getElementById('reset-states').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.state-checkbox');
+        for(let i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = false; // Uncheck all boxes
+        }
+        applyFilters(); // Redraw all pins
+    });
+
+    // 6. Add Listeners for all the Checkboxes
+    let checkboxes = document.querySelectorAll('.state-checkbox');
+    for(let i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', function() {
+            applyFilters();
+        });
+    }
+}
+
+// Function to check ALL filter categories and update the map
+function applyFilters() {
+    let stateCheckboxes = document.querySelectorAll('.state-checkbox');
+    let selectedStates = [];
+    for(let i = 0; i < stateCheckboxes.length; i++) {
+        if (stateCheckboxes[i].checked) selectedStates.push(stateCheckboxes[i].value);
+    }
+
+    let settingCheckboxes = document.querySelectorAll('.setting-checkbox');
+    let selectedSettings = [];
+    for(let i = 0; i < settingCheckboxes.length; i++) {
+        if (settingCheckboxes[i].checked) selectedSettings.push(settingCheckboxes[i].value);
+    }
+
+    let sizeCheckboxes = document.querySelectorAll('.size-checkbox');
+    let selectedSizes = [];
+    for(let i = 0; i < sizeCheckboxes.length; i++) {
+        if (sizeCheckboxes[i].checked) selectedSizes.push(sizeCheckboxes[i].value);
+    }
+
+    let aidCheckboxes = document.querySelectorAll('.aid-checkbox');
+    let selectedAid = [];
+    for(let i = 0; i < aidCheckboxes.length; i++) {
+        if (aidCheckboxes[i].checked) selectedAid.push(aidCheckboxes[i].value);
+    }
+
+    // 5. Check Gender Options (NEW)
+    let genderCheckboxes = document.querySelectorAll('.gender-checkbox');
+    let selectedGender = [];
+    for(let i = 0; i < genderCheckboxes.length; i++) {
+        if (genderCheckboxes[i].checked) selectedGender.push(genderCheckboxes[i].value);
+    }
+
+    // 6. Check Public/Private Options (NEW)
+    let typeCheckboxes = document.querySelectorAll('.type-checkbox');
+    let selectedType = [];
+    for(let i = 0; i < typeCheckboxes.length; i++) {
+        if (typeCheckboxes[i].checked) selectedType.push(typeCheckboxes[i].value);
+    }
+    // Check HBCU Options (NEW)
+    let hbcuCheckboxes = document.querySelectorAll('.hbcu-checkbox');
+    let selectedHBCU = [];
+    for(let i = 0; i < hbcuCheckboxes.length; i++) {
+        if (hbcuCheckboxes[i].checked) selectedHBCU.push(hbcuCheckboxes[i].value);
+    }
+
+    // Check Acceptance Rate Range
+    let slider1 = document.getElementById('slider-1');
+    let slider2 = document.getElementById('slider-2');
+    let minAcceptance = 1;
+    let maxAcceptance = 100;
+    
+    if (slider1 && slider2) {
+        minAcceptance = Math.min(parseInt(slider1.value), parseInt(slider2.value));
+        maxAcceptance = Math.max(parseInt(slider1.value), parseInt(slider2.value));
+    }
+    // Check Athletic Division Options (NEW)
+    let athleticCheckboxes = document.querySelectorAll('.athletic-checkbox');
+    let selectedAthletic = [];
+    for(let i = 0; i < athleticCheckboxes.length; i++) {
+        if (athleticCheckboxes[i].checked) selectedAthletic.push(athleticCheckboxes[i].value);
+    }
+
+    // Loop through colleges to apply rules
+    let filteredColleges = [];
+    for(let i = 0; i < allColleges.length; i++) {
+        let college = allColleges[i];
+        
+        let matchesState = (selectedStates.length === 0) || selectedStates.includes(college.State);
+        let matchesSetting = (selectedSettings.length === 0) || selectedSettings.includes(college.Location);
+        
+        // --- NEW GENDER LOGIC ---
+        let matchesGender = (selectedGender.length === 0) || selectedGender.includes(college['Gender']);
+
+        // --- NEW PUBLIC/PRIVATE LOGIC ---
+        let matchesType = (selectedType.length === 0) || selectedType.includes(college['Public or Private']);
+        
+        // --- NEW HBCU LOGIC ---
+        let matchesHBCU = (selectedHBCU.length === 0) || selectedHBCU.includes(college['HBCU']);
+
+        // --- NEW ATHLETIC LOGIC ---
+// --- NEW ATHLETIC LOGIC ---
+// --- NEW ATHLETIC LOGIC (Bulletproof) ---
+        let matchesAthletic = (selectedAthletic.length === 0);
+        if (!matchesAthletic && college['Athletic Division']) {
+            // Clean the spreadsheet value: remove spaces and ignore case
+            let spreadsheetVal = college['Athletic Division'].toString().trim().toLowerCase();
+            
+            // Check if any selected option matches the cleaned spreadsheet value
+            selectedAthletic.forEach(function(filterOption) {
+                if (filterOption.toLowerCase() === spreadsheetVal) {
+                    matchesAthletic = true;
+                }
+            });
+        }
+                
+        let matchesSize = (selectedSizes.length === 0); 
+        if (!matchesSize && college['Campus Size']) {
+            let spreadsheetSize = college['Campus Size'].toLowerCase().trim(); 
+            selectedSizes.forEach(function(filter) {
+                if (filter === "Small <5,000" && spreadsheetSize === "small") matchesSize = true;
+                if (filter === "Medium 5,000-14,999" && spreadsheetSize === "medium") matchesSize = true;
+                if (filter === "Large >15,000" && spreadsheetSize === "large") matchesSize = true;
+            });
+        }
+
+        let matchesAid = (selectedAid.length === 0);
+        if (!matchesAid && college['NBA CODE']) {
+            let spreadsheetCode = college['NBA CODE'].toUpperCase().trim(); 
+            selectedAid.forEach(function(filter) {
+                if (filter === "100% Meet Without Loans" && spreadsheetCode === "FC") matchesAid = true;
+                if (filter === "100% Meet With Loans" && spreadsheetCode === "CWL") matchesAid = true;
+                if (filter === "100% Meet Without Loans Under Certain Income" && spreadsheetCode === "CWCI") matchesAid = true;
+            });
+        }
+
+        let matchesAcceptance = false;
+        let isDefaultRange = (minAcceptance === 1 && maxAcceptance === 100);
+
+        if (college['Acceptance Rate']) {
+            let rate = parseFloat(college['Acceptance Rate'].replace('%', '').trim());
+            if (!isNaN(rate)) {
+                if (rate >= minAcceptance && rate <= maxAcceptance) {
+                    matchesAcceptance = true;
+                }
+            } else if (isDefaultRange) {
+                matchesAcceptance = true; 
+            }
+        } else if (isDefaultRange) {
+            matchesAcceptance = true;
+        }
+
+        // If it matches ALL 9 rules, add it to our final list!
+        if (matchesState && matchesSetting && matchesSize && matchesAid && matchesAcceptance && matchesGender && matchesType && matchesHBCU && matchesAthletic) {
+            filteredColleges.push(college);
+        }
+    }
+
+    drawPins(filteredColleges);
+
+    currentFilteredColleges = filteredColleges; // Save the active list
+renderTileView(currentFilteredColleges); // Redraw the grid
+
+// --- ACTIVE BUTTON HIGHLIGHTING LOGIC (FIXED) ---
+    
+    // 1. Check State
+    let stateBtn = document.getElementById('state-dropdown-btn');
+    if (stateBtn) {
+        if (selectedStates.length > 0) stateBtn.classList.add('active-filter');
+        else stateBtn.classList.remove('active-filter');
+    }
+
+    // 2. Check Setting
+    let settingBtn = document.getElementById('setting-dropdown-btn');
+    if (settingBtn) {
+        if (selectedSettings.length > 0) settingBtn.classList.add('active-filter');
+        else settingBtn.classList.remove('active-filter');
+    }
+
+    // 3. Check Size
+    let sizeBtn = document.getElementById('size-dropdown-btn');
+    if (sizeBtn) {
+        if (selectedSizes.length > 0) sizeBtn.classList.add('active-filter');
+        else sizeBtn.classList.remove('active-filter');
+    }
+
+    // 4. Check Aid
+    let aidBtn = document.getElementById('aid-dropdown-btn');
+    if (aidBtn) {
+        if (selectedAid.length > 0) aidBtn.classList.add('active-filter');
+        else aidBtn.classList.remove('active-filter');
+    }
+
+    // 5. Check Acceptance Rate
+    let accBtn = document.getElementById('acceptance-dropdown-btn');
+    if (accBtn) {
+        if (minAcceptance > 1 || maxAcceptance < 100) accBtn.classList.add('active-filter');
+        else accBtn.classList.remove('active-filter');
+    }
+
+    // 6. Check Type (Public/Private)
+    let typeBtn = document.getElementById('type-dropdown-btn');
+    if (typeBtn) {
+        if (selectedType.length > 0) typeBtn.classList.add('active-filter');
+        else typeBtn.classList.remove('active-filter');
+    }
+
+    // 7. Check "More" Menu Filters (Gender, HBCU, Athletic)
+    // If ANY of these are selected, it highlights the "☰ More" button!
+    let moreBtn = document.getElementById('more-filters-btn');
+    if (moreBtn) {
+        if (selectedGender.length > 0 || selectedHBCU.length > 0 || selectedAthletic.length > 0) {
+            moreBtn.classList.add('active-filter');
+        } else {
+            moreBtn.classList.remove('active-filter');
+        }
+    }
+}
+
+// --- SMART MENU OPENING AND CLOSING LOGIC ---
+
+// Helper function to handle the smart toggling for all dropdowns
+function toggleMenu(contentId, event) {
+    event.stopPropagation(); // Stops the click from hitting the background
+    
+    let content = document.getElementById(contentId);
+    
+    // SAFETY NET: Wipe out any old inline styles that might be sticking the menu open
+    content.style.display = ""; 
+    
+    let isAlreadyOpen = content.classList.contains('show'); // Check if it's open FIRST
+
+    closeAllDropdowns(); // Snap everything shut on the screen
+
+    // If the menu we clicked wasn't already open, open it now!
+    if (!isAlreadyOpen) {
+        content.classList.add('show');
+    }
+}
+
+// Attach the smart toggle to all standard filters
+document.getElementById('state-dropdown-btn').addEventListener('click', function(e) { toggleMenu('state-dropdown-content', e); });
+document.getElementById('setting-dropdown-btn').addEventListener('click', function(e) { toggleMenu('setting-dropdown-content', e); });
+document.getElementById('size-dropdown-btn').addEventListener('click', function(e) { toggleMenu('size-dropdown-content', e); });
+document.getElementById('aid-dropdown-btn').addEventListener('click', function(e) { toggleMenu('aid-dropdown-content', e); });
+document.getElementById('acceptance-dropdown-btn').addEventListener('click', function(e) { toggleMenu('acceptance-dropdown-content', e); });
+document.getElementById('type-dropdown-btn').addEventListener('click', function(e) { toggleMenu('type-dropdown-content', e); });
+
+// Attach the smart toggle to the Hamburger Menu
+document.getElementById('more-filters-btn').addEventListener('click', function(e) { toggleMenu('more-filters-content', e); });
+
+// The master function to clear the screen
+function closeAllDropdowns() {
+    // 1. Close all the standard top-nav menus
+    let dropdowns = document.querySelectorAll('.dropdown-content');
+    for (let i = 0; i < dropdowns.length; i++) {
+        dropdowns[i].classList.remove('show');
+    }
+    
+    // 2. Close the hamburger menu
+    let moreContent = document.getElementById('more-filters-content');
+    if (moreContent) {
+        moreContent.classList.remove('show');
+    }
+}
+
+// Stop clicks inside the hamburger menu from accidentally closing it
+document.getElementById('more-filters-content').addEventListener('click', function(event) {
+    event.stopPropagation();
+});
+
+// Close everything if the user clicks anywhere else on the map
+window.addEventListener('click', function(event) {
+    if (!event.target.matches('.dropbtn') && !event.target.closest('.dropdown-content')) {
+        closeAllDropdowns(); 
+    }
+});
+// --- UPGRADED FAVORITES & DRAG/DROP LOGIC ---
+
+let draggedCard = null; // Keeps track of what is being dragged
+
+// 1. Listen for clicks on the heart button in the Side Panel
+document.getElementById('panel-favorite-btn').addEventListener('click', function() {
+    if (!currentlyOpenCollege) return;
+    
+    let collegeName = currentlyOpenCollege.Name;
+    let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+    
+    let existingIndex = favorites.findIndex(fav => fav.name === collegeName);
+    
+    if (existingIndex !== -1) {
+        favorites.splice(existingIndex, 1);
+    } else {
+        favorites.push({ name: collegeName, category: 'target' });
+    }
+    
+    localStorage.setItem('myFavoriteColleges', JSON.stringify(favorites));
+    checkFavoriteStatus();
+});
+
+// 2. Check if the currently open college is a favorite
+function checkFavoriteStatus() {
+    if (!currentlyOpenCollege) return;
+    let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+    let heartIcon = document.getElementById('panel-heart-icon');
+    
+    let isFav = favorites.some(fav => fav.name === currentlyOpenCollege.Name);
+    
+    if (isFav) {
+        heartIcon.innerText = "♥";
+        heartIcon.style.color = "#ffffff"; 
+    } else {
+        heartIcon.innerText = "♡";
+        heartIcon.style.color = "#ffffff";
+    }
+}
+
+// 3. Open the Favorites Panel
+document.getElementById('nav-favorites-btn').addEventListener('click', function() {
+    renderFavoritesList();
+    document.getElementById('favorites-panel').classList.add('open');
+});
+
+// 4. Close the Favorites Panel
+document.getElementById('close-favorites').addEventListener('click', function() {
+    document.getElementById('favorites-panel').classList.remove('open');
+});
+
+// 5. Build the Picture Cards AND Setup Drag/Drop
+function renderFavoritesList() {
+    document.querySelector('#zone-reach .zone-content').innerHTML = "";
+    document.querySelector('#zone-target .zone-content').innerHTML = "";
+    document.querySelector('#zone-safety .zone-content').innerHTML = "";
+    
+    let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+    
+    if (favorites.length === 0) {
+        document.querySelector('#zone-target .zone-content').innerHTML = "<p style='text-align:center; color:#666;'>You haven't saved any colleges yet!</p>";
+        return;
+    }
+    
+    favorites.forEach(favObj => {
+        let collegeName = favObj.name;
+        let category = favObj.category || 'target'; 
+        
+        let collegeData = allColleges.find(c => c.Name === collegeName);
+        
+        if (collegeData) {
+            let photoUrl = collegeData['Photo 1'] || "https://via.placeholder.com/60x60?text=No+Photo";
+            let city = collegeData.City || "";
+            let state = collegeData.State || "";
+
+            let card = document.createElement('div');
+            card.className = "fav-card";
+            card.setAttribute('draggable', 'true'); 
+            card.setAttribute('data-name', collegeName); 
+            
+            card.innerHTML = `
+                <img src="${photoUrl}" alt="${collegeName}">
+                <div class="fav-card-info">
+                    <h3>${collegeName}</h3>
+                    <p>${city}, ${state}</p>
+                </div>
+            `;
+            
+            card.addEventListener('dragstart', function() {
+                draggedCard = card;
+                setTimeout(() => card.classList.add('dragging'), 0);
+            });
+            
+            card.addEventListener('dragend', function() {
+                card.classList.remove('dragging');
+                draggedCard = null;
+            });
+            
+            // If clicked (not dragged), fly to map
+            card.addEventListener('click', function() {
+                // Prevent map flyTo if the user was just dragging it
+                if (!card.classList.contains('dragging')) {
+                    map.flyTo([collegeData.Latitude, collegeData.Longitude], 15);
+                    openPanel(collegeData);
+                }
+            });
+            
+            let targetZone = document.querySelector(`#zone-${category} .zone-content`);
+            if (targetZone) targetZone.appendChild(card);
+        }
+    });
+
+    setupDropZones();
+}
+
+// 6. Calculates which card your mouse is currently hovering over
+function getDragAfterElement(container, y) {
+    const draggableElements = [...container.querySelectorAll('.fav-card:not(.dragging)')];
+
+    return draggableElements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+        
+        if (offset < 0 && offset > closest.offset) {
+            return { offset: offset, element: child };
+        } else {
+            return closest;
+        }
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+
+// 7. Logic for the Drop Zones (DYNAMIC SORTING)
+function setupDropZones() {
+    const zones = document.querySelectorAll('.category-zone');
+    
+    zones.forEach(zone => {
+        const zoneContent = zone.querySelector('.zone-content');
+
+        zone.addEventListener('dragover', e => {
+            e.preventDefault(); 
+            zone.classList.add('drag-over');
+
+            const afterElement = getDragAfterElement(zoneContent, e.clientY);
+            
+            if (afterElement == null) {
+                zoneContent.appendChild(draggedCard); 
+            } else {
+                zoneContent.insertBefore(draggedCard, afterElement); 
+            }
+        });
+        
+        zone.addEventListener('dragleave', () => {
+            zone.classList.remove('drag-over');
+        });
+        
+        zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            
+            if (draggedCard) {
+                saveNewFavoritesOrder();
+            }
+        });
+    });
+}
+
+// 8. Reads the screen from top to bottom and saves the exact order
+function saveNewFavoritesOrder() {
+    let newFavoritesList = [];
+    const zones = document.querySelectorAll('.category-zone');
+    
+    zones.forEach(zone => {
+        let category = zone.getAttribute('data-category');
+        let cards = zone.querySelectorAll('.fav-card');
+        
+        cards.forEach(card => {
+            let name = card.getAttribute('data-name');
+            newFavoritesList.push({ name: name, category: category });
+        });
+    });
+    
+    localStorage.setItem('myFavoriteColleges', JSON.stringify(newFavoritesList));
+}
+
+// --- EMAIL POPUP LOGIC ---
+const emailPopup = document.getElementById('email-popup');
+const closePopupBtn = document.getElementById('close-email-popup');
+
+// Listen for clicks on the X button to hide the box
+if (closePopupBtn) {
+    closePopupBtn.addEventListener('click', function() {
+        emailPopup.classList.add('hidden'); 
+    });
+}
+
+// --- TILE VIEW LOGIC ---
+const tileBtn = document.getElementById('nav-tile-btn');
+const tilePanel = document.getElementById('tile-view-panel');
+const gridIcon = document.getElementById('grid-icon');
+const mapIcon = document.getElementById('map-icon');
+let isTileViewOpen = false;
+
+// 1. Toggle Button Logic
+tileBtn.addEventListener('click', function() {
+    isTileViewOpen = !isTileViewOpen;
+    
+    if (isTileViewOpen) {
+        // Show Tiles, Swap Icon to Map
+        tilePanel.classList.add('active');
+        gridIcon.style.display = 'none';
+        mapIcon.style.display = 'block';
+        
+        // If the grid is empty on first load, populate it with all colleges
+        if (currentFilteredColleges.length === 0) {
+            renderTileView(allColleges);
+        }
+    } else {
+        // Hide Tiles, Swap Icon to Grid
+        tilePanel.classList.remove('active');
+        gridIcon.style.display = 'block';
+        mapIcon.style.display = 'none';
+    }
+});
+
+// 2. Render the Grid dynamically based on active filters
+function renderTileView(collegesToRender) {
+    const grid = document.getElementById('tile-grid');
+    grid.innerHTML = ""; // Clear old tiles
+    
+    collegesToRender.forEach(college => {
+        let tile = document.createElement('div');
+        tile.className = "college-tile";
+        
+        let photoUrl = college['Photo 1'] || "https://via.placeholder.com/300x200?text=No+Photo";
+        let city = college.City || "City";
+        let state = college.State || "State";
+        let acceptance = college['Acceptance Rate'] || "N/A";
+        let type = college['Public or Private'] || "N/A";
+        
+        tile.innerHTML = `
+            <img src="${photoUrl}" alt="${college.Name}">
+            <div class="college-tile-info">
+                <div>
+                    <h3>${college.Name}</h3>
+                    <h4>${city}, ${state}</h4>
+                </div>
+                <p>Acceptance: ${acceptance} • ${type}</p>
+            </div>
+        `;
+        
+        // Connect the tile directly to your existing side-panel logic!
+        tile.addEventListener('click', function() {
+            openPanel(college);
+            // Optional: You can add logic here to jump the map to this college 
+            // behind the scenes: map.flyTo([college.Latitude, college.Longitude], 15);
+        });
+        
+        grid.appendChild(tile);
+    });
+}
+
+// --- PROMO POPUP LOGIC ---
+const promoPopup = document.getElementById('promo-popup');
+const closePromoBtn = document.getElementById('close-promo-popup');
+
+// 1. Close Button Logic for the Promo
+if (closePromoBtn) {
+    closePromoBtn.addEventListener('click', function() {
+        promoPopup.classList.add('hidden');
+    });
+}
+
+// 2. The 1-Minute Timer (60,000 milliseconds)
+setTimeout(function() {
+    // Check if the email popup is currently open
+    if (!emailPopup.classList.contains('hidden')) {
+        // Measure the email popup's height, add 20px for the bottom margin, and 20px for a gap
+        let emailHeight = emailPopup.offsetHeight;
+        promoPopup.style.bottom = (20 + emailHeight + 20) + "px";
+    } else {
+        // If email popup is already gone, put the promo at the normal bottom corner
+        promoPopup.style.bottom = "20px";
+    }
+    
+    // Fade it in!
+    promoPopup.classList.remove('hidden');
+}, 60000); // <-- 60000 ms = 1 minute
+
+// 3. Make the promo slide down IF the user closes the email popup!
+if (closePopupBtn) {
+    closePopupBtn.addEventListener('click', function() {
+        // If the promo popup is currently visible and stacked, slide it down
+        if (!promoPopup.classList.contains('hidden')) {
+            promoPopup.style.bottom = "20px";
+        }
+    });
+}
+
+// --- REPORT ISSUE MODAL LOGIC ---
+const reportModal = document.getElementById('report-modal');
+const openReportBtn = document.getElementById('open-report-btn');
+const closeReportBtn = document.getElementById('close-report-btn');
+const hiddenCollegeInput = document.getElementById('hidden-college-name');
+const displayCollegeName = document.getElementById('report-college-name');
+
+// SAFETY CHECK: Only run this code if the button actually exists on the screen!
+if (openReportBtn) {
+    // 1. Open the modal
+    openReportBtn.addEventListener('click', () => {
+        // Fallback name just in case the college variable wasn't set properly
+        let collegeName = "Unknown College";
+        
+        // Check if we saved the current college name when we clicked the map marker
+        if (window.currentViewedCollege && window.currentViewedCollege.name) {
+            collegeName = window.currentViewedCollege.name;
+        } else if (document.getElementById('panel-title')) {
+            // Backup: Grab the name directly from the side panel title!
+            collegeName = document.getElementById('panel-title').innerText;
+        }
+
+        displayCollegeName.innerText = "For: " + collegeName;
+        hiddenCollegeInput.value = collegeName;
+        
+        // Force the modal to show
+        reportModal.style.display = 'flex';
+    });
+}
+
+if (closeReportBtn) {
+    // 2. Close the modal
+    closeReportBtn.addEventListener('click', () => {
+        reportModal.style.display = 'none';
+    });
+}
+
+// 3. Close if clicked outside the box
+if (reportModal) {
+    window.addEventListener('click', (e) => {
+        if (e.target === reportModal) {
+            reportModal.style.display = 'none';
+        }
+    });
+}
+
+// --- COPY FAVORITES LIST LOGIC ---
+const copyFavBtn = document.getElementById('copy-favorites-btn');
+
+if (copyFavBtn) {
+    copyFavBtn.addEventListener('click', () => {
+        try {
+            // 1. Grab the list of saved names directly from the browser's memory
+            let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+
+            if (favorites.length === 0) {
+                alert("Your favorites list is empty!");
+                return;
+            }
+
+            // 2. Group colleges by category
+            const grouped = favorites.reduce((acc, fav) => {
+                // Safety check for older saved data
+                let cat = (typeof fav === 'string') ? 'target' : (fav.category || 'target');
+                if (!acc[cat]) acc[cat] = [];
+                acc[cat].push(fav);
+                return acc;
+            }, {});
+
+            // 3. Define the exact top-to-bottom order we want
+            const order = ['reach', 'target', 'safety'];
+            
+            // 4. Build the final text blocks
+            let textToCopy = order.map(cat => {
+                // If there are no colleges in this category, skip it!
+                if (!grouped[cat] || grouped[cat].length === 0) return ""; 
+                
+                // Capitalize the title (e.g. "reach" -> "Reach")
+                let title = cat.charAt(0).toUpperCase() + cat.slice(1);
+                
+                // Build the list of colleges for this specific category
+                let collegeLines = grouped[cat].map(favObj => {
+                    let collegeName = (typeof favObj === 'string') ? favObj : favObj.name;
+                    let collegeData = allColleges.find(c => c.Name === collegeName);
+                    
+                    let rate = (collegeData && collegeData["Acceptance Rate"]) ? collegeData["Acceptance Rate"] : "N/A";
+                    let city = (collegeData && collegeData["City"]) ? collegeData["City"] : "Unknown City";
+                    let state = (collegeData && collegeData["State"]) ? collegeData["State"] : "Unknown State";
+                    
+                    return `${collegeName}, ${rate} Acceptance Rate\n${city}, ${state}`;
+                }).join('\n\n');
+                
+                // Combine the Title and the Colleges
+                return `${title}\n\n${collegeLines}`;
+                
+            }).filter(block => block !== "").join('\n\n\n'); // 3 line breaks between different categories
+
+            // 5. Copy to clipboard
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                copyFavBtn.innerText = "Copied";
+                setTimeout(() => {
+                    copyFavBtn.innerText = "Copy List";
+                }, 5000);
+            });
+            
+        } catch (error) {
+            alert("Oops! Something went wrong while copying. Please try clearing your browser cache.");
+            console.error("Copy Error: ", error);
+        }
+    });
+}
+
+// --- SMART STICKY NAVIGATION LOGIC ---
+document.addEventListener('scroll', function() {
+    const nav = document.getElementById('super-nav');
+    if (!nav) return;
+
+    // Get the bottom edge position of the navigation bar
+    const navBottom = nav.getBoundingClientRect().bottom;
+
+    // Find all sections that are explicitly white
+    // .phase-3 is your white block on the Application page
+    // .white-section is a class you can add to ANY other white block on other pages!
+    const whiteBlocks = document.querySelectorAll('.phase-3, .white-section');
+
+    let isOverWhite = false;
+
+    whiteBlocks.forEach(block => {
+        const rect = block.getBoundingClientRect();
+        
+        // If the navbar is actively overlapping this specific block
+        if (rect.top <= navBottom && rect.bottom >= navBottom) {
+            isOverWhite = true;
+        }
+    });
+
+    // If we are over a white section AND we've scrolled down a little bit (so it stays normal at the absolute top of the page)
+    if (isOverWhite && window.scrollY > 20) {
+        nav.classList.add('nav-blue');
+    } else {
+        nav.classList.remove('nav-blue');
+    }
+});

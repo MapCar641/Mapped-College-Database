@@ -1,0 +1,2369 @@
+body {
+    /* Set a soft background color */
+    background-color: #ffffff; 
+    
+    /* Ensure the font matches your clean aesthetic */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Reset margins and set up a full-screen layout */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100vh; /* 100% of the Viewport Height */
+    overflow: hidden; /* completely disables page scrolling */
+    display: flex;
+    flex-direction: column;
+}
+/* Updated Map Styling */
+#map {
+    flex-grow: 1; /* Tells the map to dynamically fill all remaining space */
+    width: 100%;
+    border: none; 
+}
+/* --- Super Nav Bar Styling --- */
+#super-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #eeeeee;
+    
+    /* NEW: Makes the bar stick to the top of the screen */
+    position: sticky;
+    top: 0;
+    z-index: 9999; /* Forces it to the absolute top layer */
+    
+    /* NEW: Smoothly animates the color swap */
+    transition: background-color 0.3s ease, border 0.3s ease;
+}
+
+/* NEW: Smooth transition for the text elements too */
+#logo-title, .super-link {
+    transition: color 0.3s ease;
+}
+
+/* --- THE DYNAMIC BLUE MODE --- */
+/* JS will automatically add this class when scrolling over white backgrounds! */
+#super-nav.nav-blue {
+    background-color: #356d7a;
+    border-bottom: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Turns the logo and the links white when in Blue Mode */
+#super-nav.nav-blue #logo-title,
+#super-nav.nav-blue .super-link {
+    color: #ffffff !important;
+}
+
+/* Optional: Gives the links a subtle hover effect when they are white */
+#super-nav.nav-blue .super-link:hover {
+    color: #d1e8ef !important; 
+}
+
+#logo-title {
+    margin: 0;
+    font-size: 22px;
+    color: #4693a4;
+    font-family: sans-serif;
+    cursor: pointer;
+}
+
+.super-nav-links {
+    display: flex;
+    gap: 15px;
+}
+
+.super-link {
+    background: transparent;
+    border: none;
+    font-size: 15px;
+    font-family: sans-serif;
+    color: #666;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 5px 10px;
+    transition: color 0.2s ease;
+    text-decoration: none;
+}
+
+.super-link:hover, .super-link.active {
+    color: #4693a4; /* Turns your theme blue when active or hovered */
+}
+
+/* --- Standard Reading Page Layout --- */
+.content-page {
+    background-color: #ffffff; /*Color of text bg */
+    padding: 50px 40px;
+    max-width: 800px; /* Keeps reading text at a comfortable width */
+    margin: 0 auto; /* Centers the article on the screen */
+    font-family: sans-serif;
+    line-height: 1.6;
+}
+
+.content-page h2 {
+    text-align: center;
+    font-size: 32px;
+    color: #4693a4;
+    margin-top: 0;
+}
+
+/* Triggered by JavaScript */
+.content-page.active {
+    display: block;
+}
+
+.content-page h2 {
+    text-align: center;
+    font-size: 32px;
+    color: #333;
+    font-family: sans-serif;
+    margin-top: 0;
+}
+
+/* Styling for the new top navigation bar */
+#top-nav {
+    background-color: #4693a4; /* Filter Bar Color */
+    color: rgb(255, 255, 255); /* Find Your College Text Color */
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: sans-serif;
+
+    position: relative;
+    z-index: 3000;
+}
+
+/* --- Unified Search Bar Styling --- */
+.search-group {
+    display: flex;
+    align-items: center;
+    box-shadow: 0px 2px 5px rgba(0,0,0,0.2); 
+    border-radius: 20px; 
+    background-color: white; 
+    
+    /* NEW: Tells the container to expand and eat up all the empty space! */
+    flex-grow: 1; 
+    
+    /* NEW: A safety net so it doesn't get ridiculously massive on giant desktop monitors */
+    max-width: 600px; 
+}
+
+.search-group input[type="text"] {
+    padding: 8px 12px;
+    
+    /* NEW: Changed from 220px to 100% so the typing area stretches to fill the growing container */
+    width: 100%; 
+    
+    border: none;
+    border-radius: 20px 0 0 20px; 
+    outline: none; 
+    font-family: sans-serif;
+}
+
+.search-group #search-btn {
+    padding: 8px 12px;
+    cursor: pointer;
+    background-color: transparent; 
+    border: none;
+    border-left: 1px solid #d3d3d3; /* The light gray divider line! */
+    border-radius: 0; /* Keeps the middle edges perfectly square */
+    font-size: 14px;
+}
+
+.search-group #reset-search-btn {
+    padding: 8px 12px;
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+    border-left: 1px solid #d3d3d3; /* The second light gray divider line! */
+    border-radius: 0 20px 20px 0; /* Curves ONLY the right side */
+    font-size: 14px;
+    color: #666;
+}
+
+/* Adds a nice hover effect to the buttons so they feel interactive */
+.search-group #search-btn:hover, .search-group #reset-search-btn:hover {
+    background-color: #f1f1f1;
+}
+
+/* Side Panel Base Styling */
+#side-panel {
+    position: fixed;
+    top: 0;
+    right: -450px; /* Hidden off the right side of the screen by default */
+    width: 400px;
+    height: 100vh; /* Full screen height */
+    background-color: #4693a4; /* Your custom dark green */
+    color: white; 
+    box-shadow: -4px 0 15px rgba(0,0,0,0.5);
+    transition: right 0.4s ease-in-out; /* The smooth sliding animation */
+    z-index: 10000; /* Ensures it sits on top of the Leaflet map */
+    overflow-y: auto; /* Adds a scrollbar if the info gets too long */
+    font-family: sans-serif;
+}
+
+/* This class gets added by JavaScript to slide the panel in */
+#side-panel.open {
+    right: 0; 
+}
+
+/* Close Button */
+#close-panel {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    color: white;
+    font-size: 18px;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 3px;
+    z-index: 10;
+}
+
+/* Slideshow Styling */
+#slideshow-container {
+    width: 100%;
+    height: 250px; 
+    overflow: hidden;
+    background-color: #004422; 
+    position: relative; /* REQUIRED for floating arrows */
+}
+
+/* Creates a seamless gradient fade at the bottom of the slideshow */
+#slideshow-container::after {
+    content: ""; /* Tells CSS to create an empty box */
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px; /* How tall you want the fade to be. Adjust this to make the fade longer or shorter! */
+    
+    /* Fades from invisible down to your exact dark green (#) */
+    background: linear-gradient(to bottom, rgba(53, 109, 122, 0) 0%, rgba(70, 147, 164, 1) 100%);
+    
+    pointer-events: none; /* Guarantees the fade won't block users from clicking the arrows */
+    z-index: 5; /* Ensures the fade sits on top of the image */
+}
+
+#panel-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Forces the image to touch edges without warping */
+    transition: opacity 0.5s ease-in-out;
+}
+
+#panel-title {
+    text-align: center;
+    font-weight: bold;
+    margin: 0;
+    flex-grow: 1;
+    padding: 0 15px;
+    line-height: 1.2;
+    cursor: pointer; /* Changes the mouse to a hand pointer */
+    text-decoration: none; /* Default state */
+    transition: text-decoration 0.2s;
+}
+
+/* Adds the underline on hover */
+#panel-title:hover {
+    text-decoration: underline;
+}
+
+#panel-location {
+    text-align: center;
+    /* We removed the negative margin-top so it never clips into long titles! */
+    margin-top: 5px; 
+    margin-bottom: 20px; 
+    font-weight: normal; 
+    font-size: 16px; 
+    color: #e0e0e0; 
+}
+
+#panel-info {
+    padding: 0 20px 20px 20px;
+    line-height: 1.8; /* Gives clean spacing between data rows */
+}
+
+/* Styling the Stemless Arrows */
+.slide-arrow {
+    position: absolute; /* Floats them over the image */
+    top: 50%;
+    transform: translateY(-50%); /* Perfectly centers them vertically */
+    background: rgba(0, 0, 0, 0.4); /* Semi-transparent dark background */
+    color: white;
+    border: none;
+    font-size: 24px;
+    padding: 10px 15px;
+    cursor: pointer;
+    z-index: 10;
+    transition: background 0.3s;
+}
+
+.slide-arrow:hover {
+    background: rgba(0, 0, 0, 0.8); /* Darkens when hovered over */
+}
+
+#prev-arrow {
+    left: 0; /* Sticks to the left edge */
+}
+
+#next-arrow {
+    right: 0; /* Sticks to the right edge */
+}
+/* --- Dropdown Styling --- */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* 1. The Transparent "Ghost" Button Design */
+.dropbtn {
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 8px 15px; 
+    
+    background-color: transparent; /* No background by default */
+    color: #ffffff; /* White text to contrast with the #4693a4 bar */
+    border: none;
+    border-radius: 50px; 
+    box-shadow: none; /* Removed the shadow for the flat, clean look */
+    
+    font-family: sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out; /* Smoothly transitions colors */
+}
+
+/* 2. The Tinted Hover State */
+.dropbtn:hover {
+    /* Uses rgba to add a 20% transparent white tint over the blue bar */
+    background-color: rgba(255, 255, 255, 0.2); 
+}
+
+/* 3. The Solid Active State (Added by JavaScript when a filter is used) */
+.dropbtn.active-filter {
+    background-color: #ffffff !important;
+    color: #4693a4 !important; /* Text becomes the nav bar color for high contrast */
+    box-shadow: 0px 2px 5px rgba(0,0,0,0.2); /* Brings the shadow back when active */
+}
+
+.dropdown-content {
+    display: none; /* Hidden by default */
+    position: absolute;
+    background-color: #f9f9f9;
+    max-height: 250px; /* Limits height to show about 7 items */
+    overflow-y: auto; /* Adds the scrollbar */
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.4);
+    z-index: 3000; /* Forces it to float above the map */
+    border-radius: 3px;
+    margin-top: 5px;
+}
+
+/* Toggles the dropdown open via JavaScript */
+.dropdown-content.show {
+    display: block; 
+}
+
+.dropdown-content label {
+    color: black;
+    /* Padding Breakdown: 
+       8px (top/bottom) 
+       12px (right) 
+       4px (left) -> This pulls everything tightly to the left wall! 
+    */
+    padding: 8px 12px 8px 8px; 
+    cursor: pointer;
+    font-family: sans-serif;
+    font-size: 14px;
+    
+    display: flex; 
+    align-items: center; 
+    justify-content: flex-start; 
+    /* This gap controls the space between the box and the text. 
+       We are shrinking it down to 4px to make them hug! */
+    gap: 4px; 
+    white-space: nowrap; 
+}
+
+/* Forces the checkbox to stay small and drops hidden browser margins */
+.dropdown-content label input[type="checkbox"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 14px !important; 
+    height: 14px !important;
+}
+
+/* Styling specifically for the Reset button rows */
+#reset-states, #reset-settings, #reset-sizes, #reset-aid, #reset-acceptance, #reset-gender, #reset-type, #reset-hbcu, #reset-athletic {
+    border-bottom: 2px solid #cccccc00;
+    font-weight: bold;
+    color: #4693a4; 
+    background-color: #f1f1f100;
+}
+
+#reset-states span, #reset-settings span, #reset-sizes span, #reset-aid span, #reset-acceptance span, #reset-gender span, #reset-type span, #reset-hbcu span, #reset-athletic span {
+    margin-right: 6px; 
+}
+
+/* --- Dual Slider Styling --- */
+.slider-container {
+    position: relative;
+    width: 240px; /* Slightly wider to fit the outside numbers */
+    padding: 15px 15px 35px 15px; /* Extra bottom padding for the floating numbers */
+}
+
+/* Flexbox puts the 1%, the slider, and the 100% perfectly side-by-side */
+.slider-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.static-label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #666;
+}
+
+.slider-track-container {
+    position: relative;
+    width: 100%;
+    height: 16px; /* Matches the thumb height to perfectly center everything */
+}
+
+/* Locks the gray track to the exact travel path of the circle centers */
+.slider-track {
+    position: absolute;
+    left: 8px; 
+    width: calc(100% - 16px); 
+    height: 4px;
+    background-color: #d3d3d3; 
+    border-radius: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+}
+
+.slider-fill {
+    position: absolute;
+    height: 4px;
+    background-color: #4693a4; 
+    border-radius: 2px;
+    top: 50%;
+    transform: translateY(-50%); /* Centers the green track vertically */
+    z-index: 2;
+}
+
+/* Make sure your dual-slider block has left: 0; */
+.dual-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 0; 
+    width: 100% !important; /* THE FIX: Forces the slider to match the container width */
+    background: transparent; 
+    pointer-events: none; 
+    z-index: 3;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-sizing: border-box !important;
+    outline: none;
+}
+
+/* 1. Kills the hidden browser track that pushes circles out of place */
+.dual-slider::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 0px; 
+    background: transparent;
+    border: none;
+}
+
+/* 2. Styles the actual draggable nodes (Chrome/Safari) */
+.dual-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: #4693a4;
+    cursor: pointer;
+    pointer-events: auto; 
+    /* Pulls the circle up by exactly half its height to perfectly center it on the line */
+    margin-top: -8px; 
+}
+
+/* 3. Adds Firefox support so it perfectly centers there too */
+.dual-slider::-moz-range-track {
+    width: 100%;
+    height: 0px;
+    background: transparent;
+    border: none;
+}
+.dual-slider::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: #4693a4;
+    cursor: pointer;
+    pointer-events: auto;
+    border: none;
+}
+
+/* The floating numbers under the nodes */
+.tooltip {
+    position: absolute;
+    top: 20px; /* Pushes the text right below the node */
+    transform: translateX(-50%); /* Keeps the text perfectly centered under the node */
+    font-size: 12px;
+    font-weight: bold;
+    color: #4693a4;
+}
+
+/* Removes the default white background box from custom Leaflet icons */
+.custom-svg-icon {
+    background: none;
+    border: none;
+}
+
+/* --- Favorites UI Styling --- */
+
+/* Pushes the Nav button to the far right edge! */
+#nav-favorites-btn {
+    border-color: rgba(255,255,255,0.5);
+}
+
+#nav-favorites-btn .heart-icon {
+    color: rgb(255, 255, 255); /* Makes the top nav heart white so it pops on the green */
+}
+
+/* The Box outline button */
+.fav-box-btn {
+    background: transparent;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    
+    /* NEW: We replace padding with a strict width and height to lock the size! */
+    padding: 0;
+    width: 38px; 
+    height: 38px;
+    
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}panel-spacer
+
+.fav-box-btn:hover {
+    border-color: #ffffff;
+}
+
+/* Side Panel Header Row */
+.panel-header-row {
+    display: flex;
+    align-items: center;
+    /* This pushes the spacer left, the button right, and the title perfectly center */
+    justify-content: space-between; 
+    padding: 20px 20px 0 20px;
+}
+
+/* The invisible box that perfectly balances the favorite button */
+.panel-spacer {
+    width: 38px; /* MATCHES the new exact pixel width of the heart button */
+    height: 1px; /* Keeps it completely invisible */
+}
+
+/* Updated Title Rule to prevent clipping */
+#panel-title {
+    text-align: center;
+    font-weight: bold;
+    margin: 0; /* Strips out default browser margins */
+    flex-grow: 1; /* Tells the title to take up all remaining middle space */
+    padding: 0 15px; /* Adds an invisible bumper so long names never touch the buttons */
+    line-height: 1.2; 
+}
+
+/* The new sliding panel */
+#favorites-panel {
+    position: fixed;
+    top: 0;
+    right: -450px; /* Hidden by default */
+    width: 400px;
+    height: 100vh;
+    background-color: #f4f4f4; /* A light gray background so the white cards pop */
+    color: #333; 
+    box-shadow: -4px 0 15px rgba(0,0,0,0.5);
+    transition: right 0.4s ease-in-out; 
+    z-index: 4500; /* Sits above the main panel */
+    overflow-y: auto;
+    font-family: sans-serif;
+}
+
+#favorites-panel.open {
+    right: 0; 
+}
+
+#close-favorites {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.2);
+    border: none;
+    color: #333;
+    font-size: 18px;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+/* 1. Locks the main panel in place */
+#favorites-panel {
+    display: flex;
+    flex-direction: column;
+    
+    /* This completely stops the main background panel from scrolling */
+    overflow: hidden !important; 
+}
+
+/* 2. Tells ONLY the list of colleges to scroll */
+#favorites-list {
+    /* Tells the list to fill all available empty space */
+    flex-grow: 1; 
+    
+    /* Adds a scrollbar specifically to the list when it gets too long */
+    overflow-y: auto; 
+    
+    /* Adds 80px of empty space at the bottom so your last college card 
+       doesn't get hidden behind the copy button! */
+    padding-bottom: 80px; 
+}
+
+/* --- The New 1/3 Favorite Cards --- */
+.fav-card {
+    display: flex;
+    align-items: stretch; /* Forces the image and text area to be the exact same height */
+    background-color: white;
+    border-radius: 12px;
+    margin: 15px 10px; /* Reduced the side margins from 20px to 10px to make the box wider! */
+    padding: 0; /* Removed padding so the image sits completely flush with the left edge */
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden; /* This acts like a cookie-cutter, forcing the square image to match the card's curved corners */
+    height: 90px; /* Locks the overall height of the card */
+}
+
+.fav-card:hover {
+    transform: translateY(-2px); 
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15); /* Adds a slightly stronger shadow on hover */
+}
+
+.fav-card img {
+    width: 33.33%; /* Mathematically locks the image to exactly 1/3 of the card */
+    height: 100%;
+    object-fit: cover;
+}
+
+/* The new container that holds the remaining 2/3 of the card */
+.fav-card-info {
+    width: 66.66%; 
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Vertically centers the text block */
+    padding: 10px 15px; /* Adds breathing room around the text */
+    box-sizing: border-box;
+}
+
+.fav-card h3 {
+    margin: 0 0 4px 0; /* Pushes the subtitle down slightly */
+    font-size: 20px;
+    line-height: 1.2;
+    color: #333;
+    text-align: center; /* Centers the name in the upper-middle */
+}
+
+.fav-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #777; /* A soft gray so it doesn't compete with the title */
+    text-align: center; /* Centers the location directly under the name */
+}
+
+.hamburger-panel {
+    display: none; /* Hidden by default */
+    position: absolute;
+    /* CONNECTED TO TOP: Change top to match the height of your #top-nav */
+    top: 45px; 
+    /* CONNECTED TO RIGHT: Set right to 0 to align flush with the right edge */
+    right: 0; 
+    
+    width: max-content; 
+    min-width: 280px; 
+    max-width: 90vw; 
+    background-color: #ffffff;
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.3);
+    
+    /* REMOVE border-radius top-right corner if you want it to look 
+       like a continuous extension of the nav bar */
+    border-radius: 0 0 8px 8px; 
+    
+    z-index: 3500;
+    flex-direction: column;
+    max-height: calc(100vh - 80px); 
+    overflow: hidden; 
+}
+
+/* When Javascript says to show the menu */
+.hamburger-panel.show {
+    display: flex;
+}
+
+.hamburger-header {
+    background-color: #4693a4; 
+    color: white;
+    padding: 12px 20px;
+    text-align: left;
+}
+
+.hamburger-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-family: sans-serif;
+}
+
+/* The scrollable area for the filters */
+.hamburger-scroll-area {
+    overflow-y: auto;
+    padding-bottom: 15px;
+}
+
+.flat-filter-section {
+    border-bottom: 1px solid #eeeeee;
+}
+
+/* The new flex container for the Title and Reset button */
+.flat-filter-header {
+    display: flex;
+    justify-content: space-between; /* Pushes Title left, and Reset Button right */
+    align-items: center;
+    padding: 15px 20px 5px 20px;
+}
+
+.flat-filter-title {
+    margin: 0;
+    font-size: 14px;
+    color: #437681;
+    font-family: sans-serif;
+    font-weight: bold;
+}
+
+/* Styling for the small Reset button */
+.flat-reset-btn {
+    background: transparent;
+    border: none;
+    color: #437681;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: sans-serif;
+    transition: color 0.2s;
+}
+
+.flat-reset-btn:hover {
+    color: #4693a4;
+}
+
+.flat-filter-content {
+    padding: 0 20px 10px 20px;
+    display: flex; 
+    flex-wrap: nowrap; /* Forces all options to stay strictly on ONE line */
+    gap: 15px; 
+}
+
+/* Forces the checkboxes to align perfectly with the text */
+.flat-filter-content label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px; /* Slightly tighter gap between the box and the text for the horizontal layout */
+    padding: 4px 0; 
+    font-size: 14px;
+    font-family: sans-serif;
+    color: #555;
+    cursor: pointer;
+    
+    /* NEW: This guarantees that a single option (like "Institution Type") will never snap in half */
+    white-space: nowrap; 
+}
+
+.flat-filter-content label input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* --- Email Pop-Up Styling --- */
+.email-popup {
+    position: fixed;
+    bottom: 20px; /* Pins it to the bottom */
+    left: 20px;   /* Pins it to the far left */
+    width: 260px; /* Keeps it relatively small */
+    background-color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 20px;
+    z-index: 4000; /* Ensures it sits above the map */
+    font-family: sans-serif;
+    border-top: 5px solid #4693a4; /* Adds a nice theme-colored accent bar */
+    transition: opacity 0.3s ease, transform 0.3s ease, bottom 0.4s ease;
+}
+
+/* Class used by JS to hide the popup when closed */
+.email-popup.hidden {
+    opacity: 0;
+    transform: translateY(20px); /* Makes it slide down slightly as it fades out */
+    pointer-events: none; /* Prevents invisible clicks */
+}
+
+.close-popup-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    color: #888;
+    cursor: pointer;
+}
+
+.close-popup-btn:hover {
+    color: #333;
+}
+
+.email-popup h4 {
+    margin: 0 0 8px 0;
+    color: #4693a4;
+    font-size: 16px;
+}
+
+.email-popup p {
+    font-size: 13px;
+    color: #555;
+    margin: 0 0 15px 0;
+    line-height: 1.4;
+}
+
+.form-input-group {
+    display: flex;
+    gap: 8px; /* Space between the typing box and the button */
+}
+
+#email-input {
+    flex-grow: 1; 
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    outline: none;
+    width: 10px; /* Prevents the box from blowing out the layout */
+}
+
+#email-input:focus {
+    border-color: #4693a4; /* Turns blue when clicked */
+}
+
+#email-submit-btn {
+    background-color: #4693a4;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: background-color 0.2s;
+}
+
+#email-submit-btn:hover {
+    background-color: #2a555f;
+}
+
+/* --- Nav Button Grouping & Search Bar Shrink --- */
+.right-nav-buttons {
+    display: flex;
+    gap: 10px;
+    margin-left: auto; /* Pushes both buttons to the far right */
+    /* Forces the SVG icons inside the tile button to be white */
+#nav-tile-btn {
+    color: #ffffff; 
+}
+}
+
+/* Ensures the search bar shrinks on smaller screens so it doesn't crush your buttons */
+.search-group {
+    flex-shrink: 1;
+    min-width: 150px;
+}
+
+/* --- Tile View Panel Styling --- */
+#tile-view-panel {
+    display: none; /* Hidden by default */
+    position: absolute;
+    /* Automatically sits directly under the nav bar and fills the rest of the screen */
+    top: 100px; /* Adjust this slightly if your nav bar is taller/shorter */
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #f8f9fa; /* Very light gray to make the white cards pop */
+    z-index: 1500; /* Sits over the map, but under the side panels */
+    overflow-y: auto; /* Allows scrolling if there are many colleges */
+    padding: 30px 40px;
+}
+
+/* When JS triggers the panel open */
+#tile-view-panel.active {
+    display: block;
+}
+
+/* The 5-Column Grid */
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* Exactly 5 colleges per row */
+    gap: 25px; /* Spacing between tiles */
+    max-width: 1600px;
+    margin: 0 auto; /* Centers the grid on massive monitors */
+}
+
+/* --- Individual College Tile Cards --- */
+.college-tile {
+    background: white;
+    border-radius: 12px; /* Curved edges */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+}
+
+.college-tile:hover {
+    transform: translateY(-5px); /* Hop effect */
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.college-tile img {
+    width: 100%;
+    height: 160px; /* Locked height for uniformity */
+    object-fit: cover;
+}
+
+.college-tile-info {
+    padding: 15px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+}
+
+.college-tile h3 {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    color: #4693a4;
+    line-height: 1.2;
+}
+
+.college-tile h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: #666;
+    font-weight: normal;
+}
+
+.college-tile p {
+    margin: 0;
+    font-size: 12px;
+    color: #888;
+    background-color: #f1f1f1;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+/* --- Promo Button Styling --- */
+#promo-btn {
+    display: inline-block;
+    background-color: #4693a4;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-weight: bold;
+    font-size: 13px;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+    transition: background-color 0.2s;
+}
+
+#promo-btn:hover {
+    background-color: #2a555f;
+}
+
+/* --- Dorm Essentials Grid & Cards --- */
+.dorm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 tiles per row */
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.dorm-tile {
+    background-color: #4693a4; 
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 400px; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    color: white;
+    
+    /* NEW: Tells the tile to animate smoothly over 0.2 seconds */
+    transition: transform 0.2s ease, box-shadow 0.2s ease; 
+}
+
+/* NEW: The Hover Effect */
+.dorm-tile:hover {
+    /* Lifts the tile up by 8 pixels */
+    transform: translateY(-8px); 
+    /* Makes the shadow larger and darker to create the illusion of height */
+    box-shadow: 0 12px 20px rgba(0,0,0,0.2); 
+}
+
+/* --- Carousel Area (Top 3/4) --- */
+.carousel-container {
+    height: 75%;
+    position: relative;
+    background-color: #ffffff; /* White background behind images */
+}
+
+.carousel-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Keeps images from stretching weirdly */
+
+    cursor: pointer;
+}
+
+/* Stemless Arrows (❮ and ❯) */
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.7);
+    color: #4693a4;
+    border: none;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.carousel-arrow:hover {
+    background: rgba(255, 255, 255, 1);
+}
+
+.left-arrow { left: 10px; }
+.right-arrow { right: 10px; }
+
+/* --- Product Info Area (Bottom 1/4) --- */
+.product-info {
+    height: 25%;
+    padding: 12px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.product-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.product-details h4 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.2;
+    max-width: 70%;
+}
+
+.product-details p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: bold;
+    color: #a8d5e2; /* Light blue accent for price */
+}
+
+.purchase-btn {
+    display: block;
+    text-align: center;
+    background-color: white;
+    color: #4693a4;
+    text-decoration: none;
+    padding: 8px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+    transition: background-color 0.2s;
+    margin-top: 5px;
+}
+
+.purchase-btn:hover {
+    background-color: #f1f1f1;
+}
+
+/* Responsive: Make it 2 columns on tablets, 1 column on phones */
+@media (max-width: 900px) {
+    .dorm-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .dorm-grid { grid-template-columns: 1fr; }
+}
+
+/* --- Application Process Page Styling --- */
+.page-title {
+    text-align: center;
+    color: #4693a4;
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+.page-intro {
+    text-align: center;
+    color: #555;
+    font-size: 16px;
+    margin-bottom: 40px;
+}
+.section-title {
+    color: #333;
+    border-bottom: 3px solid #4693a4;
+    padding-bottom: 8px;
+    margin-top: 40px;
+    margin-bottom: 20px;
+}
+
+/* Timeline Cards */
+.timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+.timeline-card {
+    background: white;
+    border: 1px solid #eee;
+    border-top: 5px solid #4693a4;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+.timeline-card h4 { margin: 0 0 10px 0; font-size: 18px; }
+.timeline-card p { font-size: 14px; color: #555; line-height: 1.5; }
+.badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-bottom: 15px; }
+.badge.binding { background: #ffebee; color: #cc0000; }
+.badge.non-binding { background: #e8f5e9; color: #2e7d32; }
+
+/* Materials Split */
+.materials-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+.material-box {
+    background: #f4f7f8;
+    padding: 25px;
+    border-radius: 12px;
+}
+.material-box h4 { margin-top: 0; color: #4693a4; font-size: 20px;}
+.material-box p { font-size: 15px; line-height: 1.6; color: #444;}
+
+/* Financial Aid Accordion */
+.accordion-btn {
+    background-color: white;
+    color: #333;
+    cursor: pointer;
+    padding: 18px;
+    width: 100%;
+    text-align: left;
+    border: 1px solid #ddd;
+    outline: none;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    transition: background-color 0.2s;
+}
+.accordion-btn:hover { background-color: #f9f9f9; }
+.accordion-btn.active { border-color: #4693a4; color: #4693a4; }
+.accordion-content {
+    display: none; /* Hidden by default */
+    padding: 0 18px 20px 18px;
+    background-color: white;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #555;
+}
+@media (max-width: 768px) {
+    .materials-grid { grid-template-columns: 1fr; }
+}
+
+/* --- Modern Newspaper Layout --- */
+.editorial-title {
+    text-align: center;
+    font-size: 42px;
+    font-family: 'Georgia', serif; /* Serif font for a newspaper feel */
+    color: #111;
+    margin-bottom: 5px;
+    border-bottom: 4px solid #4693a4;
+    padding-bottom: 10px;
+}
+
+.editorial-subtitle {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    margin-bottom: 40px;
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    border-top: 1px solid #ccc;
+    padding-top: 20px;
+}
+
+/* Article Cards */
+.news-article {
+    cursor: pointer;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 15px;
+    transition: transform 0.2s;
+}
+
+.news-article:hover {
+    transform: translateY(-3px);
+}
+
+.news-article:hover .article-headline {
+    color: #4693a4; /* Turns blue when hovered */
+}
+
+/* Make the first article large and span 2 columns! */
+.featured-article {
+    grid-column: span 2;
+    border-right: 1px solid #ccc;
+    padding-right: 25px;
+}
+
+.article-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    margin-bottom: 15px;
+}
+
+.featured-article .article-img {
+    height: 350px; /* Taller image for the main story */
+}
+
+.news-tag {
+    background-color: #4693a4;
+    color: white;
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: bold;
+    padding: 3px 6px;
+    letter-spacing: 1px;
+}
+
+.article-headline {
+    font-family: 'Georgia', serif;
+    font-size: 22px;
+    margin: 10px 0;
+    color: #222;
+    line-height: 1.2;
+}
+
+.featured-article .article-headline {
+    font-size: 32px;
+}
+
+.article-excerpt {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Hide the data meant for the pop-up */
+.hidden-take, .hidden-link {
+    display: none;
+}
+
+/* Responsive Grid for mobile/tablets */
+@media (max-width: 900px) {
+    .news-grid { grid-template-columns: 1fr 1fr; }
+    .featured-article { grid-column: span 1; border-right: none; padding-right: 0; }
+}
+@media (max-width: 600px) {
+    .news-grid { grid-template-columns: 1fr; }
+}
+
+/* --- Editorial Pop-up Modal Styling --- */
+.modal-overlay {
+    display: none; /* Hidden by default */
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0,0,0,0.7);
+    z-index: 9999; /* Pushed to the absolute top of the screen */
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-overlay.active {
+    display: flex; /* Triggers the visibility */
+}
+
+.editorial-modal-content {
+    background: white;
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 40px;
+    position: relative;
+    border-top: 8px solid #4693a4;
+}
+
+.close-modal-btn {
+    position: absolute;
+    top: 15px; right: 15px;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #888;
+}
+
+.close-modal-btn:hover { color: #222; }
+
+.editorial-headline {
+    font-family: 'Georgia', serif;
+    font-size: 28px;
+    margin: 15px 0;
+    line-height: 1.2;
+}
+
+#modal-image {
+    width: 100%;
+    height: auto;
+    max-height: 350px;
+    object-fit: cover;
+    margin-bottom: 20px;
+}
+
+.modal-body h4 {
+    color: #4693a4;
+    font-size: 18px;
+    border-bottom: 2px solid #ccc;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+}
+
+#modal-take-content p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.source-btn {
+    display: inline-block;
+    background-color: #eee;
+    color: #333;
+    text-decoration: none;
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: bold;
+    border-left: 4px solid #4693a4;
+    margin-top: 20px;
+    transition: background-color 0.2s;
+}
+
+.source-btn:hover { background-color: #ddd; }
+
+/* --- Option 2: Minimalist Tech Dots --- */
+body.app-process-bg {
+    background-color: #f4f7f8;
+    background-image: radial-gradient(#cbd5e1 2px, transparent 2px);
+    background-size: 30px 30px; /* Spacing between dots */
+}
+
+/* --- Revert to Clean White Background --- */
+body.app-process-bg {
+    background-color: #ffffff;
+    background-image: none;
+}
+/* --- Full Bleed Page Setup --- */
+.app-process-bg .content-page {
+    background-color: transparent;
+    box-shadow: none;
+    border: none;
+    backdrop-filter: none;
+    
+    /* THE FIX: Remove side padding so the colored blocks hit the exact edge */
+    padding: 40px 0 0 0; 
+}
+
+/* Keep the main title and intro paragraph centered and readable */
+.page-title, .page-intro {
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 40px;
+    padding-right: 40px;
+}
+
+/* --- Edge-to-Edge Phase Blocks --- */
+.phase-block {
+    /* Flat edges so it sits perfectly flush against the window */
+    border-radius: 0; 
+    
+    /* 60px of breathing room on top/bottom, 40px on the sides for mobile devices */
+    padding: 60px 40px; 
+    
+    /* Stack the blocks directly against each other with no white gaps */
+    margin-bottom: 0; 
+}
+
+/* Center the text and grids INSIDE the full-width colored blocks */
+.phase-block .section-title,
+.timeline-grid, 
+.materials-grid, 
+.aid-accordion {
+    max-width: 1000px; /* Prevents your cards from stretching 4000 pixels wide */
+    margin-left: auto; 
+    margin-right: auto;
+}
+
+/* Removes the top margin on titles inside colored blocks so they align nicely */
+.phase-block .section-title {
+    margin-top: 0;
+    border-bottom: none; 
+}
+
+/* --- Updated Colored Block Layout --- */
+
+/* Teal */
+.phase-0 {
+    background-color: rgba(70, 147, 164, 0.4); 
+}
+
+/* Faint Soft Blue */
+.phase-1 {
+    background-color: rgba(53, 109, 122, 0.08); 
+}
+
+/* Clean Pale Gray */
+.phase-2 {
+    background-color: #f4f7f8; 
+}
+
+/* Pure White (with a subtle top border to separate it from the gray) */
+.phase-3 {
+    background-color: #ffffff; 
+    border-top: 1px solid #eeeeee;
+}
+
+/* Make sure the new category grid stays centered with the rest of your content */
+.phase-block .section-title,
+.category-grid,
+.timeline-grid, 
+.materials-grid, 
+.aid-accordion {
+    max-width: 1000px; 
+    margin-left: auto; 
+    margin-right: auto;
+}
+
+/* --- Category Cards Styling (Reach, Target, Safety) --- */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.category-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    border-top: 5px solid #356d7a; /* Adds your signature blue line to the top */
+    transition: transform 0.2s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-5px); /* Adds a slight lift effect when hovered */
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.category-card h4 {
+    margin: 0;
+    font-size: 22px;
+    color: #356d7a;
+}
+
+.category-card p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #444;
+    margin: 0;
+}
+
+/* Specific Badges for the Categories */
+.reach-badge { background: #ffebee; color: #cc0000; }   /* Red for Hardest */
+.target-badge { background: #e3f2fd; color: #1565c0; }  /* Blue for Possible */
+.safety-badge { background: #e8f5e9; color: #2e7d32; }  /* Green for Likely */
+
+/* Stack the cards on top of each other on mobile phones */
+@media (max-width: 900px) {
+    .category-grid { grid-template-columns: 1fr; }
+}
+/* Optional: Because the Phase 2 background is blue-ish, we make the cards solid white to stand out */
+.material-box {
+    background-color: #ffffff;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0,0,0,0.6);
+    z-index: 6000; /* Highest layer */
+    justify-content: center;
+    align-items: center;
+}
+
+.report-modal-content {
+    background: white;
+    color: #333;
+    padding: 30px;
+    border-radius: 12px;
+    width: 350px;
+    position: relative;
+}
+
+.report-modal-content textarea {
+    width: 100%;
+    height: 100px;
+    margin: 15px 0;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+/* --- Copy Favorites Button --- */
+.copy-list-btn {
+    position: absolute;
+    bottom: 25px;
+    right: 25px;
+    background-color: #356d7a;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: background-color 0.2s ease;
+    z-index: 10; /* Ensures it stays on top of the list */
+}
+
+.copy-list-btn:hover {
+    background-color: #2a555f;
+}
+
+/* --- Timeline Bullet List Styling --- */
+.timeline-list {
+    padding-left: 18px; /* Creates the perfect indent for the small bullet points */
+    margin: 0;
+}
+
+.timeline-list li {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 12px; /* THIS creates the extra space between the breaks! */
+}
+
+/* Removes the extra space below the final bullet so the card looks balanced */
+.timeline-list li:last-child {
+    margin-bottom: 0;
+}
+
+/* --- Date Badges for Timeline Cards --- */
+
+/* The container holds the badges and controls how they sit next to each other */
+.date-container {
+    display: flex;
+    gap: 8px; /* Space between the two ovals */
+    flex-wrap: wrap; /* THIS is the magic rule! If they don't fit side-by-side, it pushes one underneath! */
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee; /* Adds a nice faint line separating the dates from the text */
+}
+
+/* The specific colors for the date ovals */
+.badge.date-badge {
+    background-color: #f0f0f0; /* Light Gray */
+    color: #444444; /* Dark Gray */
+    margin-bottom: 0; /* Removes the bottom margin since the container handles spacing */
+    font-weight: normal; /* Makes it slightly less aggressive than the red/green binding tags */
+}
+
+/* --- Drag and Drop Categories --- */
+.category-zone {
+    margin-bottom: 25px;
+    background: transparent;
+    border-radius: 8px;
+    padding: 10px;
+    min-height: 100px; /* Ensures the zone doesn't collapse if it's empty */
+    transition: background-color 0.2s, border 0.2s;
+    border: 2px dashed transparent; /* Hidden border until hovered */
+}
+
+.zone-title {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    padding-bottom: 4px;
+}
+
+.zone-content {
+    min-height: 50px; /* Space to drop cards into */
+}
+
+/* Make the cards draggable */
+.fav-card {
+    cursor: grab; /* Shows the little grab hand */
+}
+
+.fav-card:active {
+    cursor: grabbing; /* Shows a closed hand when clicking */
+}
+
+/* Visual feedback when a card is being dragged */
+.fav-card.dragging {
+    opacity: 0.5;
+    transform: scale(0.95); /* Shrinks slightly */
+}
+
+/* Visual feedback when hovering over a drop zone */
+.category-zone.drag-over {
+    background: #f0f8ff; /* Turns light blue */
+    border: 2px dashed #356d7a;
+}
+
+/* --- Demonstrated Interest (D.I.) Section --- */
+
+.di-intro {
+    max-width: 1000px;
+    margin: 0 auto 30px auto;
+}
+
+.di-text-box h4 {
+    color: #356d7a;
+    font-size: 20px;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.di-text-box p {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: #444;
+    margin-bottom: 15px;
+}
+
+.di-subtitle {
+    max-width: 1000px;
+    margin: 0 auto 20px auto;
+    font-size: 22px;
+    color: #333;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 8px;
+}
+
+/* Side-by-Side Comparison Grid */
+.di-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.di-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.di-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.di-card h5 {
+    margin: 0;
+    font-size: 18px;
+    color: #333;
+}
+
+/* Subtle styling differences between Low and High impact */
+.di-card.low-interest {
+    border-top: 4px solid #aaaaaa;
+}
+
+.di-card.high-interest {
+    border-top: 4px solid #2e7d32; /* Matches the green "Safety" / Impactful color */
+}
+
+/* Mobile responsiveness */
+@media (max-width: 800px) {
+    .di-grid { 
+        grid-template-columns: 1fr; 
+    }
+}
+
+/* --- Preparation / Step 0 Card --- */
+.prep-step-container {
+    max-width: 1000px;
+    margin: 30px auto 50px auto; /* Adds perfect spacing below the intro and above Phase 0 */
+}
+
+.prep-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f4f8f9 100%); /* Very subtle blue/gray fade */
+    border-left: 6px solid #356d7a; /* Signature brand color on the left edge */
+    border-radius: 12px;
+    padding: 30px;
+    display: flex; /* Puts the icon and text side-by-side */
+    align-items: flex-start;
+    gap: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06); /* Soft, modern shadow */
+}
+
+.prep-icon {
+    font-size: 45px;
+    line-height: 1;
+    background: #e3f2fd;
+    padding: 15px;
+    border-radius: 50%;
+}
+
+.prep-content h3 {
+    margin-top: 0;
+    color: #356d7a;
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.prep-content p {
+    font-size: 16px;
+    color: #444;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.prep-list {
+    padding-left: 20px;
+    margin: 0;
+}
+
+.prep-list li {
+    font-size: 15px;
+    color: #555;
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+/* Make it look good on mobile phones */
+@media (max-width: 700px) {
+    .prep-card {
+        flex-direction: column; /* Stacks the icon on top of the text */
+        gap: 15px;
+        padding: 20px;
+    }
+}
+
+/* --- ED Info Button --- */
+.ed-info-btn {
+    background-color: #356d7a;
+    color: white;
+    border: none;
+    border-radius: 4px; /* Slight rounding so it matches your cards, but remains a square */
+    width: 26px;
+    height: 26px;
+    font-size: 20px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    line-height: 1;
+}
+
+.ed-info-btn:hover {
+    background-color: #27525c;
+    transform: scale(1.1); /* Slight pop effect when hovered */
+}
+
+/* --- ED Pop-up Modal --- */
+.ed-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5); /* Dark transparent background */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100000; /* Ensures it is above everything, including your sticky nav */
+    
+    /* Hidden by default */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.ed-modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.ed-modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    border-top: 6px solid #356d7a; /* Adds the signature blue brand line */
+    max-width: 500px;
+    width: 90%;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    
+    /* Slide-up animation */
+    transform: translateY(-20px);
+    transition: transform 0.3s ease;
+}
+
+.ed-modal-overlay.active .ed-modal-content {
+    transform: translateY(0);
+}
+
+.ed-modal-content h4 {
+    color: #356d7a;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 22px;
+    padding-right: 20px; /* Leaves space so the X doesn't overlap the title */
+}
+
+.ed-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #999;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.ed-modal-close:hover {
+    color: #333;
+}
+
+/* --- ED2 Warning Alert --- */
+.ed-warning {
+    background-color: #fff3cd; /* Soft yellow alert color */
+    color: #856404; /* Dark gold text */
+    padding: 12px 15px;
+    border-left: 4px solid #ffeeba;
+    border-radius: 4px;
+    font-size: 14.5px;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+/* --- Application Process Hero Section (Rich Blue) --- */
+.app-hero-section {
+    padding: 20px 20px 120px 20px; /* Big bottom padding to hold the overlapping card */
+    text-align: center;
+    background: linear-gradient(135deg, #27525c 0%, #356d7a 100%); /* Rich brand blue gradient */
+}
+
+.hero-content {
+    max-width: 800px;
+    margin: 0 auto; 
+}
+
+/* Frosted glass badge */
+.hero-badge {
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.15); 
+    color: #ffffff;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+/* Clean, bold white headline */
+.hero-title {
+    font-size: 46px;
+    margin: 0 0 20px 0;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff; 
+}
+
+/* Soft light blue introduction text */
+.hero-intro {
+    font-size: 18px;
+    line-height: 1.6;
+    color: #d1e8ef; 
+    margin: 0;
+}
+
+/* --- The Floating Email Block Trick --- */
+.prep-step-container {
+    max-width: 1000px;
+    /* NEW: The -70px pulls the white card UP so it overlaps the blue hero! */
+    margin: -80px auto 50px auto; 
+    position: relative;
+    z-index: 10; /* Forces the card to sit on top of the blue background */
+    padding: 0 20px; /* Prevents it from touching the screen edges on mobile */
+}
+
+/* Make sure it shrinks down nicely on mobile phones */
+@media (max-width: 600px) {
+    .app-hero-section {
+        padding: 50px 20px 90px 20px;
+    }
+    .hero-title {
+        font-size: 34px;
+    }
+    .hero-intro {
+        font-size: 16px;
+    }
+}
+
+/* --- Phase 3: Portfolio & Essays Section --- */
+
+.portfolio-section {
+    max-width: 1000px;
+    margin: 0 auto 60px auto; 
+}
+
+.portfolio-subtitle {
+    font-size: 26px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #f4f8f9;
+    padding-bottom: 12px;
+}
+
+.portfolio-intro {
+    font-size: 16.5px;
+    line-height: 1.7;
+    color: #444;
+    margin-bottom: 35px;
+}
+
+/* Personal Statement 3-Column Grid */
+.ps-framework-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ps-card {
+    background-color: #ffffff;
+    border: 1px solid #eeeeee;
+    border-top: 5px solid #4693a4; /* Signature Brand Color Accent */
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ps-card:hover {
+    transform: translateY(-5px); /* Lift effect on hover */
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+.ps-card h5 {
+    font-size: 20px;
+    color: #4693a4;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.ps-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #555;
+    margin-bottom: 15px;
+}
+
+/* --- Letters of Rec: Vertical Floating Cards --- */
+.lor-vertical-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 40px; /* Big gap to make room for the floating badges */
+    margin-top: 35px;
+}
+
+.lor-floating-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 12px;
+    padding: 35px 30px 25px 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+}
+
+/* The Number Circle that breaks outside the box! */
+.lor-step-badge {
+    position: absolute;
+    top: -20px; /* Pulls it halfway out of the top */
+    left: 30px;
+    background: #4693a4; /* Signature Brand Color */
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    height: 40px;
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    /* The thick white border creates a "cutout" illusion against the card edge */
+    border: 4px solid #ffffff; 
+    box-shadow: 0 4px 10px rgba(70, 147, 164, 0.3);
+}
+
+.lor-floating-card h5 {
+    font-size: 22px;
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.lor-floating-card p {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: #444;
+    margin-bottom: 15px;
+}
+
+.lor-example-box {
+    background-color: #f4f8f9;
+    border-left: 4px solid #4693a4;
+    border-radius: 0 8px 8px 0;
+    padding: 15px 20px;
+    margin: 20px 0;
+    font-size: 15px;
+    color: #333;
+}
+
+.lor-example-box div {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+}
+
+.lor-example-box .arrow {
+    color: #4693a4;
+    font-weight: bold;
+}
+
+/* The Warning/Alert styling for the Time section */
+.lor-floating-card.alert-style {
+    background-color: #4693a435; /* Very soft warm tint */
+    border-color: #f8f7f5;
+}
+
+.lor-floating-card.alert-style .lor-step-badge {
+    background: #4693a4; /* Warning orange */
+    box-shadow: 0 4px 10px rgba(70, 147, 164, 0.3);
+}
+
+/* --- Personal Statement Accordions --- */
+.ps-accordion-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Space between each closed dropdown */
+}
+
+/* The clickable button */
+.ps-accordion-btn {
+    background-color: #ffffff;
+    border: 1px solid #eeeeee;
+    border-left: 5px solid #4693a4; /* Signature Brand Color Accent */
+    border-radius: 8px;
+    padding: 18px 20px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+
+.ps-accordion-btn:hover {
+    background-color: #f4f8f9;
+    transform: translateY(-2px); /* Slight lift effect */
+}
+
+/* What the button looks like when it is OPEN */
+.ps-accordion-btn.active {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 1px solid #eeeeee;
+    box-shadow: none;
+    transform: none;
+}
+
+.ps-accordion-btn span {
+    font-size: 24px;
+    color: #4693a4;
+    font-weight: normal;
+}
+
+/* The hidden content box */
+.ps-accordion-content {
+    background-color: #ffffff;
+    border: 1px solid #eeeeee;
+    border-top: none;
+    border-left: 5px solid #4693a4;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    padding: 20px;
+    display: none; /* Kept hidden until clicked */
+}
+
+.ps-accordion-content p {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: #555;
+}
+
+.ps-accordion-content p:last-child {
+    margin-bottom: 0; /* Keeps the bottom padding neat */
+}
+
+/* --- Brag Sheet Hyperlinks --- */
+.brag-link {
+    color: #4693a4;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px dashed #4693a4;
+    transition: all 0.2s ease;
+}
+
+.brag-link:hover {
+    color: #356d7a;
+    border-bottom: 1px solid #356d7a;
+}
+
+/* --- Brag Sheet Download Box --- */
+.brag-download-container {
+    text-align: center;
+    margin-top: 10px;
+    padding: 30px 20px;
+    background: #f4f8f9; /* Soft brand blue tint */
+    border-radius: 12px;
+    border: 2px dashed #a8d5e2; /* Cute dashed border */
+}
+
+.brag-download-container p {
+    margin: 0 0 15px 0;
+    color: #444;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.brag-download-btn {
+    display: inline-block;
+    background-color: #4693a4;
+    color: #ffffff;
+    padding: 12px 28px;
+    border-radius: 30px; /* Fully rounded "Pill" shape */
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 15px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 12px rgba(70, 147, 164, 0.3);
+}
+
+.brag-download-btn:hover {
+    transform: translateY(-2px); /* Floats up slightly on hover */
+    box-shadow: 0 6px 16px rgba(70, 147, 164, 0.4);
+    color: #ffffff;
+}
+
+/* --- Fix for Long College Names in Side Panel --- */
+
+#panel-favorite-btn {
+    flex-shrink: 0 !important; /* Forces the button to keep its perfect square shape */
+    margin-left: 15px; /* Adds a little breathing room between the text and the button */
+}
+
+#panel-title {
+    line-height: 1.3; /* Makes sure the text looks good when it wraps to a second line */
+}
+
+/* --- Global Site Footer --- */
+.site-footer {
+    background-color: #111111; /* Deep, rich black/gray */
+    color: #dddddd;
+    padding: 60px 20px 20px 20px;
+    margin-top: 80px; /* Gives good breathing room from the content above */
+}
+
+.footer-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 30px;
+    border-bottom: 1px solid #333333; /* Subtle dividing line */
+    padding-bottom: 30px;
+}
+
+.footer-brand h3 {
+    color: #ffffff;
+    margin: 0 0 5px 0;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.footer-brand p {
+    margin: 0;
+    font-size: 14px;
+    color: #888888;
+}
+
+.footer-links {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: #dddddd;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+    color: #4693a4; /* Highlights in your signature brand color */
+}
+
+.footer-social {
+    display: flex;
+    gap: 15px;
+}
+
+.footer-social a {
+    color: #aaaaaa;
+    transition: color 0.2s ease, transform 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%; /* Puts the icons in subtle circles */
+}
+
+.footer-social a:hover {
+    color: #ffffff;
+    background: #4693a4;
+    transform: translateY(-3px); /* Floats up slightly on hover */
+}
+
+.footer-bottom {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 13px;
+    color: #666666;
+}
+
+/* Mobile Responsiveness for the Footer */
+@media (max-width: 768px) {
+    .footer-container {
+        flex-direction: column;
+        text-align: center;
+    }
+    .footer-links {
+        justify-content: center;
+    }
+}
