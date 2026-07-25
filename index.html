@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
     <title>US College Map</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
@@ -14,17 +14,21 @@
 </head>
 <body>
 <div id="super-nav">
-        <a href="index.html" style="text-decoration: none;">
-            <h1 id="logo-title">Where to Go, Selective College Database</h1>
-        </a>
-        
-        <div class="super-nav-links">
+        <h1 id="logo-title">
+            <span class="desktop-title">Selective College Database</span>
+            <span class="mobile-title">SCD</span>
+        </h1>
+
+        <button id="mobile-nav-toggle" class="mobile-nav-btn">☰</button>
+
+        <div class="super-nav-links" id="super-nav-links">
             <a href="index.html" class="super-link active">Map</a>
-            <a href="application-process.html" class="super-link">The Application Process</a>
+            <a href="application-process.html" class="super-link">Application Process</a>
             <a href="dorm-essentials.html" class="super-link">Dorm Essentials</a>
             <a href="protecting-education.html" class="super-link">Protecting Education</a>
         </div>
     </div>
+    
 <div id="top-nav">
         <div class="search-group">
             <input type="text" id="college-search" placeholder="Find Your College...">
@@ -32,90 +36,90 @@
             <button id="reset-search-btn">✖</button>
         </div>
         
-        <div class="dropdown">
-            <button id="state-dropdown-btn" class="dropbtn">State ▾</button>
-            <div id="state-dropdown-content" class="dropdown-content"></div>
-        </div>
-
-        <div class="dropdown">
-            <button id="setting-dropdown-btn" class="dropbtn"> Setting ▾</button>
-            <div id="setting-dropdown-content" class="dropdown-content"></div>
-        </div>
-
-        <div class="dropdown">
-            <button id="size-dropdown-btn" class="dropbtn">Size ▾</button>
-            <div id="size-dropdown-content" class="dropdown-content"></div>
-        </div>
-
-        <div class="dropdown">
-            <button id="aid-dropdown-btn" class="dropbtn">Need Based Aid ▾</button>
-            <div id="aid-dropdown-content" class="dropdown-content"></div>
-        </div>
-
-        <div class="dropdown">
-            <button id="acceptance-dropdown-btn" class="dropbtn">Acceptance Rate ▾</button>
-            <div id="acceptance-dropdown-content" class="dropdown-content"></div>
-        </div>
-
-        <div class="dropdown">
-            <button id="type-dropdown-btn" class="dropbtn">Public/Private ▾</button>
-            <div id="type-dropdown-content" class="dropdown-content"></div>
-        </div>
-
-        <div class="dropdown">
-            <button id="more-filters-btn" class="dropbtn">☰ More</button>
+        <div class="action-buttons">
             
-            <div id="more-filters-content" class="hamburger-panel">
-                
-                <div class="hamburger-header">
-                    <h3>More Filters</h3>
-                </div>
-
-                <div class="hamburger-scroll-area">
-                    
-                    <div class="flat-filter-section">
-                        <div class="flat-filter-header">
-                            <h4 class="flat-filter-title">Gender</h4>
-                            <button class="flat-reset-btn" id="reset-gender">Reset ↩</button>
-                        </div>
-                        <div id="gender-dropdown-content" class="flat-filter-content">
-                            </div>
-                    </div>
-                    <div class="flat-filter-section">
-                        <div class="flat-filter-header">
-                            <h4 class="flat-filter-title">HBCU</h4>
-                            <button class="flat-reset-btn" id="reset-hbcu">Reset ↩</button>
-                        </div>
-                        <div id="hbcu-dropdown-content" class="flat-filter-content">
-                            </div>
-                    </div>
-                    <div class="flat-filter-section">
-                        <div class="flat-filter-header">
-                            <h4 class="flat-filter-title">Athletic Division</h4>
-                            <button class="flat-reset-btn" id="reset-athletic">Reset ↩</button>
-                        </div>
-                        <div id="athletic-dropdown-content" class="flat-filter-content">
-                            </div>
-                    </div>
-                    </div>
-                    
-                </div>
-        </div>
-
-<div class="right-nav-buttons">
-            <button id="nav-tile-btn" class="fav-box-btn" title="Toggle Grid View">
-                <svg id="grid-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                <svg id="map-icon" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+            <button id="mobile-filter-toggle" class="mobile-filter-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
             </button>
 
-            <button id="nav-favorites-btn" class="fav-box-btn">
-                <span class="heart-icon">♥</span>
-            </button>
-        </div>
-    </div> <div id="tile-view-panel">
-        <div id="tile-grid" class="tile-grid">
+            <div id="desktop-filters-wrapper" class="desktop-filters-wrapper">
+                <div class="dropdown">
+                    <button id="state-dropdown-btn" class="dropbtn">State ▾</button>
+                    <div id="state-dropdown-content" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button id="setting-dropdown-btn" class="dropbtn"> Setting ▾</button>
+                    <div id="setting-dropdown-content" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button id="size-dropdown-btn" class="dropbtn">Size ▾</button>
+                    <div id="size-dropdown-content" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button id="aid-dropdown-btn" class="dropbtn">Need Based Aid ▾</button>
+                    <div id="aid-dropdown-content" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button id="acceptance-dropdown-btn" class="dropbtn">Acceptance Rate ▾</button>
+                    <div id="acceptance-dropdown-content" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button id="type-dropdown-btn" class="dropbtn">Public/Private ▾</button>
+                    <div id="type-dropdown-content" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button id="more-filters-btn" class="dropbtn">☰ More</button>
+                    <div id="more-filters-content" class="hamburger-panel">
+                        <div class="hamburger-header">
+                            <h3>More Filters</h3>
+                        </div>
+                        <div class="hamburger-scroll-area">
+                            
+                            <div class="flat-filter-section">
+                                <div class="flat-filter-header">
+                                    <h4 class="flat-filter-title">Gender</h4>
+                                    <button class="flat-reset-btn" id="reset-gender">Reset ↩</button>
+                                </div>
+                                <div id="gender-dropdown-content" class="flat-filter-content"></div>
+                            </div>
+                            <div class="flat-filter-section">
+                                <div class="flat-filter-header">
+                                    <h4 class="flat-filter-title">HBCU</h4>
+                                    <button class="flat-reset-btn" id="reset-hbcu">Reset ↩</button>
+                                </div>
+                                <div id="hbcu-dropdown-content" class="flat-filter-content"></div>
+                            </div>
+                            <div class="flat-filter-section">
+                                <div class="flat-filter-header">
+                                    <h4 class="flat-filter-title">Athletic Division</h4>
+                                    <button class="flat-reset-btn" id="reset-athletic">Reset ↩</button>
+                                </div>
+                                <div id="athletic-dropdown-content" class="flat-filter-content"></div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
             </div>
-    </div>
+
+            <div class="right-nav-buttons">
+                <button id="nav-tile-btn" class="fav-box-btn" title="Toggle Grid View">
+                    <svg id="grid-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <svg id="map-icon" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+                </button>
+
+                <button id="nav-favorites-btn" class="fav-box-btn">
+                    <span class="heart-icon">♥</span>
+                </button>
+            </div>
+
+        </div> </div>
 
 <div id="email-popup" class="email-popup">
         <button id="close-email-popup" class="close-popup-btn">✖</button>
@@ -140,7 +144,178 @@
         <a href="https://www.testmasters.com/coupon/CP433" target="_blank" id="promo-btn">Click to save $25</a>
     </div>
 
+    <div id="filter-panel" class="app-panel">
+        
+        <div class="panel-header-row fixed-header">
+            <h2 id="filter-panel-title">All Filters</h2>
+            <button id="close-filter-panel" class="close-popup-btn">✖</button>
+        </div>
+
+        <div class="panel-scroll-area">
+            
+            <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>State</h4>
+                    <button class="flat-reset-btn" id="reset-panel-state">Reset</button>
+                </div>
+                <div class="flat-filter-options" style="max-height: 200px; overflow-y: auto; border: 1px solid #eeeeee; padding: 10px; border-radius: 6px; background: #fafafa;">
+                    <label><input type="checkbox" name="state" value="California"> California</label>
+                    <label><input type="checkbox" name="state" value="Colorado"> Colorado</label>
+                    <label><input type="checkbox" name="state" value="Connecticut"> Connecticut</label>
+                    <label><input type="checkbox" name="state" value="Florida"> Florida</label>
+                    <label><input type="checkbox" name="state" value="Georgia"> Georgia</label>
+                    <label><input type="checkbox" name="state" value="Illinois"> Illinois</label>
+                    <label><input type="checkbox" name="state" value="Indiana"> Indiana</label>
+                    <label><input type="checkbox" name="state" value="Iowa"> Iowa</label>
+                    <label><input type="checkbox" name="state" value="Kentucky"> Kentucky</label>
+                    <label><input type="checkbox" name="state" value="Louisiana"> Louisiana</label>
+                    <label><input type="checkbox" name="state" value="Maine"> Maine</label>
+                    <label><input type="checkbox" name="state" value="Maryland"> Maryland</label>
+                    <label><input type="checkbox" name="state" value="Massachusetts"> Massachusetts</label>
+                    <label><input type="checkbox" name="state" value="Michigan"> Michigan</label>
+                    <label><input type="checkbox" name="state" value="Minnesota"> Minnesota</label>
+                    <label><input type="checkbox" name="state" value="Missouri"> Missouri</label>
+                    <label><input type="checkbox" name="state" value="New Hampshire"> New Hampshire</label>
+                    <label><input type="checkbox" name="state" value="New Jersey"> New Jersey</label>
+                    <label><input type="checkbox" name="state" value="New York"> New York</label>
+                    <label><input type="checkbox" name="state" value="North Carolina"> North Carolina</label>
+                    <label><input type="checkbox" name="state" value="Ohio"> Ohio</label>
+                    <label><input type="checkbox" name="state" value="Oklahoma"> Oklahoma</label>
+                    <label><input type="checkbox" name="state" value="Oregon"> Oregon</label>
+                    <label><input type="checkbox" name="state" value="Pennsylvania"> Pennsylvania</label>
+                    <label><input type="checkbox" name="state" value="Rhode Island"> Rhode Island</label>
+                    <label><input type="checkbox" name="state" value="South Carolina"> South Carolina</label>
+                    <label><input type="checkbox" name="state" value="South Dakota"> South Dakota</label>
+                    <label><input type="checkbox" name="state" value="Tennessee"> Tennessee</label>
+                    <label><input type="checkbox" name="state" value="Texas"> Texas</label>
+                    <label><input type="checkbox" name="state" value="Vermont"> Vermont</label>
+                    <label><input type="checkbox" name="state" value="Virginia"> Virginia</label>
+                    <label><input type="checkbox" name="state" value="District of Columbia"> Washington, D.C.</label>
+                    <label><input type="checkbox" name="state" value="Wisconsin"> Wisconsin</label>
+                </div>
+            </div>
+
+            <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>Campus Setting</h4>
+                    <button class="flat-reset-btn" id="reset-panel-setting">Reset</button>
+                </div>
+                <div class="flat-filter-options">
+                    <label><input type="checkbox" name="setting" value="Urban"> Urban</label>
+                    <label><input type="checkbox" name="setting" value="Suburban"> Suburban</label>
+                    <label><input type="checkbox" name="setting" value="Rural"> Rural</label>
+                </div>
+            </div>
+
+            <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>Institution Type</h4>
+                    <button class="flat-reset-btn" id="reset-panel-type">Reset</button>
+                </div>
+                <div class="flat-filter-options">
+                    <label><input type="checkbox" name="type" value="Public"> Public</label>
+                    <label><input type="checkbox" name="type" value="Private"> Private</label>
+                </div>
+            </div>
+
+            <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>Student Body Size</h4>
+                    <button class="flat-reset-btn" id="reset-panel-size">Reset</button>
+                </div>
+                <div class="flat-filter-options">
+                    <label><input type="checkbox" name="size" value="small"> Small &lt;5,000</label>
+                    <label><input type="checkbox" name="size" value="medium"> Medium 5,000-14,999</label>
+                    <label><input type="checkbox" name="size" value="large"> Large &gt;15,000</label>
+                </div>
+            </div>
+
+        
+          <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>Acceptance Rate Range</h4>
+                    <button class="flat-reset-btn" id="reset-panel-acceptance">Reset</button>
+                </div>
+                <div class="flat-filter-options" style="padding-top: 20px; padding-bottom: 20px;">
+                    <div class="slider-container">
+                        <div class="slider-wrapper">
+                            <span class="static-label">1%</span>
+                            <div class="slider-track-container">
+                                <div class="slider-track"></div>
+                                <div class="slider-fill" id="panel-slider-fill"></div>
+                                
+                                <input type="range" min="1" max="100" value="1" class="dual-slider" id="panel-slider-1">
+                                <input type="range" min="1" max="100" value="100" class="dual-slider" id="panel-slider-2">
+                                
+                                <div class="tooltip" id="panel-tooltip-1">1%</div>
+                                <div class="tooltip" id="panel-tooltip-2">100%</div>
+                            </div>
+                            <span class="static-label">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>Need Based Aid Meets 100%</h4>
+                    <button class="flat-reset-btn" id="reset-panel-aid">Reset</button>
+                </div>
+                <div class="flat-filter-options">
+                    <label><input type="checkbox" name="nba" value="FC"> 100% Meet Without Loans</label>
+                    <label><input type="checkbox" name="nba" value="CWL"> 100% Meet With Loans</label>
+                    <label><input type="checkbox" name="nba" value="CWCI"> 100% Meet Without Loans Under Certain Income</label>
+                </div>
+            </div>
+
+            <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>Gender</h4>
+                    <button class="flat-reset-btn" id="reset-panel-gender">Reset</button>
+                </div>
+                <div class="flat-filter-options">
+                    <label><input type="checkbox" name="gender" value="All Women"> All Women</label>
+                    <label><input type="checkbox" name="gender" value="All Men"> All Men</label>
+                    <label><input type="checkbox" name="gender" value="Coeducational"> Coeducational</label>
+                </div>
+            </div>
+
+            <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>Historically Black (HBCU)</h4>
+                    <button class="flat-reset-btn" id="reset-panel-hbcu">Reset</button>
+                </div>
+                <div class="flat-filter-options">
+                    <label><input type="checkbox" name="hbcu" value="Yes"> Yes</label>
+                    <label><input type="checkbox" name="hbcu" value="No"> No</label>
+                </div>
+            </div>
+            
+            <div class="flat-filter-block">
+                <div class="flat-filter-header">
+                    <h4>Athletic Division</h4>
+                    <button class="flat-reset-btn" id="reset-panel-athletics">Reset</button>
+                </div>
+                <div class="flat-filter-options">
+                    <label><input type="checkbox" name="athletics" value="Division I"> Division I</label>
+                    <label><input type="checkbox" name="athletics" value="Division II"> Division II</label>
+                    <label><input type="checkbox" name="athletics" value="Division III"> Division III</label>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="panel-bottom-action">
+            <button id="apply-filters-btn" class="purchase-btn">View Results</button>
+        </div>
+    </div>
+
     <div id="map"></div>
+
+    <div id="tile-view-panel">
+        <div class="tile-grid" id="tile-grid">
+            </div>
+    </div>
 
     <div id="side-panel">
         <button id="close-panel">✖</button>

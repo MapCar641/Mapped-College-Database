@@ -3,8 +3,15 @@ let allColleges = [];
 let slideInterval; // Keeps track of the slideshow timer
 let currentPhotos = []; // Stores the current college's photos
 let currentPhotoIndex = 0; // Tracks which photo number we are on
-// 1. Initialize the map and center it on the US (Latitude, Longitude)
-let map = L.map('map').setView([37.8, -96.0], 4);
+// 1. Check screen width to dynamically set the perfect view for Phones vs Laptops
+let screenWidth = window.innerWidth;
+let startZoom = screenWidth <= 1150 ? 3 : 4; // Uses a half-zoom on phones so it isn't too tiny
+let startCenter = screenWidth <= 1150 ? [39.5, -96.0] : [37.8, -96.0]; // Pushes the center slightly north on phones
+
+// 2. Initialize the map and center it perfectly
+let map = L.map('map', {
+    zoomSnap: 0.5 // CRITICAL: This allows Leaflet to use decimal zoom levels like 3.5
+}).setView(startCenter, startZoom);
 // Create a transparent folder to hold our pins so we can easily erase them
 let markerGroup = L.layerGroup().addTo(map);
 let currentlyOpenCollege = null;
@@ -1139,36 +1146,53 @@ if (closePopupBtn) {
         emailPopup.classList.add('hidden'); 
     });
 }
-
-// --- TILE VIEW LOGIC ---
+// ==========================================
+// --- TILE BUTTON HARD RESET ---
+// ==========================================
 const tileBtn = document.getElementById('nav-tile-btn');
 const tilePanel = document.getElementById('tile-view-panel');
 const gridIcon = document.getElementById('grid-icon');
 const mapIcon = document.getElementById('map-icon');
-let isTileViewOpen = false;
 
-// 1. Toggle Button Logic
-tileBtn.addEventListener('click', function() {
-    isTileViewOpen = !isTileViewOpen;
-    
-    if (isTileViewOpen) {
-        // Show Tiles, Swap Icon to Map
-        tilePanel.classList.add('active');
-        gridIcon.style.display = 'none';
-        mapIcon.style.display = 'block';
+if (tileBtn) {
+    // Using .onclick forcefully wipes out any old, broken event listeners!
+    tileBtn.onclick = function(e) {
+        e.preventDefault(); 
         
-        // If the grid is empty on first load, populate it with all colleges
-        if (currentFilteredColleges.length === 0) {
-            renderTileView(allColleges);
+        let panel = document.getElementById('tile-view-panel');
+        
+        // Safety Alert: If the HTML is missing, this tells us immediately!
+        if (!panel) {
+            alert("Error: The tile-view-panel is missing from your HTML file!");
+            return;
         }
-    } else {
-        // Hide Tiles, Swap Icon to Grid
-        tilePanel.classList.remove('active');
-        gridIcon.style.display = 'block';
-        mapIcon.style.display = 'none';
-    }
-});
 
+        // Toggle the panel on and off
+        let isActive = panel.classList.toggle('active');
+        
+        let gIcon = document.getElementById('grid-icon');
+        let mIcon = document.getElementById('map-icon');
+        
+        if (isActive) {
+            // OPEN MODE
+            if (gIcon) gIcon.style.display = 'none';
+            if (mIcon) mIcon.style.display = 'block';
+            
+            // Attempt to load the tiles
+            try {
+                if (typeof renderTileView === 'function') {
+                    renderTileView(allColleges);
+                }
+            } catch (err) {
+                console.log("Tile render skipped for now.");
+            }
+        } else {
+            // CLOSED MODE
+            if (gIcon) gIcon.style.display = 'block';
+            if (mIcon) mIcon.style.display = 'none';
+        }
+    };
+}
 // 2. Render the Grid dynamically based on active filters
 function renderTileView(collegesToRender) {
     const grid = document.getElementById('tile-grid');
@@ -1386,3 +1410,275 @@ document.addEventListener('scroll', function() {
         nav.classList.remove('nav-blue');
     }
 });
+
+// ==========================================
+// --- MAIN NAVIGATION HAMBURGER MENU ---
+// ==========================================
+const mainNavToggle = document.getElementById('mobile-nav-toggle');
+const mainNavLinks = document.getElementById('super-nav-links');
+
+if (mainNavToggle && mainNavLinks) {
+    // 1. Toggle the menu when clicking the hamburger
+    mainNavToggle.addEventListener('click', function(e) {
+        e.stopPropagation(); // Stops the click from immediately closing the menu
+        mainNavLinks.classList.toggle('open');
+    });
+
+    // 2. Automatically close the menu if the user taps anywhere else on the screen
+    window.addEventListener('click', function(e) {
+        if (!e.target.closest('#super-nav')) {
+            mainNavLinks.classList.remove('open');
+        }
+    });
+}
+
+// ==========================================
+// --- DYNAMIC SEARCH BAR PLACEHOLDER ---
+// ==========================================
+const searchInput = document.getElementById('college-search');
+
+function updateSearchPlaceholder() {
+    if (searchInput) {
+        // If the screen is 850px or smaller (Phone/Tablet)
+        if (window.innerWidth <= 850) {
+            searchInput.placeholder = "Search...";
+        } 
+        // If the screen is larger than 850px (Laptop/Desktop)
+        else {
+            searchInput.placeholder = "Find Your College...";
+        }
+    }
+}
+
+// 1. Run it immediately when the page first loads
+updateSearchPlaceholder();
+
+// 2. Automatically update it if the user resizes their window or rotates their phone
+window.addEventListener('resize', updateSearchPlaceholder);
+
+// ==========================================
+// --- NEW UNIFIED FILTER PANEL LOGIC ---
+// ==========================================
+
+const filterPanel = document.getElementById('filter-panel');
+const closeFilterBtn = document.getElementById('close-filter-panel');
+const applyFiltersBtn = document.getElementById('apply-filters-btn');
+
+// Grab BOTH the mobile toggle icon AND the tablet "Filters" text button
+const filterButtons = document.querySelectorAll('#mobile-filter-toggle, #desktop-filter-btn');
+
+if (filterPanel) {
+    
+    // 1. Open Panel when clicking any "Filter" button
+    filterButtons.forEach(btn => {
+        if (btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                filterPanel.classList.add('open');
+            });
+        }
+    });
+
+    // 2. Close Panel when clicking the "X"
+    if (closeFilterBtn) {
+        closeFilterBtn.addEventListener('click', () => {
+            filterPanel.classList.remove('open');
+        });
+    }
+// ==========================================
+    // 3. LIVE UPDATE ENGINE & MASTER MATCHER
+    // ==========================================
+
+    const updateMapFilters = () => {
+        
+        // --- A. GATHER ALL SELECTED HTML VALUES ---
+        const getChecked = (name) => Array.from(document.querySelectorAll(`#filter-panel input[name="${name}"]:checked`)).map(cb => cb.value);
+        
+        let selectedStates = getChecked('state');
+        let selectedSettings = getChecked('setting');
+        let selectedTypes = getChecked('type');
+        let selectedSizes = getChecked('size');
+        let selectedGenders = getChecked('gender');
+        let selectedAthletics = getChecked('athletics');
+        let selectedNba = getChecked('nba'); 
+        let selectedHbcu = getChecked('hbcu'); 
+
+       let pSlider1 = document.getElementById('panel-slider-1');
+        let pSlider2 = document.getElementById('panel-slider-2');
+        let minAcc = pSlider1 ? parseInt(pSlider1.value) : 1;
+        let maxAcc = pSlider2 ? parseInt(pSlider2.value) : 100;
+
+        // --- B. THE MATCHING ENGINES ---
+        const strictMatch = (collegeValue, selectedArray) => {
+            if (selectedArray.length === 0) return true; 
+            if (!collegeValue) return false; 
+            let cleanCollege = String(collegeValue).toLowerCase().trim(); 
+            return selectedArray.some(option => {
+                let cleanOption = option.toLowerCase().trim();
+                return cleanCollege === cleanOption; 
+            });
+        };
+
+        const partialMatch = (collegeValue, selectedArray) => {
+            if (selectedArray.length === 0) return true; 
+            if (!collegeValue) return false; 
+            let cleanCollege = String(collegeValue).toLowerCase().trim(); 
+            return selectedArray.some(option => {
+                let cleanOption = option.toLowerCase().trim();
+                return cleanCollege.includes(cleanOption); 
+            });
+        };
+
+        // --- C. FILTER THE COLLEGES ---
+        currentFilteredColleges = allColleges.filter(college => {
+            
+            // 1. Strict Matches
+            if (!strictMatch(college["State"], selectedStates)) return false;
+            if (!strictMatch(college["Location"], selectedSettings)) return false; 
+            if (!strictMatch(college["Public or Private"], selectedTypes)) return false;
+            if (!strictMatch(college["Campus Size"], selectedSizes)) return false; 
+            if (!strictMatch(college["Gender"], selectedGenders)) return false;
+            if (!strictMatch(college["NBA CODE"], selectedNba)) return false;
+            if (!strictMatch(college["HBCU"], selectedHbcu)) return false;
+            
+            // 2. Partial Matches
+            if (!partialMatch(college["Athletic Division"], selectedAthletics)) return false;
+
+            // 3. Mathematical Range
+            let rawRate = college["Acceptance Rate"];
+            if (rawRate) {
+                let rateNumber = parseFloat(String(rawRate).replace('%', '').trim());
+                if (!isNaN(rateNumber)) {
+                    if (rateNumber < minAcc || rateNumber > maxAcc) {
+                        return false; 
+                    }
+                }
+            }
+
+            return true; // Keep the college if it passes every test!
+        });
+
+        // --- D. REDRAW THE MAP AND TILE GRID ---
+        // THE FIX: Uses your existing robust functions so the map and tiles stay perfectly in sync!
+        drawPins(currentFilteredColleges);
+        
+        if (typeof renderTileView === 'function') {
+            renderTileView(currentFilteredColleges);
+        }
+    };
+
+    // --- E. ATTACH THE LIVE LISTENERS ---
+    
+    // THE FIX: "Event Delegation" watches the entire panel for ANY clicks, preventing loading bugs!
+    if (filterPanel) {
+        filterPanel.addEventListener('change', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+                updateMapFilters();
+            }
+        });
+    }
+
+    // Make the Reset buttons trigger a Live Update too!
+    document.querySelectorAll('.flat-reset-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            let optionsBox = this.closest('.flat-filter-block').querySelector('.flat-filter-options');
+            
+            if (optionsBox) {
+                optionsBox.querySelectorAll('input').forEach(input => input.checked = false);
+                let select = optionsBox.querySelector('select');
+                if (select) select.selectedIndex = 0;
+                
+                // Force the map to update the second you hit Reset
+                updateMapFilters();
+            }
+        });
+    });
+
+    // --- PANEL DUAL-SLIDER MATH ---
+    let pSlider1 = document.getElementById('panel-slider-1');
+    let pSlider2 = document.getElementById('panel-slider-2');
+    let pTooltip1 = document.getElementById('panel-tooltip-1');
+    let pTooltip2 = document.getElementById('panel-tooltip-2');
+    let pFill = document.getElementById('panel-slider-fill');
+    let minGap = 1;
+
+    function updatePanelSliderUI(event) {
+        if(!pSlider1 || !pSlider2) return;
+        let val1 = parseInt(pSlider1.value);
+        let val2 = parseInt(pSlider2.value);
+
+        // Prevent them from crossing
+        if (event && event.target.id === 'panel-slider-1') {
+            if (val1 > val2 - minGap) { val1 = val2 - minGap; pSlider1.value = val1; }
+        } else if (event && event.target.id === 'panel-slider-2') {
+            if (val2 < val1 + minGap) { val2 = val1 + minGap; pSlider2.value = val2; }
+        } else {
+            if (val1 > val2) { let temp = val1; val1 = val2; val2 = temp; }
+        }
+
+        let percent1 = ((val1 - 1) / 99) * 100;
+        let percent2 = ((val2 - 1) / 99) * 100;
+
+        // Exact center pixel math
+        let exactLeft1 = `calc(${percent1}% + ${8 - (percent1 * 0.16)}px)`;
+        let exactLeft2 = `calc(${percent2}% + ${8 - (percent2 * 0.16)}px)`;
+        let exactWidth = `calc(${percent2 - percent1}% - ${(percent2 - percent1) * 0.16}px)`;
+
+        if(pFill) {
+            pFill.style.left = exactLeft1;
+            pFill.style.width = exactWidth;
+        }
+        if(pTooltip1 && pTooltip2) {
+            pTooltip1.innerText = val1 + "%";
+            pTooltip2.innerText = val2 + "%";
+            pTooltip1.style.left = exactLeft1;
+            pTooltip2.style.left = exactLeft2;
+        }
+    }
+
+    // Attach listeners to update UI and Map instantly
+    if(pSlider1 && pSlider2) {
+        pSlider1.addEventListener('input', function(e) { updatePanelSliderUI(e); updateMapFilters(); });
+        pSlider2.addEventListener('input', function(e) { updatePanelSliderUI(e); updateMapFilters(); });
+        updatePanelSliderUI(); // Run once on load to set positions
+    }
+
+    // Connect the dedicated Acceptance Reset Button
+    let accResetBtn = document.getElementById('reset-panel-acceptance');
+    if (accResetBtn) {
+        accResetBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation(); // Stop it from triggering the generic reset below
+            if(pSlider1 && pSlider2) {
+                pSlider1.value = 1;
+                pSlider2.value = 100;
+                updatePanelSliderUI();
+                updateMapFilters();
+            }
+        });
+    }
+
+    // Change the bottom button from "View Results" to a simple "Close Menu" button
+    if (applyFiltersBtn) {
+        applyFiltersBtn.innerText = "View Filters";
+        let newApplyBtn = applyFiltersBtn.cloneNode(true);
+        applyFiltersBtn.parentNode.replaceChild(newApplyBtn, applyFiltersBtn);
+        
+        newApplyBtn.addEventListener('click', () => {
+            filterPanel.classList.remove('open');
+            map.setView(startCenter, startZoom); 
+        });
+    }
+
+    // 4. Stop clicks INSIDE the panel from accidentally closing it
+    filterPanel.addEventListener('click', (e) => e.stopPropagation());
+
+    // 5. Close panel if the user clicks anywhere else on the map
+    document.addEventListener('click', function(e) {
+        if (filterPanel.classList.contains('open')) {
+            filterPanel.classList.remove('open');
+        }
+    });
+}
