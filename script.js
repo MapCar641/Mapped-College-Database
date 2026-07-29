@@ -473,40 +473,33 @@ function buildAidDropdown() {
 function openPanel(college) {
     currentlyOpenCollege = college; 
     
-    // --- NEW: SMART PANEL MEMORY ---
+    saveToHistory(college);
+
     // Check if the favorites panel is currently open before we close it
     if (document.getElementById('favorites-panel').classList.contains('open')) {
-        window.returnToFavorites = true; // Memorize that we came from the favorites list!
+        window.returnToFavorites = true; 
     } else {
         window.returnToFavorites = false;
     }
     
-    // Now safely close the favorites panel so they don't overlap awkwardly
+    // Safely close favorites panel so they don't overlap
     document.getElementById('favorites-panel').classList.remove('open');
     
     // 1. Populate Title and Location
     let titleEl = document.getElementById('panel-title');
     titleEl.innerText = college.Name;
-    
-    // Store the URL in a data attribute so we can grab it when clicked
     titleEl.setAttribute('data-url', college['Home Page'] || '');
-    
-    // Add the click listener to the title
     titleEl.onclick = function() {
         let url = this.getAttribute('data-url');
-        if (url) {
-            window.open(url, '_blank'); // Opens in a new tab
-        } else {
-            alert("Sorry, no website available for this college.");
-        }
+        if (url) window.open(url, '_blank'); 
+        else alert("Sorry, no website available for this college.");
     };
     
-    // Grab the city and state, providing a fallback if the spreadsheet is empty
     let city = college['City'] || 'Unknown City';
     let state = college['State'] || 'Unknown State';
     document.getElementById('panel-location').innerText = `${city}, ${state}`;
 
-    // 2. Populate Info
+    // 2. Populate Info & Inject Buttons
     document.getElementById('panel-info').innerHTML = `
         <b>Acceptance Rate:</b> ${college['Acceptance Rate'] || 'N/A'}<br>
         <b>Total Undergrad Size:</b> ${college['Total Undergrade Size'] || 'N/A'}<br>
@@ -518,9 +511,34 @@ function openPanel(college) {
         <b>Gender:</b> ${college['Gender'] || 'N/A'}<br>
         <b>PWI:</b> ${college['PWI'] || 'N/A'}<br>
         <b>HBCU:</b> ${college['HBCU'] || 'N/A'}
+        
+        <button id="open-report-btn" style="display:block; width: 100%; margin-top: 25px; padding: 12px; background: #f4f8f9; color: #4693a4; border-radius: 12px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; text-align: center;">
+            Report an Issue
+        </button>
+
+        <button id="add-to-compare-btn" style="width:100%; margin-top:15px; padding:12px; background:#4693a4; color:white; border-radius:12px; border:none; font-weight:bold; cursor:pointer; box-shadow: 0 4px 12px rgba(70, 147, 164, 0.3); transition: transform 0.2s;">
+            Compare This College
+        </button>
     `;
 
-    // 3. Slideshow Logic Update
+    // Connect the Compare Button
+    document.getElementById('add-to-compare-btn').onclick = function() {
+        addToCompare(college);
+    };
+
+    // Connect the Report Button
+    document.getElementById('open-report-btn').onclick = function() {
+        let reportModal = document.getElementById('report-modal');
+        let displayCollegeName = document.getElementById('report-college-name');
+        let hiddenCollegeInput = document.getElementById('hidden-college-name');
+        if (reportModal) {
+            displayCollegeName.innerText = "For: " + college.Name;
+            hiddenCollegeInput.value = college.Name;
+            reportModal.style.display = 'flex';
+        }
+    };
+
+    // 3. Slideshow Logic Update (THIS BRINGS YOUR PHOTOS BACK!)
     currentPhotos = [];
     if (college['Photo 1']) { currentPhotos.push(college['Photo 1']); }
     if (college['Photo 2']) { currentPhotos.push(college['Photo 2']); }
@@ -537,17 +555,9 @@ function openPanel(college) {
     // 4. Slide open the panel
     document.getElementById('side-panel').classList.add('open');
     
-    // --- MARKER COLOR LOGIC (NOW INSIDE THE FUNCTION!) ---
-    
-    // If there is already a green marker, turn it back to blue
-    if (activeMarker) {
-        activeMarker.setIcon(defaultIcon);
-    }
-    
-    // Set our tracker to the new marker we just clicked/searched
+    // --- MARKER COLOR LOGIC ---
+    if (activeMarker) { activeMarker.setIcon(defaultIcon); }
     activeMarker = college.marker;
-    
-    // Turn the new marker green (Only if it currently exists on the map!)
     if (activeMarker && markerGroup.hasLayer(activeMarker)) {
         activeMarker.setIcon(selectedIcon);
     }
@@ -973,6 +983,11 @@ document.getElementById('panel-favorite-btn').addEventListener('click', function
     
     localStorage.setItem('myFavoriteColleges', JSON.stringify(favorites));
     checkFavoriteStatus();
+    
+    // THE FIX: Instantly redraw the favorites list in the background so it's perfectly live!
+    if (typeof renderFavoritesList === 'function') {
+        renderFavoritesList();
+    }
 });
 
 // 2. Check if the currently open college is a favorite
@@ -985,10 +1000,10 @@ function checkFavoriteStatus() {
     
     if (isFav) {
         heartIcon.innerText = "♥";
-        heartIcon.style.color = "#ffffff"; 
+        heartIcon.style.color = "#111111"; /* THE FIX: Solid Black Fill */
     } else {
         heartIcon.innerText = "♡";
-        heartIcon.style.color = "#ffffff";
+        heartIcon.style.color = "#111111"; /* THE FIX: Solid Black Outline */
     }
 }
 
@@ -1680,5 +1695,229 @@ if (filterPanel) {
         if (filterPanel.classList.contains('open')) {
             filterPanel.classList.remove('open');
         }
+    });
+}
+
+// ==========================================
+// --- COMPARE COLLEGES LOGIC ---
+// ==========================================
+let collegesToCompare = []; 
+
+function addToCompare(college) {
+    // 1. Check if it's already selected (Do nothing silently)
+    if (collegesToCompare.some(c => c.Name === college.Name)) return;
+
+    // 2. Add it to the list
+    if (collegesToCompare.length < 2) {
+        collegesToCompare.push(college);
+    } else {
+        // If there are already 2, swap out the second one automatically!
+        collegesToCompare[1] = college;
+    }
+
+    // 3. Slide up and update the Tray!
+    updateCompareTrayUI();
+}
+
+function updateCompareTrayUI() {
+    let tray = document.getElementById('compare-tray');
+    if (!tray) return;
+
+    // Show tray if at least 1 college is selected
+    if (collegesToCompare.length > 0) {
+        tray.classList.add('show-tray');
+    } else {
+        tray.classList.remove('show-tray');
+    }
+
+    // Update the two little squares
+    for (let i = 0; i < 2; i++) {
+        let slot = document.getElementById(`tray-slot-${i}`);
+        if (!slot) continue;
+
+        let college = collegesToCompare[i];
+        if (college) {
+            let photoUrl = college['Photo 1'] || "https://via.placeholder.com/100x100?text=No+Photo";
+            slot.className = "compare-slot filled";
+            slot.innerHTML = `
+                <button class="slot-remove-btn" onclick="removeFromCompare(${i}, event)">✖</button>
+                <img src="${photoUrl}" class="slot-img" alt="photo">
+                <div class="slot-name">${college.Name}</div>
+            `;
+        } else {
+            slot.className = "compare-slot";
+            slot.innerHTML = `<span class="empty-plus">+</span>`;
+        }
+    }
+
+    // Light up the Compare button when 2 are selected
+    let runBtn = document.getElementById('run-compare-btn');
+    if (runBtn) {
+        if (collegesToCompare.length === 2) {
+            runBtn.disabled = false;
+            runBtn.innerText = "Compare Now";
+        } else {
+            runBtn.disabled = true;
+            runBtn.innerText = "Select 1 More";
+        }
+    }
+}
+
+// Master Remove Function (Works from Tray AND Modal)
+window.removeFromCompare = function(index, event) {
+    if(event) event.stopPropagation(); // Stops accidental clicks
+    
+    collegesToCompare.splice(index, 1); // Delete that college
+    updateCompareTrayUI(); // Update the squares
+    
+    // Close the big modal if they remove one while looking at it
+    let modal = document.getElementById('compare-modal');
+    if (modal && modal.classList.contains('show')) {
+        modal.classList.remove('show');
+    }
+};
+
+// Open the Big Comparison Modal when "Compare Now" is clicked
+document.getElementById('run-compare-btn').addEventListener('click', () => {
+    if (collegesToCompare.length === 2) {
+        renderCompareModal();
+    }
+});
+
+function renderCompareModal() {
+    let modal = document.getElementById('compare-modal');
+    let block1 = document.getElementById('compare-block-1');
+    let block2 = document.getElementById('compare-block-2');
+
+    block1.innerHTML = generateCompareHTML(collegesToCompare[0], 0);
+    block2.innerHTML = generateCompareHTML(collegesToCompare[1], 1);
+
+    modal.classList.add('show');
+}
+
+function generateCompareHTML(college, index) {
+    if (!college) return `<div class="empty-compare">Waiting for college...</div>`;
+    let photoUrl = college['Photo 1'] || "https://via.placeholder.com/600x250?text=No+Photo";
+    
+    return `
+        <img src="${photoUrl}" alt="${college.Name}">
+        <div class="compare-info">
+            <h3>${college.Name}</h3>
+            <p class="compare-loc">${college.City || ''}, ${college.State || ''}</p>
+            
+            <b>Acceptance Rate:</b> ${college['Acceptance Rate'] || 'N/A'}<br>
+            <b>Tuition:</b> ${college['Tuition'] || 'N/A'}<br>
+            <b>Undergrad Size:</b> ${college['Total Undergrade Size'] || 'N/A'}<br>
+            <b>Institution Type:</b> ${college['Public or Private'] || 'N/A'}<br>
+            <b>Campus Setting:</b> ${college['Location'] || 'N/A'}<br>
+            <b>Athletics:</b> ${college['Division Description'] || 'N/A'}<br>
+            <b>HBCU:</b> ${college['HBCU'] || 'N/A'}<br>
+            <b>PWI:</b> ${college['PWI'] || 'N/A'}<br>
+            
+            <button onclick="removeFromCompare(${index}, event)" style="width:100%; margin-top:20px; padding:12px; border-radius:12px; background:#ffebee; color:#d32f2f; border:none; font-weight:bold; cursor:pointer;">
+                Remove from Compare
+            </button>
+        </div>
+    `;
+}
+
+// Close Modal Button ("X" at the top)
+let closeCompareBtn = document.getElementById('close-compare-btn');
+if(closeCompareBtn) {
+    closeCompareBtn.addEventListener('click', () => {
+        document.getElementById('compare-modal').classList.remove('show');
+    });
+}
+
+// ==========================================
+// --- RECENT HISTORY LOGIC ---
+// ==========================================
+
+// 1. Saves the college to the browser memory
+function saveToHistory(college) {
+    let history = JSON.parse(localStorage.getItem('myCollegeHistory')) || [];
+    
+    // Remove the college if it's already in the list (so we can move it to the top)
+    history = history.filter(c => c.Name !== college.Name);
+    
+    // Add the newly viewed college to the very front of the list
+    history.unshift({
+        Name: college.Name,
+        City: college.City,
+        State: college.State,
+        Photo: college['Photo 1'] || "https://via.placeholder.com/100x100?text=No+Photo"
+    });
+    
+    // Keep the list clean by only remembering the last 15 colleges
+    if (history.length > 15) history.pop();
+    
+    // Save it back to memory
+    localStorage.setItem('myCollegeHistory', JSON.stringify(history));
+    
+    // If the panel is open while they are clicking around, update it live!
+    if (document.getElementById('history-panel').classList.contains('show')) {
+        renderHistoryList();
+    }
+}
+
+// 2. Builds the visual list when you click the button
+function renderHistoryList() {
+    let historyList = document.getElementById('history-list');
+    let history = JSON.parse(localStorage.getItem('myCollegeHistory')) || [];
+
+    historyList.innerHTML = '';
+
+    if (history.length === 0) {
+        historyList.innerHTML = '<div class="empty-history">No colleges viewed yet. Start exploring the map!</div>';
+        return;
+    }
+
+    // Build a mini-card for every college in the history memory
+    history.forEach(item => {
+        let div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+            <img src="${item.Photo}" alt="img">
+            <div class="history-item-text">
+                <span class="history-item-name">${item.Name}</span>
+                <span class="history-item-loc">${item.City || ''}, ${item.State || ''}</span>
+            </div>
+        `;
+        
+        // Make the history card clickable!
+        div.addEventListener('click', () => {
+            // Find the full data for this college from your spreadsheet
+            let fullCollegeData = allColleges.find(c => c.Name === item.Name);
+            if (fullCollegeData) {
+                // Fly the map to it and open the side panel
+                map.flyTo([fullCollegeData.Latitude, fullCollegeData.Longitude], 15);
+                openPanel(fullCollegeData);
+                
+                // Hide the history panel so it gets out of the way
+                document.getElementById('history-panel').classList.remove('show');
+            }
+        });
+        
+        historyList.appendChild(div);
+    });
+}
+
+// 3. Connect the Buttons
+let historyBtn = document.getElementById('history-toggle-btn');
+let historyPanel = document.getElementById('history-panel');
+let closeHistoryBtn = document.getElementById('close-history-btn');
+
+if (historyBtn && historyPanel) {
+    historyBtn.addEventListener('click', () => {
+        let isShowing = historyPanel.classList.toggle('show');
+        if (isShowing) {
+            renderHistoryList(); // Build the list right as it opens
+        }
+    });
+}
+
+if (closeHistoryBtn) {
+    closeHistoryBtn.addEventListener('click', () => {
+        historyPanel.classList.remove('show');
     });
 }

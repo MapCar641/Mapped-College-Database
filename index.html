@@ -320,18 +320,28 @@
     <div id="side-panel">
         <button id="close-panel">✖</button>
 
-        
         <div id="slideshow-container">
             <button id="prev-arrow" class="slide-arrow">&#10094;</button>
-            
             <img id="panel-image" src="" alt="College Photo">
-            
             <button id="next-arrow" class="slide-arrow">&#10095;</button>
         </div>
-        <div id="favorites-panel">
+        
+        <div class="panel-header-row">
+            <div class="panel-spacer"></div>
+            <h2 id="panel-title">College Name</h2>
+            <button id="panel-favorite-btn" class="fav-box-btn">
+                <span id="panel-heart-icon" class="heart-icon">♡</span>
+            </button>
+        </div>
+        <p id="panel-location">City, State</p> 
+        
+        <div id="panel-info"></div>
+    </div>
+
+    <div id="favorites-panel">
         <button id="close-favorites">✖</button>
         <h2 style="text-align: center; margin-top: 25px;">My Favorites</h2>
-       <div id="favorites-list">
+        <div id="favorites-list">
             
             <div class="category-zone" id="zone-reach" data-category="reach">
                 <h3 class="zone-title" style="color: #666666; border-bottom: 2px solid #dddddd;">Reach</h3>
@@ -349,26 +359,8 @@
             </div>
 
         </div>
-    <button id="copy-favorites-btn" class="copy-list-btn">Copy List</button>
+        <button id="copy-favorites-btn" class="copy-list-btn">Copy List</button>
     </div>
-        <div class="panel-header-row">
-            <div class="panel-spacer"></div>
-            
-            <h2 id="panel-title">College Name</h2>
-            
-            <button id="panel-favorite-btn" class="fav-box-btn">
-                <span id="panel-heart-icon" class="heart-icon">♡</span>
-            </button>
-        </div>
-    <p id="panel-location">City, State</p> 
-    <div id="panel-info">
-        <button id="open-report-btn" style="background:none; border:none; color:#a8d5e2; cursor:pointer; font-size: 12px; margin-top: 20px; text-decoration: underline;">
-    Report an Issue
-        </button>
-        </div>
-    </div>
-    
-</div>
 
 <div id="report-modal" class="modal-overlay">
     <div class="report-modal-content">
@@ -384,6 +376,58 @@
         </form>
     </div>
 </div>
+
+<div id="compare-tray" class="hidden-tray">
+    <div class="tray-content">
+        <div class="tray-slots">
+            
+            <div class="compare-slot" id="tray-slot-0">
+                <span class="empty-plus">+</span>
+            </div>
+            
+            <div class="compare-slot" id="tray-slot-1">
+                <span class="empty-plus">+</span>
+            </div>
+
+        </div>
+        <button id="run-compare-btn" disabled>Select 1 More</button>
+    </div>
+</div>
+
+<div id="compare-modal" class="modal-overlay hidden">
+    <div class="compare-modal-content">
+        <button id="close-compare-btn" class="close-modal-btn">✖</button>
+        <h2 class="compare-title">Compare Colleges</h2>
+        
+        <div class="compare-grid">
+            <div class="compare-block" id="compare-block-1">
+                <div class="empty-compare">Select a college to compare...</div>
+            </div>
+            
+            <div class="compare-block" id="compare-block-2">
+                <div class="empty-compare">Select a second college...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<button id="history-toggle-btn" class="floating-history-btn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+    </svg>
+    Recent History
+</button>
+
+<div id="history-panel" class="history-panel hidden">
+    <div class="history-header">
+        <h3>Recently Viewed</h3>
+        <button id="close-history-btn" class="close-modal-btn" style="background:none; border:none; font-size:16px; cursor:pointer; color:#777;">✖</button>
+    </div>
+    <div id="history-list" class="history-list">
+        </div>
+</div>
+
 </body>
 </html>
 

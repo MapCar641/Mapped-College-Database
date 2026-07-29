@@ -49,7 +49,7 @@ html, body {
 /* --- THE DYNAMIC BLUE MODE --- */
 /* JS will automatically add this class when scrolling over white backgrounds! */
 #super-nav.nav-blue {
-    background-color: #356d7a;
+    background-color: #4693a4;
     border-bottom: none;
     box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
@@ -204,72 +204,9 @@ html, body {
     background-color: #f1f1f1;
 }
 
-/* Side Panel Base Styling */
-#side-panel {
-    position: fixed;
-    top: 0;
-    right: -450px; /* Hidden off the right side of the screen by default */
-    width: 400px;
-    height: 100vh; /* Full screen height */
-    background-color: #4693a4; /* Your custom dark green */
-    color: white; 
-    box-shadow: -4px 0 15px rgba(0,0,0,0.5);
-    transition: right 0.4s ease-in-out; /* The smooth sliding animation */
-    z-index: 10000; /* Ensures it sits on top of the Leaflet map */
-    overflow-y: auto; /* Adds a scrollbar if the info gets too long */
-    font-family: sans-serif;
-}
-
 /* This class gets added by JavaScript to slide the panel in */
 #side-panel.open {
     right: 0; 
-}
-
-/* Close Button */
-#close-panel {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    background: rgba(0, 0, 0, 0.5);
-    border: none;
-    color: white;
-    font-size: 18px;
-    padding: 5px 10px;
-    cursor: pointer;
-    border-radius: 3px;
-    z-index: 10;
-}
-
-/* Slideshow Styling */
-#slideshow-container {
-    width: 100%;
-    height: 250px; 
-    overflow: hidden;
-    background-color: #004422; 
-    position: relative; /* REQUIRED for floating arrows */
-}
-
-/* Creates a seamless gradient fade at the bottom of the slideshow */
-#slideshow-container::after {
-    content: ""; /* Tells CSS to create an empty box */
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 60px; /* How tall you want the fade to be. Adjust this to make the fade longer or shorter! */
-    
-    /* Fades from invisible down to your exact dark green (#) */
-    background: linear-gradient(to bottom, rgba(53, 109, 122, 0) 0%, rgba(70, 147, 164, 1) 100%);
-    
-    pointer-events: none; /* Guarantees the fade won't block users from clicking the arrows */
-    z-index: 5; /* Ensures the fade sits on top of the image */
-}
-
-#panel-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; /* Forces the image to touch edges without warping */
-    transition: opacity 0.5s ease-in-out;
 }
 
 #panel-title {
@@ -299,25 +236,6 @@ html, body {
     color: #e0e0e0; 
 }
 
-#panel-info {
-    padding: 0 20px 20px 20px;
-    line-height: 1.8; /* Gives clean spacing between data rows */
-}
-
-/* Styling the Stemless Arrows */
-.slide-arrow {
-    position: absolute; /* Floats them over the image */
-    top: 50%;
-    transform: translateY(-50%); /* Perfectly centers them vertically */
-    background: rgba(0, 0, 0, 0.4); /* Semi-transparent dark background */
-    color: white;
-    border: none;
-    font-size: 24px;
-    padding: 10px 15px;
-    cursor: pointer;
-    z-index: 10;
-    transition: background 0.3s;
-}
 
 .slide-arrow:hover {
     background: rgba(0, 0, 0, 0.8); /* Darkens when hovered over */
@@ -583,15 +501,6 @@ html, body {
     border-color: #ffffff;
 }
 
-/* Side Panel Header Row */
-.panel-header-row {
-    display: flex;
-    align-items: center;
-    /* This pushes the spacer left, the button right, and the title perfectly center */
-    justify-content: space-between; 
-    padding: 20px 20px 0 20px;
-}
-
 /* The invisible box that perfectly balances the favorite button */
 .panel-spacer {
     width: 38px; /* MATCHES the new exact pixel width of the heart button */
@@ -619,7 +528,7 @@ html, body {
     color: #333; 
     box-shadow: -4px 0 15px rgba(0,0,0,0.5);
     transition: right 0.4s ease-in-out; 
-    z-index: 4500; /* Sits above the main panel */
+    z-index: 10000; /* Sits above the main panel */
     overflow-y: auto;
     font-family: sans-serif;
 }
@@ -1535,7 +1444,7 @@ body.app-process-bg {
     border-radius: 12px;
     padding: 25px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-    border-top: 5px solid #356d7a; /* Adds your signature blue line to the top */
+    border-top: 5px solid #4693a4; /* Adds your signature blue line to the top */
     transition: transform 0.2s ease;
 }
 
@@ -1553,7 +1462,7 @@ body.app-process-bg {
 .category-card h4 {
     margin: 0;
     font-size: 22px;
-    color: #356d7a;
+    color: #4693a4;
 }
 
 .category-card p {
@@ -1612,7 +1521,7 @@ body.app-process-bg {
     position: absolute;
     bottom: 25px;
     right: 25px;
-    background-color: #356d7a;
+    background-color: #4693a4;
     color: white;
     border: none;
     padding: 10px 16px;
@@ -1706,7 +1615,7 @@ body.app-process-bg {
 /* Visual feedback when hovering over a drop zone */
 .category-zone.drag-over {
     background: #f0f8ff; /* Turns light blue */
-    border: 2px dashed #356d7a;
+    border: 2px dashed #4693a4;
 }
 
 /* --- Demonstrated Interest (D.I.) Section --- */
@@ -1717,7 +1626,7 @@ body.app-process-bg {
 }
 
 .di-text-box h4 {
-    color: #356d7a;
+    color: #4693a4;
     font-size: 20px;
     margin-top: 0;
     margin-bottom: 10px;
@@ -1792,7 +1701,7 @@ body.app-process-bg {
 
 .prep-card {
     background: linear-gradient(135deg, #ffffff 0%, #f4f8f9 100%); /* Very subtle blue/gray fade */
-    border-left: 6px solid #356d7a; /* Signature brand color on the left edge */
+    border-left: 6px solid #4693a4; /* Signature brand color on the left edge */
     border-radius: 12px;
     padding: 30px;
     display: flex; /* Puts the icon and text side-by-side */
@@ -1811,7 +1720,7 @@ body.app-process-bg {
 
 .prep-content h3 {
     margin-top: 0;
-    color: #356d7a;
+    color: #4693a4;
     font-size: 24px;
     margin-bottom: 10px;
 }
@@ -1846,7 +1755,7 @@ body.app-process-bg {
 
 /* --- ED Info Button --- */
 .ed-info-btn {
-    background-color: #356d7a;
+    background-color: #4693a4;
     color: white;
     border: none;
     border-radius: 4px; /* Slight rounding so it matches your cards, but remains a square */
@@ -1895,7 +1804,7 @@ body.app-process-bg {
     background: white;
     padding: 30px;
     border-radius: 12px;
-    border-top: 6px solid #356d7a; /* Adds the signature blue brand line */
+    border-top: 6px solid #4693a4; /* Adds the signature blue brand line */
     max-width: 500px;
     width: 90%;
     position: relative;
@@ -1911,7 +1820,7 @@ body.app-process-bg {
 }
 
 .ed-modal-content h4 {
-    color: #356d7a;
+    color: #4693a4;
     margin-top: 0;
     margin-bottom: 20px;
     font-size: 22px;
@@ -1950,7 +1859,7 @@ body.app-process-bg {
 .app-hero-section {
     padding: 20px 20px 120px 20px; /* Big bottom padding to hold the overlapping card */
     text-align: center;
-    background: linear-gradient(135deg, #27525c 0%, #356d7a 100%); /* Rich brand blue gradient */
+    background: linear-gradient(135deg, #27525c 0%, #4693a4 100%); /* Rich brand blue gradient */
 }
 
 .hero-content {
@@ -2237,8 +2146,8 @@ body.app-process-bg {
 }
 
 .brag-link:hover {
-    color: #356d7a;
-    border-bottom: 1px solid #356d7a;
+    color: #4693a4;
+    border-bottom: 1px solid #4693a4;
 }
 
 /* --- Brag Sheet Download Box --- */
@@ -2412,7 +2321,7 @@ body.app-process-bg {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        background-color: #356d7a !important;
+        background-color: #4693a4 !important;
         color: white !important;
         border: none !important;
         width: 40px !important;  
@@ -2683,7 +2592,7 @@ body.app-process-bg {
 
     /* If your dynamic scroll script turns the nav blue, make the dropdown match! */
     #super-nav.nav-blue .super-nav-links {
-        background-color: #356d7a !important;
+        background-color: #4693a4 !important;
         border-top: 1px solid #2a555f !important;
     }
     
@@ -2975,8 +2884,6 @@ body.app-process-bg {
     transition: right 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smoother slide animation */
     display: flex;
     flex-direction: column;
-    border-top-left-radius: 24px; /* Curves on the exposed side */
-    border-bottom-left-radius: 24px;
 }
 
 #filter-panel.open {
@@ -2995,7 +2902,6 @@ body.app-process-bg {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top-left-radius: 24px;
     z-index: 10;
 }
 
@@ -3068,7 +2974,7 @@ body.app-process-bg {
 
 .flat-reset-btn:hover {
     background: #e1edf0;
-    color: #356d7a;
+    color: #4693a4;
     transform: scale(1.05); /* Slight pop on hover */
 }
 
@@ -3141,4 +3047,636 @@ body.app-process-bg {
     box-sizing: border-box !important;
     width: 100% !important;
     max-width: 100% !important;
+}
+
+/* ========================================== */
+/* --- MODERN COLLEGE SIDE PANEL OVERHAUL --- */
+/* ========================================== */
+
+/* 1. Main Panel Container */
+#side-panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: -450px; /* Hidden by default */
+    width: 400px;
+    background-color: #f8fafb; /* Soft modern off-white */
+    z-index: 100000;
+    box-shadow: -10px 0 30px rgba(0,0,0,0.08);
+    transition: right 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex;
+    flex-direction: column;
+    padding: 0; /* Removed padding so the image can go edge-to-edge! */
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#side-panel.open {
+    right: 0 !important;
+}
+
+/* 2. Floating Frosted Close Button */
+#close-panel {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.5);
+    font-size: 16px;
+    color: #333333;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: all 0.2s ease;
+}
+
+#close-panel:hover {
+    background: #ffffff;
+    transform: scale(1.08);
+}
+
+/* 3. Edge-to-Edge Slideshow */
+#slideshow-container {
+    width: 100%;
+    height: 260px; /* Fixed height for a perfect rectangle */
+    position: relative;
+    background-color: #e1e8ea;
+    flex-shrink: 0;
+}
+
+#panel-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Forces the image to fill the box without stretching */
+    border-radius: 0; 
+}
+
+/* Sleek Slideshow Arrows */
+.slide-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: rgb(0, 0, 0);
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    z-index: 5;
+}
+
+.slide-arrow:hover {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#prev-arrow { left: 10px; }
+#next-arrow { right: 10px; }
+
+/* 4. Title and Header Area */
+.panel-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 25px 25px 5px 25px; /* Adds breathing room back in */
+}
+
+#panel-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #111111;
+    margin: 0;
+    line-height: 1.15;
+    cursor: pointer;
+    letter-spacing: -0.5px;
+    transition: color 0.2s ease;
+}
+
+#panel-title:hover {
+    color: #4693a4;
+    text-decoration: underline;
+}
+
+/* Modernized Favorite Button */
+#panel-favorite-btn {
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#panel-favorite-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+}
+
+#panel-location {
+    padding: 0 25px;
+    color: #777777;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 5px;
+    margin-bottom: 25px;
+}
+
+/* 5. Elevated College Data Card */
+#panel-info {
+    background: #ffffff;
+    margin: 0 25px 30px 25px;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    border: 1px solid rgba(0,0,0,0.02);
+    font-size: 15px;
+    color: #444444;
+    line-height: 1.8; /* Makes the rows highly readable */
+}
+
+/* Bolds the labels nicely */
+#panel-info b {
+    color: #111111;
+    font-weight: 700;
+    margin-right: 4px;
+}
+
+/* 6. Modernized Report Button */
+#open-report-btn {
+    display: block;
+    width: 100%;
+    margin-top: 25px;
+    padding: 12px;
+    background: #f4f8f9;
+    color: #4693a4 !important;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px !important;
+    text-align: center;
+    text-decoration: none !important;
+    border: none !important;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#open-report-btn:hover {
+    background: #e1edf0;
+    transform: translateY(-2px);
+}
+
+/* ========================================== */
+/* --- COMPARE MODAL STYLING --- */
+/* ========================================== */
+
+/* The faded/grayish background overlay */
+#compare-modal {
+    display: none; /* Hidden until triggered via JS */
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.65); /* Dark transparent gray */
+    backdrop-filter: blur(6px); /* Blurs the map behind it */
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1000000; /* Absolute top layer */
+    align-items: center;
+    justify-content: center;
+}
+
+#compare-modal.show {
+    display: flex !important;
+}
+
+/* The main popup window */
+.compare-modal-content {
+    background: #f4f7f8;
+    width: 90%;
+    max-width: 1000px;
+    height: 85vh; /* Takes up 85% of the screen height */
+    border-radius: 24px;
+    padding: 25px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+
+.compare-title {
+    margin: 0 0 15px 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: #111;
+    text-align: center;
+}
+
+/* The side-by-side grid */
+.compare-grid {
+    display: flex;
+    gap: 20px;
+    flex-grow: 1;
+    overflow: hidden; /* Stops the main box from scrolling */
+}
+
+/* Individual scrolling blocks */
+.compare-block {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow-y: auto; /* Allows INDIVIDUAL scrolling */
+    border: 1px solid #eeeeee;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Custom scrollbar for the compare blocks */
+.compare-block::-webkit-scrollbar { width: 6px; }
+.compare-block::-webkit-scrollbar-thumb { background: #d1dadd; border-radius: 10px; }
+
+/* Content inside the blocks */
+.compare-block img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.compare-info {
+    padding: 20px;
+    font-size: 15px;
+    color: #444;
+    line-height: 1.8;
+}
+
+.compare-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 22px;
+    color: #111;
+}
+
+.compare-info p.compare-loc {
+    color: #777;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin: 0 0 15px 0;
+}
+
+.compare-info b {
+    color: #111;
+    font-weight: 700;
+    margin-right: 5px;
+}
+
+.empty-compare {
+    padding: 40px;
+    text-align: center;
+    color: #888;
+    font-style: italic;
+    margin: auto;
+}
+
+/* --- MOBILE RESPONSIVENESS --- */
+@media (max-width: 850px) {
+    .compare-grid {
+        flex-direction: column; /* Stacks them on top of each other */
+        overflow-y: auto; /* Main box scrolls on mobile */
+    }
+    .compare-block {
+        overflow-y: visible; /* Disables individual scrolling on phones */
+        height: auto;
+        flex: none;
+    }
+    .compare-modal-content {
+        height: 95vh;
+        padding: 15px;
+    }
+}
+
+/* ========================================== */
+/* --- FLOATING COMPARE TRAY --- */
+/* ========================================== */
+#compare-tray {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(150px); /* Hidden off the bottom */
+    background: #ffffff;
+    padding: 12px 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    z-index: 100000; /* Stays above the map */
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex;
+    align-items: center;
+    border: 1px solid #eeeeee;
+}
+
+/* Slides the tray up when active! */
+#compare-tray.show-tray {
+    transform: translateX(-50%) translateY(0);
+}
+
+.tray-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.tray-slots {
+    display: flex;
+    gap: 15px;
+}
+
+/* The Empty Dashed Box */
+.compare-slot {
+    width: 80px;
+    height: 80px;
+    border: 2px dashed #cccccc;
+    border-radius: 12px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fcfcfc;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* The Filled Box */
+.compare-slot.filled {
+    border: 2px solid #4693a4;
+    background: #ffffff;
+    padding: 4px;
+    justify-content: flex-start;
+}
+
+.empty-plus {
+    font-size: 30px;
+    color: #cccccc;
+    font-weight: 300;
+}
+
+.slot-img {
+    width: 100%;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 4px;
+}
+
+.slot-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: #333333;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The Red 'X' Button */
+.slot-remove-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 22px;
+    height: 22px;
+    background: #ff4d4f;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    padding: 0;
+}
+
+.slot-remove-btn:hover {
+    background: #d32f2f;
+    transform: scale(1.1);
+}
+
+/* The Final Compare Button */
+#run-compare-btn {
+    background: #4693a4;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#run-compare-btn:disabled {
+    background: #e1e8ea;
+    color: #a0b2b8;
+    cursor: not-allowed;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 850px) {
+    #compare-tray {
+        bottom: 20px;
+        width: 90vw;
+        box-sizing: border-box;
+        justify-content: center;
+    }
+    .compare-slot {
+        width: 70px;
+        height: 70px;
+    }
+    .slot-img { height: 35px; }
+}
+
+/* ========================================== */
+/* --- MOBILE SCROLL CLEARANCE FOR TRAY --- */
+/* ========================================== */
+@media (max-width: 850px) {
+    /* Adds a massive invisible block of space at the bottom of the college panel */
+    #panel-info {
+        padding-bottom: 120px !important; 
+    }
+    
+    /* Also ensures the favorites list can scroll past the tray */
+    #favorites-list {
+        padding-bottom: 160px !important;
+    }
+}
+
+/* ========================================== */
+/* --- RECENT HISTORY UI --- */
+/* ========================================== */
+
+/* The Floating Pill Button */
+.floating-history-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #4693a4; /* THE FIX: Solid blue background by default */
+    color: #ffffff;      /* THE FIX: White text and icon by default */
+    border: 2px solid #4693a4;
+    padding: 10px 20px;
+    border-radius: 30px; 
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    cursor: pointer;
+    z-index: 9999; 
+    transition: all 0.2s ease;
+}
+
+.floating-history-btn:hover {
+    background: #ffffff; /* THE FIX: Turns white when interacted with */
+    color: #4693a4;      /* THE FIX: Text turns blue when interacted with */
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(70, 147, 164, 0.3);
+}
+
+/* The Popup History Panel */
+.history-panel {
+    position: fixed;
+    bottom: 85px; /* Sits right above the button */
+    right: 30px;
+    width: 320px;
+    max-height: 400px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+    border: 1px solid #eeeeee;
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    
+    /* Animation settings */
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(20px);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.history-panel.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.history-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #111111;
+}
+
+.history-list {
+    overflow-y: auto;
+    flex-grow: 1;
+    padding: 5px 0;
+}
+
+/* Custom Scrollbar for History */
+.history-list::-webkit-scrollbar { width: 5px; }
+.history-list::-webkit-scrollbar-thumb { background: #d1dadd; border-radius: 10px; }
+
+/* Individual College Items in the list */
+.history-item {
+    padding: 12px 20px;
+    border-bottom: 1px solid #f9f9f9;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: background 0.2s;
+}
+
+.history-item:hover {
+    background: #f4f8f9; /* Soft blue hover */
+}
+
+.history-item img {
+    width: 45px;
+    height: 45px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.history-item-text {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.history-item-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: #333333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.history-item-loc {
+    font-size: 12px;
+    color: #777777;
+    margin-top: 2px;
+}
+
+.empty-history {
+    padding: 30px 20px;
+    text-align: center;
+    color: #888888;
+    font-size: 14px;
+    font-style: italic;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 850px) {
+    .floating-history-btn {
+        bottom: 20px;
+        right: 20px;
+        padding: 10px 15px;
+    }
+    .history-panel {
+        bottom: 75px;
+        right: 15px;
+        width: calc(100vw - 30px); /* Fits nicely on small phone screens */
+    }
 }
