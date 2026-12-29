@@ -8,7 +8,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script src="script.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 </head>
@@ -30,96 +30,61 @@
     </div>
     
 <div id="top-nav">
-        <div class="search-group">
-            <input type="text" id="college-search" placeholder="Find Your College...">
-            <button id="search-btn">🔍</button>
-            <button id="reset-search-btn">✖</button>
+    <div class="search-group">
+        <input type="text" id="college-search" placeholder="Find Your College...">
+        <button id="search-btn">🔍</button>
+        <button id="reset-search-btn">✖</button>
+    </div>
+    
+    <div class="action-buttons">
+        <div id="desktop-filters-wrapper" class="desktop-filters-wrapper">
+            <div class="dropdown">
+                <button id="state-dropdown-btn" class="dropbtn">State ▾</button>
+                <div id="state-dropdown-content" class="dropdown-content"></div>
+            </div>
+
+            <div class="dropdown">
+                <button id="setting-dropdown-btn" class="dropbtn">Setting ▾</button>
+                <div id="setting-dropdown-content" class="dropdown-content"></div>
+            </div>
+
+            <div class="dropdown">
+                <button id="size-dropdown-btn" class="dropbtn">Size ▾</button>
+                <div id="size-dropdown-content" class="dropdown-content"></div>
+            </div>
+
+            <div class="dropdown">
+                <button id="aid-dropdown-btn" class="dropbtn">Need Based Aid ▾</button>
+                <div id="aid-dropdown-content" class="dropdown-content"></div>
+            </div>
+
+            <div class="dropdown">
+                <button id="acceptance-dropdown-btn" class="dropbtn">Acceptance Rate ▾</button>
+                <div id="acceptance-dropdown-content" class="dropdown-content"></div>
+            </div>
+
+            <div class="dropdown">
+                <button id="type-dropdown-btn" class="dropbtn">Public/Private ▾</button>
+                <div id="type-dropdown-content" class="dropdown-content"></div>
+            </div>
         </div>
-        
-        <div class="action-buttons">
-            
-            <button id="mobile-filter-toggle" class="mobile-filter-btn">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+
+        <button id="mobile-filter-toggle" class="mobile-filter-btn" title="More Filters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+        </button>
+
+        <div class="right-nav-buttons">
+            <button id="nav-tile-btn" class="fav-box-btn" title="Toggle Grid View">
+                <svg id="grid-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <svg id="map-icon" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
             </button>
 
-            <div id="desktop-filters-wrapper" class="desktop-filters-wrapper">
-                <div class="dropdown">
-                    <button id="state-dropdown-btn" class="dropbtn">State ▾</button>
-                    <div id="state-dropdown-content" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button id="setting-dropdown-btn" class="dropbtn"> Setting ▾</button>
-                    <div id="setting-dropdown-content" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button id="size-dropdown-btn" class="dropbtn">Size ▾</button>
-                    <div id="size-dropdown-content" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button id="aid-dropdown-btn" class="dropbtn">Need Based Aid ▾</button>
-                    <div id="aid-dropdown-content" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button id="acceptance-dropdown-btn" class="dropbtn">Acceptance Rate ▾</button>
-                    <div id="acceptance-dropdown-content" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button id="type-dropdown-btn" class="dropbtn">Public/Private ▾</button>
-                    <div id="type-dropdown-content" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button id="more-filters-btn" class="dropbtn">☰ More</button>
-                    <div id="more-filters-content" class="hamburger-panel">
-                        <div class="hamburger-header">
-                            <h3>More Filters</h3>
-                        </div>
-                        <div class="hamburger-scroll-area">
-                            
-                            <div class="flat-filter-section">
-                                <div class="flat-filter-header">
-                                    <h4 class="flat-filter-title">Gender</h4>
-                                    <button class="flat-reset-btn" id="reset-gender">Reset ↩</button>
-                                </div>
-                                <div id="gender-dropdown-content" class="flat-filter-content"></div>
-                            </div>
-                            <div class="flat-filter-section">
-                                <div class="flat-filter-header">
-                                    <h4 class="flat-filter-title">HBCU</h4>
-                                    <button class="flat-reset-btn" id="reset-hbcu">Reset ↩</button>
-                                </div>
-                                <div id="hbcu-dropdown-content" class="flat-filter-content"></div>
-                            </div>
-                            <div class="flat-filter-section">
-                                <div class="flat-filter-header">
-                                    <h4 class="flat-filter-title">Athletic Division</h4>
-                                    <button class="flat-reset-btn" id="reset-athletic">Reset ↩</button>
-                                </div>
-                                <div id="athletic-dropdown-content" class="flat-filter-content"></div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="right-nav-buttons">
-                <button id="nav-tile-btn" class="fav-box-btn" title="Toggle Grid View">
-                    <svg id="grid-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                    <svg id="map-icon" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
-                </button>
-
-                <button id="nav-favorites-btn" class="fav-box-btn">
-                    <span class="heart-icon">♥</span>
-                </button>
-            </div>
-
-        </div> </div>
+            <button id="nav-favorites-btn" class="fav-box-btn">
+                <span class="heart-icon">♥</span>
+            </button>
+        </div>
+    </div>
+</div>
 
 <div id="email-popup" class="email-popup">
         <button id="close-email-popup" class="close-popup-btn">✖</button>
@@ -153,7 +118,7 @@
 
         <div class="panel-scroll-area">
             
-            <div class="flat-filter-block">
+            <div class="flat-filter-block desktop-redundant-filter">
                 <div class="flat-filter-header">
                     <h4>State</h4>
                     <button class="flat-reset-btn" id="reset-panel-state">Reset</button>
@@ -195,7 +160,7 @@
                 </div>
             </div>
 
-            <div class="flat-filter-block">
+            <div class="flat-filter-block desktop-redundant-filter">
                 <div class="flat-filter-header">
                     <h4>Campus Setting</h4>
                     <button class="flat-reset-btn" id="reset-panel-setting">Reset</button>
@@ -207,7 +172,7 @@
                 </div>
             </div>
 
-            <div class="flat-filter-block">
+            <div class="flat-filter-block desktop-redundant-filter">
                 <div class="flat-filter-header">
                     <h4>Institution Type</h4>
                     <button class="flat-reset-btn" id="reset-panel-type">Reset</button>
@@ -218,7 +183,7 @@
                 </div>
             </div>
 
-            <div class="flat-filter-block">
+           <div class="flat-filter-block desktop-redundant-filter">
                 <div class="flat-filter-header">
                     <h4>Student Body Size</h4>
                     <button class="flat-reset-btn" id="reset-panel-size">Reset</button>
@@ -231,7 +196,7 @@
             </div>
 
         
-          <div class="flat-filter-block">
+          <div class="flat-filter-block desktop-redundant-filter">
                 <div class="flat-filter-header">
                     <h4>Acceptance Rate Range</h4>
                     <button class="flat-reset-btn" id="reset-panel-acceptance">Reset</button>
@@ -256,7 +221,7 @@
                 </div>
             </div>
 
-            <div class="flat-filter-block">
+            <div class="flat-filter-block desktop-redundant-filter">
                 <div class="flat-filter-header">
                     <h4>Need Based Aid Meets 100%</h4>
                     <button class="flat-reset-btn" id="reset-panel-aid">Reset</button>
@@ -305,8 +270,14 @@
 
         </div>
         
-        <div class="panel-bottom-action">
+       <div class="panel-bottom-action">
             <button id="apply-filters-btn" class="purchase-btn">View Results</button>
+            <button id="reset-all-filters-btn" class="reset-all-btn" title="Reset All Filters" aria-label="Reset All Filters">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                </svg>
+            </button>
         </div>
     </div>
 
@@ -322,7 +293,9 @@
 
         <div id="slideshow-container">
             <button id="prev-arrow" class="slide-arrow">&#10094;</button>
-            <img id="panel-image" src="" alt="College Photo">
+
+            <div id="photo-track"></div>
+            
             <button id="next-arrow" class="slide-arrow">&#10095;</button>
         </div>
         
@@ -411,13 +384,26 @@
     </div>
 </div>
 
-<button id="history-toggle-btn" class="floating-history-btn">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <polyline points="12 6 12 12 16 14"></polyline>
-    </svg>
-    Recent History
-</button>
+<div class="floating-controls-wrapper">
+    
+    <button id="random-college-btn" class="floating-random-btn" title="Discover a Random College">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
+            <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"></circle>
+        </svg>
+    </button>
+
+    <button id="history-toggle-btn" class="floating-history-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        Recent History
+    </button>
+
+</div>
 
 <div id="history-panel" class="history-panel hidden">
     <div class="history-header">
