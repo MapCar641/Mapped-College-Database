@@ -29,8 +29,8 @@ const createCustomIcon = (color) => {
 };
 
 // Create our two specific colors
-let defaultIcon = createCustomIcon('#356d7a'); // Standard Leaflet Blue
-let selectedIcon = createCustomIcon('#000000'); // Your Custom Dark Green
+let defaultIcon = createCustomIcon('#6a8f6b'); // Earth Green
+let selectedIcon = createCustomIcon('#5C4033'); // Rich Walnut Brown
 
 // This variable will track whichever marker is currently selected so we can turn it back to blue later
 let activeMarker = null;
@@ -66,6 +66,7 @@ Papa.parse("colleges.csv", {
 
 function buildAthleticDropdown() {
     let dropdownContent = document.getElementById('athletic-dropdown-content');
+    if (!dropdownContent) return;
     let options = ["Division I", "Division II", "Division III", "NAIA"];
 
     dropdownContent.innerHTML = ""; // Clear content
@@ -96,6 +97,7 @@ function buildAthleticDropdown() {
 // Function to build the HBCU dropdown menu
 function buildHBCUDropdown() {
     let dropdownContent = document.getElementById('hbcu-dropdown-content');
+    if (!dropdownContent) return;
     let options = ["Yes", "No"]; // The exact values from your CSV column
 
     dropdownContent.innerHTML = ""; // Clear out any placeholder text
@@ -126,6 +128,7 @@ function buildHBCUDropdown() {
 // Function to build the Gender dropdown menu
 function buildGenderDropdown() {
     let dropdownContent = document.getElementById('gender-dropdown-content');
+    if (!dropdownContent) return;
     let options = ["All Women", "All Men", "Coeducational"];
 
     // Just clear the box, don't generate a reset button!
@@ -472,7 +475,6 @@ function buildAidDropdown() {
 // Function to populate and slide out the side panel
 function openPanel(college) {
     currentlyOpenCollege = college; 
-    
     saveToHistory(college);
 
     // Check if the favorites panel is currently open before we close it
@@ -501,26 +503,44 @@ function openPanel(college) {
 
     // 2. Populate Info & Inject Buttons
     document.getElementById('panel-info').innerHTML = `
-        <b>Acceptance Rate:</b> ${college['Acceptance Rate'] || 'N/A'}<br>
-        <b>Total Undergrad Size:</b> ${college['Total Undergrade Size'] || 'N/A'}<br>
-        <b>Freshmen Class Size:</b> ${college['Freshmen Class Size'] || 'N/A'}<br>
-        <b>Tuition:</b> ${college['Tuition'] || 'N/A'}<br>
-        <b>Location:</b> ${college['Location'] || 'N/A'}<br>
-        <b>Public or Private:</b> ${college['Public or Private'] || 'N/A'}<br>
-        <b>Athletic Division:</b> ${college['Division Description'] || 'N/A'}<br>
-        <b>Gender:</b> ${college['Gender'] || 'N/A'}<br>
-        <b>PWI:</b> ${college['PWI'] || 'N/A'}<br>
-        <b>HBCU:</b> ${college['HBCU'] || 'N/A'}
+        <div class="stat-circles-wrapper">
+            <div class="stat-circles-row">
+                <div class="stat-circle">
+                    <span class="stat-circle-label">Acceptance Rate</span>
+                    <span class="stat-circle-value">${college['Acceptance Rate'] || 'N/A'}</span>
+                </div>
+                <div class="stat-circle">
+                    <span class="stat-circle-label">Tuition</span>
+                    <span class="stat-circle-value">${college['Tuition'] || 'N/A'}</span>
+                </div>
+            </div>
+            <div class="stat-circles-row">
+                <div class="stat-circle">
+                    <span class="stat-circle-label">Institution</span>
+                    <span class="stat-circle-value">${college['Public or Private'] || 'N/A'}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-details-list">
+            <b>Total Undergrad Size:</b> ${college['Total Undergrade Size'] || 'N/A'}<br>
+            <b>Freshmen Class Size:</b> ${college['Freshmen Class Size'] || 'N/A'}<br>
+            <b>Location:</b> ${college['Location'] || 'N/A'}<br>
+            <b>Athletic Division:</b> ${college['Division Description'] || 'N/A'}<br>
+            <b>Gender:</b> ${college['Gender'] || 'N/A'}<br>
+            <b>PWI:</b> ${college['PWI'] || 'N/A'}<br>
+            <b>HBCU:</b> ${college['HBCU'] || 'N/A'}
+        </div>
         
-        <button id="open-report-btn" style="display:block; width: 100%; margin-top: 25px; padding: 12px; background: #f4f8f9; color: #4693a4; border-radius: 12px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; text-align: center;">
+        <button id="open-report-btn" style="display:block; width: 100%; margin-top: 25px; padding: 12px; background: #dde7dd; color: #5C4033; border-radius: 12px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; text-align: center;">
             Report an Issue
         </button>
 
-        <button id="add-to-compare-btn" style="width:100%; margin-top:15px; padding:12px; background:#4693a4; color:white; border-radius:12px; border:none; font-weight:bold; cursor:pointer; box-shadow: 0 4px 12px rgba(70, 147, 164, 0.3); transition: transform 0.2s;">
+        <button id="add-to-compare-btn" style="width:100%; margin-top:15px; padding:12px; background:#6a8f6b; color:white; border-radius:12px; border:none; font-weight:bold; cursor:pointer; box-shadow: 0 4px 12px rgba(106, 143, 107, 0.3); transition: transform 0.2s;">
             Compare This College
         </button>
     `;
-
+    
     // Connect the Compare Button
     document.getElementById('add-to-compare-btn').onclick = function() {
         addToCompare(college);
@@ -538,7 +558,7 @@ function openPanel(college) {
         }
     };
 
-    // 3. Slideshow Logic Update (THIS BRINGS YOUR PHOTOS BACK!)
+   // 3. Slideshow Logic Update (INFINITE SEAMLESS TRACK)
     currentPhotos = [];
     if (college['Photo 1']) { currentPhotos.push(college['Photo 1']); }
     if (college['Photo 2']) { currentPhotos.push(college['Photo 2']); }
@@ -548,11 +568,39 @@ function openPanel(college) {
         currentPhotos = ["https://via.placeholder.com/600x250?text=No+Photo+Available"];
     }
 
-    currentPhotoIndex = 0;
-    document.getElementById('panel-image').src = currentPhotos[currentPhotoIndex];
-    resetSlideshowTimer();
+    // Build the infinite edge-to-edge photo track!
+    let track = document.getElementById('photo-track');
+    if (track) {
+        track.innerHTML = ''; 
+        track.style.transition = 'none'; 
+        
+        if (currentPhotos.length <= 1) {
+            // If only 1 photo, no swipe needed
+            track.style.transform = `translateX(0)`;
+            track.innerHTML = `<img src="${currentPhotos[0]}" class="track-image">`;
+            currentPhotoIndex = 0;
+        } else {
+            currentPhotoIndex = 1; // The actual first photo is now pushed to index 1!
+            track.style.transform = `translateX(-100%)`;
 
-    // 4. Slide open the panel
+            let lastPhoto = currentPhotos[currentPhotos.length - 1];
+            let firstPhoto = currentPhotos[0];
+
+            // 1. Secret Clone of Last Photo
+            track.innerHTML += `<img src="${lastPhoto}" class="track-image">`;
+            
+            // 2. Real Photos
+            currentPhotos.forEach(photoUrl => {
+                track.innerHTML += `<img src="${photoUrl}" class="track-image">`;
+            });
+            
+            // 3. Secret Clone of First Photo
+            track.innerHTML += `<img src="${firstPhoto}" class="track-image">`;
+        }
+    }
+    
+    resetSlideshowTimer();
+    // 4. THE FIX: Slide open the panel!
     document.getElementById('side-panel').classList.add('open');
     
     // --- MARKER COLOR LOGIC ---
@@ -564,35 +612,51 @@ function openPanel(college) {
     checkFavoriteStatus();
 }
 
-// Function to move to the Next slide
-function nextSlide() {
-    currentPhotoIndex = (currentPhotoIndex + 1) % currentPhotos.length;
-    document.getElementById('panel-image').src = currentPhotos[currentPhotoIndex];
-}
-
-// Function to move to the Previous slide
-function prevSlide() {
-    currentPhotoIndex = (currentPhotoIndex - 1 + currentPhotos.length) % currentPhotos.length;
-    document.getElementById('panel-image').src = currentPhotos[currentPhotoIndex];
-}
-
 // Function to reset the 10-second timer so it doesn't overlap with manual clicks
 function resetSlideshowTimer() {
     clearInterval(slideInterval);
-    slideInterval = setInterval(nextSlide, 10000); // 10 seconds
+    // THE FIX: Use the new track engine (nextPhotoIndex) instead of the old broken nextSlide function
+    if (typeof nextPhotoIndex === 'function') {
+        slideInterval = setInterval(nextPhotoIndex, 10000); 
+    }
 }
 
 // Listen for clicks on the Left Arrow
-document.getElementById('prev-arrow').addEventListener('click', function() {
-    prevSlide();
-    resetSlideshowTimer(); // Restart the 10s timer after manually clicking
-});
+let prevArrow = document.getElementById('prev-arrow');
+if (prevArrow) {
+    prevArrow.onclick = function() {
+        if (typeof prevPhotoIndex === 'function') prevPhotoIndex();
+    };
+}
 
 // Listen for clicks on the Right Arrow
-document.getElementById('next-arrow').addEventListener('click', function() {
-    nextSlide();
-    resetSlideshowTimer(); // Restart the 10s timer after manually clicking
-});
+let nextArrow = document.getElementById('next-arrow');
+if (nextArrow) {
+    nextArrow.onclick = function() {
+        if (typeof nextPhotoIndex === 'function') nextPhotoIndex();
+    };
+}
+
+// Listen for clicks on the Close Button (✖)
+let closePanelBtn = document.getElementById('close-panel');
+if (closePanelBtn) {
+    closePanelBtn.onclick = function() {
+        document.getElementById('side-panel').classList.remove('open');
+        clearInterval(slideInterval); 
+        
+        // Turn the active marker back to blue when the panel closes
+        if (activeMarker) {
+            activeMarker.setIcon(defaultIcon);
+            activeMarker = null; 
+        }
+
+        // --- NEW: REOPEN FAVORITES ---
+        if (window.returnToFavorites) {
+            document.getElementById('favorites-panel').classList.add('open');
+            window.returnToFavorites = false; 
+        }
+    };
+}
 
 // Listen for clicks on the Close Button (✖)
 document.getElementById('close-panel').addEventListener('click', function() {
@@ -705,227 +769,129 @@ function buildStateDropdown() {
     }
 }
 
-// Function to check ALL filter categories and update the map
+// Function to check ALL filter categories (Top Bar + Slide-Out Panel) and update the map
 function applyFilters() {
-    let stateCheckboxes = document.querySelectorAll('.state-checkbox');
-    let selectedStates = [];
-    for(let i = 0; i < stateCheckboxes.length; i++) {
-        if (stateCheckboxes[i].checked) selectedStates.push(stateCheckboxes[i].value);
-    }
+    const getCheckedValues = (selector) =>
+        Array.from(document.querySelectorAll(selector))
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
 
-    let settingCheckboxes = document.querySelectorAll('.setting-checkbox');
-    let selectedSettings = [];
-    for(let i = 0; i < settingCheckboxes.length; i++) {
-        if (settingCheckboxes[i].checked) selectedSettings.push(settingCheckboxes[i].value);
-    }
+    let selectedStates = getCheckedValues('.state-checkbox, #filter-panel input[name="state"]');
+    let selectedSettings = getCheckedValues('.setting-checkbox, #filter-panel input[name="setting"]');
+    let selectedSizes = getCheckedValues('.size-checkbox, #filter-panel input[name="size"]');
+    let selectedAid = getCheckedValues('.aid-checkbox, #filter-panel input[name="nba"]');
+    let selectedGender = getCheckedValues('.gender-checkbox, #filter-panel input[name="gender"]');
+    let selectedType = getCheckedValues('.type-checkbox, #filter-panel input[name="type"]');
+    let selectedHBCU = getCheckedValues('.hbcu-checkbox, #filter-panel input[name="hbcu"]');
+    let selectedAthletic = getCheckedValues('.athletic-checkbox, #filter-panel input[name="athletics"]');
 
-    let sizeCheckboxes = document.querySelectorAll('.size-checkbox');
-    let selectedSizes = [];
-    for(let i = 0; i < sizeCheckboxes.length; i++) {
-        if (sizeCheckboxes[i].checked) selectedSizes.push(sizeCheckboxes[i].value);
-    }
-
-    let aidCheckboxes = document.querySelectorAll('.aid-checkbox');
-    let selectedAid = [];
-    for(let i = 0; i < aidCheckboxes.length; i++) {
-        if (aidCheckboxes[i].checked) selectedAid.push(aidCheckboxes[i].value);
-    }
-
-    // 5. Check Gender Options (NEW)
-    let genderCheckboxes = document.querySelectorAll('.gender-checkbox');
-    let selectedGender = [];
-    for(let i = 0; i < genderCheckboxes.length; i++) {
-        if (genderCheckboxes[i].checked) selectedGender.push(genderCheckboxes[i].value);
-    }
-
-    // 6. Check Public/Private Options (NEW)
-    let typeCheckboxes = document.querySelectorAll('.type-checkbox');
-    let selectedType = [];
-    for(let i = 0; i < typeCheckboxes.length; i++) {
-        if (typeCheckboxes[i].checked) selectedType.push(typeCheckboxes[i].value);
-    }
-    // Check HBCU Options (NEW)
-    let hbcuCheckboxes = document.querySelectorAll('.hbcu-checkbox');
-    let selectedHBCU = [];
-    for(let i = 0; i < hbcuCheckboxes.length; i++) {
-        if (hbcuCheckboxes[i].checked) selectedHBCU.push(hbcuCheckboxes[i].value);
-    }
-
-    // Check Acceptance Rate Range
+    // Acceptance Rate Range (combines desktop slider and panel slider)
     let slider1 = document.getElementById('slider-1');
     let slider2 = document.getElementById('slider-2');
-    let minAcceptance = 1;
-    let maxAcceptance = 100;
-    
-    if (slider1 && slider2) {
-        minAcceptance = Math.min(parseInt(slider1.value), parseInt(slider2.value));
-        maxAcceptance = Math.max(parseInt(slider1.value), parseInt(slider2.value));
-    }
-    // Check Athletic Division Options (NEW)
-    let athleticCheckboxes = document.querySelectorAll('.athletic-checkbox');
-    let selectedAthletic = [];
-    for(let i = 0; i < athleticCheckboxes.length; i++) {
-        if (athleticCheckboxes[i].checked) selectedAthletic.push(athleticCheckboxes[i].value);
-    }
+    let pSlider1 = document.getElementById('panel-slider-1');
+    let pSlider2 = document.getElementById('panel-slider-2');
 
-    // Loop through colleges to apply rules
-    let filteredColleges = [];
-    for(let i = 0; i < allColleges.length; i++) {
-        let college = allColleges[i];
-        
+    let dMin = slider1 ? parseInt(slider1.value) : 1;
+    let dMax = slider2 ? parseInt(slider2.value) : 100;
+    let pMin = pSlider1 ? parseInt(pSlider1.value) : 1;
+    let pMax = pSlider2 ? parseInt(pSlider2.value) : 100;
+
+    let minAcceptance = Math.max(Math.min(dMin, dMax), Math.min(pMin, pMax));
+    let maxAcceptance = Math.min(Math.max(dMin, dMax), Math.max(pMin, pMax));
+
+    let filteredColleges = allColleges.filter(college => {
         let matchesState = (selectedStates.length === 0) || selectedStates.includes(college.State);
         let matchesSetting = (selectedSettings.length === 0) || selectedSettings.includes(college.Location);
-        
-        // --- NEW GENDER LOGIC ---
         let matchesGender = (selectedGender.length === 0) || selectedGender.includes(college['Gender']);
-
-        // --- NEW PUBLIC/PRIVATE LOGIC ---
         let matchesType = (selectedType.length === 0) || selectedType.includes(college['Public or Private']);
-        
-        // --- NEW HBCU LOGIC ---
         let matchesHBCU = (selectedHBCU.length === 0) || selectedHBCU.includes(college['HBCU']);
 
-        // --- NEW ATHLETIC LOGIC ---
-// --- NEW ATHLETIC LOGIC ---
-// --- NEW ATHLETIC LOGIC (Bulletproof) ---
         let matchesAthletic = (selectedAthletic.length === 0);
         if (!matchesAthletic && college['Athletic Division']) {
-            // Clean the spreadsheet value: remove spaces and ignore case
             let spreadsheetVal = college['Athletic Division'].toString().trim().toLowerCase();
-            
-            // Check if any selected option matches the cleaned spreadsheet value
-            selectedAthletic.forEach(function(filterOption) {
-                if (filterOption.toLowerCase() === spreadsheetVal) {
+            selectedAthletic.forEach(filterOption => {
+                if (spreadsheetVal.includes(filterOption.toLowerCase().trim())) {
                     matchesAthletic = true;
                 }
             });
         }
-                
-        let matchesSize = (selectedSizes.length === 0); 
+
+        let matchesSize = (selectedSizes.length === 0);
         if (!matchesSize && college['Campus Size']) {
-            let spreadsheetSize = college['Campus Size'].toLowerCase().trim(); 
-            selectedSizes.forEach(function(filter) {
-                if (filter === "Small <5,000" && spreadsheetSize === "small") matchesSize = true;
-                if (filter === "Medium 5,000-14,999" && spreadsheetSize === "medium") matchesSize = true;
-                if (filter === "Large >15,000" && spreadsheetSize === "large") matchesSize = true;
+            let spreadsheetSize = college['Campus Size'].toLowerCase().trim();
+            selectedSizes.forEach(filter => {
+                let f = filter.toLowerCase();
+                if ((f === "small <5,000" || f === "small") && spreadsheetSize === "small") matchesSize = true;
+                if ((f === "medium 5,000-14,999" || f === "medium") && spreadsheetSize === "medium") matchesSize = true;
+                if ((f === "large >15,000" || f === "large") && spreadsheetSize === "large") matchesSize = true;
             });
         }
 
         let matchesAid = (selectedAid.length === 0);
         if (!matchesAid && college['NBA CODE']) {
-            let spreadsheetCode = college['NBA CODE'].toUpperCase().trim(); 
-            selectedAid.forEach(function(filter) {
-                if (filter === "100% Meet Without Loans" && spreadsheetCode === "FC") matchesAid = true;
-                if (filter === "100% Meet With Loans" && spreadsheetCode === "CWL") matchesAid = true;
-                if (filter === "100% Meet Without Loans Under Certain Income" && spreadsheetCode === "CWCI") matchesAid = true;
+            let spreadsheetCode = college['NBA CODE'].toUpperCase().trim();
+            selectedAid.forEach(filter => {
+                if ((filter === "100% Meet Without Loans" || filter === "FC") && spreadsheetCode === "FC") matchesAid = true;
+                if ((filter === "100% Meet With Loans" || filter === "CWL") && spreadsheetCode === "CWL") matchesAid = true;
+                if ((filter === "100% Meet Without Loans Under Certain Income" || filter === "CWCI") && spreadsheetCode === "CWCI") matchesAid = true;
             });
         }
 
         let matchesAcceptance = false;
         let isDefaultRange = (minAcceptance === 1 && maxAcceptance === 100);
-
         if (college['Acceptance Rate']) {
             let rate = parseFloat(college['Acceptance Rate'].replace('%', '').trim());
             if (!isNaN(rate)) {
-                if (rate >= minAcceptance && rate <= maxAcceptance) {
-                    matchesAcceptance = true;
-                }
+                if (rate >= minAcceptance && rate <= maxAcceptance) matchesAcceptance = true;
             } else if (isDefaultRange) {
-                matchesAcceptance = true; 
+                matchesAcceptance = true;
             }
         } else if (isDefaultRange) {
             matchesAcceptance = true;
         }
 
-        // If it matches ALL 9 rules, add it to our final list!
-        if (matchesState && matchesSetting && matchesSize && matchesAid && matchesAcceptance && matchesGender && matchesType && matchesHBCU && matchesAthletic) {
-            filteredColleges.push(college);
-        }
-    }
+        return matchesState && matchesSetting && matchesSize && matchesAid &&
+               matchesAcceptance && matchesGender && matchesType && matchesHBCU && matchesAthletic;
+    });
 
     drawPins(filteredColleges);
-
-    currentFilteredColleges = filteredColleges; // Save the active list
-renderTileView(currentFilteredColleges); // Redraw the grid
-
-// --- ACTIVE BUTTON HIGHLIGHTING LOGIC (FIXED) ---
-    
-    // 1. Check State
-    let stateBtn = document.getElementById('state-dropdown-btn');
-    if (stateBtn) {
-        if (selectedStates.length > 0) stateBtn.classList.add('active-filter');
-        else stateBtn.classList.remove('active-filter');
+    currentFilteredColleges = filteredColleges;
+    if (typeof renderTileView === 'function') {
+        renderTileView(currentFilteredColleges);
     }
 
-    // 2. Check Setting
-    let settingBtn = document.getElementById('setting-dropdown-btn');
-    if (settingBtn) {
-        if (selectedSettings.length > 0) settingBtn.classList.add('active-filter');
-        else settingBtn.classList.remove('active-filter');
-    }
+    // Highlight active desktop filter buttons
+    const toggleActive = (id, isActive) => {
+        let btn = document.getElementById(id);
+        if (btn) btn.classList.toggle('active-filter', isActive);
+    };
 
-    // 3. Check Size
-    let sizeBtn = document.getElementById('size-dropdown-btn');
-    if (sizeBtn) {
-        if (selectedSizes.length > 0) sizeBtn.classList.add('active-filter');
-        else sizeBtn.classList.remove('active-filter');
-    }
-
-    // 4. Check Aid
-    let aidBtn = document.getElementById('aid-dropdown-btn');
-    if (aidBtn) {
-        if (selectedAid.length > 0) aidBtn.classList.add('active-filter');
-        else aidBtn.classList.remove('active-filter');
-    }
-
-    // 5. Check Acceptance Rate
-    let accBtn = document.getElementById('acceptance-dropdown-btn');
-    if (accBtn) {
-        if (minAcceptance > 1 || maxAcceptance < 100) accBtn.classList.add('active-filter');
-        else accBtn.classList.remove('active-filter');
-    }
-
-    // 6. Check Type (Public/Private)
-    let typeBtn = document.getElementById('type-dropdown-btn');
-    if (typeBtn) {
-        if (selectedType.length > 0) typeBtn.classList.add('active-filter');
-        else typeBtn.classList.remove('active-filter');
-    }
-
-    // 7. Check "More" Menu Filters (Gender, HBCU, Athletic)
-    // If ANY of these are selected, it highlights the "☰ More" button!
-    let moreBtn = document.getElementById('more-filters-btn');
-    if (moreBtn) {
-        if (selectedGender.length > 0 || selectedHBCU.length > 0 || selectedAthletic.length > 0) {
-            moreBtn.classList.add('active-filter');
-        } else {
-            moreBtn.classList.remove('active-filter');
-        }
-    }
+    toggleActive('state-dropdown-btn', selectedStates.length > 0);
+    toggleActive('setting-dropdown-btn', selectedSettings.length > 0);
+    toggleActive('size-dropdown-btn', selectedSizes.length > 0);
+    toggleActive('aid-dropdown-btn', selectedAid.length > 0);
+    toggleActive('acceptance-dropdown-btn', minAcceptance > 1 || maxAcceptance < 100);
+    toggleActive('type-dropdown-btn', selectedType.length > 0);
+    toggleActive('mobile-filter-toggle', selectedGender.length > 0 || selectedHBCU.length > 0 || selectedAthletic.length > 0);
 }
 
 // --- SMART MENU OPENING AND CLOSING LOGIC ---
-
-// Helper function to handle the smart toggling for all dropdowns
 function toggleMenu(contentId, event) {
-    event.stopPropagation(); // Stops the click from hitting the background
-    
+    event.stopPropagation();
     let content = document.getElementById(contentId);
-    
-    // SAFETY NET: Wipe out any old inline styles that might be sticking the menu open
-    content.style.display = ""; 
-    
-    let isAlreadyOpen = content.classList.contains('show'); // Check if it's open FIRST
+    content.style.display = "";
+    let isAlreadyOpen = content.classList.contains('show');
 
-    closeAllDropdowns(); // Snap everything shut on the screen
+    closeAllDropdowns();
 
-    // If the menu we clicked wasn't already open, open it now!
+    let panel = document.getElementById('filter-panel');
+    if (panel) panel.classList.remove('open');
+
     if (!isAlreadyOpen) {
         content.classList.add('show');
     }
 }
 
-// Attach the smart toggle to all standard filters
 document.getElementById('state-dropdown-btn').addEventListener('click', function(e) { toggleMenu('state-dropdown-content', e); });
 document.getElementById('setting-dropdown-btn').addEventListener('click', function(e) { toggleMenu('setting-dropdown-content', e); });
 document.getElementById('size-dropdown-btn').addEventListener('click', function(e) { toggleMenu('size-dropdown-content', e); });
@@ -933,33 +899,16 @@ document.getElementById('aid-dropdown-btn').addEventListener('click', function(e
 document.getElementById('acceptance-dropdown-btn').addEventListener('click', function(e) { toggleMenu('acceptance-dropdown-content', e); });
 document.getElementById('type-dropdown-btn').addEventListener('click', function(e) { toggleMenu('type-dropdown-content', e); });
 
-// Attach the smart toggle to the Hamburger Menu
-document.getElementById('more-filters-btn').addEventListener('click', function(e) { toggleMenu('more-filters-content', e); });
-
-// The master function to clear the screen
 function closeAllDropdowns() {
-    // 1. Close all the standard top-nav menus
     let dropdowns = document.querySelectorAll('.dropdown-content');
     for (let i = 0; i < dropdowns.length; i++) {
         dropdowns[i].classList.remove('show');
     }
-    
-    // 2. Close the hamburger menu
-    let moreContent = document.getElementById('more-filters-content');
-    if (moreContent) {
-        moreContent.classList.remove('show');
-    }
 }
 
-// Stop clicks inside the hamburger menu from accidentally closing it
-document.getElementById('more-filters-content').addEventListener('click', function(event) {
-    event.stopPropagation();
-});
-
-// Close everything if the user clicks anywhere else on the map
 window.addEventListener('click', function(event) {
     if (!event.target.matches('.dropbtn') && !event.target.closest('.dropdown-content')) {
-        closeAllDropdowns(); 
+        closeAllDropdowns();
     }
 });
 // --- UPGRADED FAVORITES & DRAG/DROP LOGIC ---
@@ -1490,7 +1439,7 @@ if (filterPanel) {
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                filterPanel.classList.add('open');
+                closeAllDropdowns();filterPanel.classList.add('open');
             });
         }
     });
@@ -1505,84 +1454,7 @@ if (filterPanel) {
     // 3. LIVE UPDATE ENGINE & MASTER MATCHER
     // ==========================================
 
-    const updateMapFilters = () => {
-        
-        // --- A. GATHER ALL SELECTED HTML VALUES ---
-        const getChecked = (name) => Array.from(document.querySelectorAll(`#filter-panel input[name="${name}"]:checked`)).map(cb => cb.value);
-        
-        let selectedStates = getChecked('state');
-        let selectedSettings = getChecked('setting');
-        let selectedTypes = getChecked('type');
-        let selectedSizes = getChecked('size');
-        let selectedGenders = getChecked('gender');
-        let selectedAthletics = getChecked('athletics');
-        let selectedNba = getChecked('nba'); 
-        let selectedHbcu = getChecked('hbcu'); 
-
-       let pSlider1 = document.getElementById('panel-slider-1');
-        let pSlider2 = document.getElementById('panel-slider-2');
-        let minAcc = pSlider1 ? parseInt(pSlider1.value) : 1;
-        let maxAcc = pSlider2 ? parseInt(pSlider2.value) : 100;
-
-        // --- B. THE MATCHING ENGINES ---
-        const strictMatch = (collegeValue, selectedArray) => {
-            if (selectedArray.length === 0) return true; 
-            if (!collegeValue) return false; 
-            let cleanCollege = String(collegeValue).toLowerCase().trim(); 
-            return selectedArray.some(option => {
-                let cleanOption = option.toLowerCase().trim();
-                return cleanCollege === cleanOption; 
-            });
-        };
-
-        const partialMatch = (collegeValue, selectedArray) => {
-            if (selectedArray.length === 0) return true; 
-            if (!collegeValue) return false; 
-            let cleanCollege = String(collegeValue).toLowerCase().trim(); 
-            return selectedArray.some(option => {
-                let cleanOption = option.toLowerCase().trim();
-                return cleanCollege.includes(cleanOption); 
-            });
-        };
-
-        // --- C. FILTER THE COLLEGES ---
-        currentFilteredColleges = allColleges.filter(college => {
-            
-            // 1. Strict Matches
-            if (!strictMatch(college["State"], selectedStates)) return false;
-            if (!strictMatch(college["Location"], selectedSettings)) return false; 
-            if (!strictMatch(college["Public or Private"], selectedTypes)) return false;
-            if (!strictMatch(college["Campus Size"], selectedSizes)) return false; 
-            if (!strictMatch(college["Gender"], selectedGenders)) return false;
-            if (!strictMatch(college["NBA CODE"], selectedNba)) return false;
-            if (!strictMatch(college["HBCU"], selectedHbcu)) return false;
-            
-            // 2. Partial Matches
-            if (!partialMatch(college["Athletic Division"], selectedAthletics)) return false;
-
-            // 3. Mathematical Range
-            let rawRate = college["Acceptance Rate"];
-            if (rawRate) {
-                let rateNumber = parseFloat(String(rawRate).replace('%', '').trim());
-                if (!isNaN(rateNumber)) {
-                    if (rateNumber < minAcc || rateNumber > maxAcc) {
-                        return false; 
-                    }
-                }
-            }
-
-            return true; // Keep the college if it passes every test!
-        });
-
-        // --- D. REDRAW THE MAP AND TILE GRID ---
-        // THE FIX: Uses your existing robust functions so the map and tiles stay perfectly in sync!
-        drawPins(currentFilteredColleges);
-        
-        if (typeof renderTileView === 'function') {
-            renderTileView(currentFilteredColleges);
-        }
-    };
-
+const updateMapFilters = () => applyFilters();        
     // --- E. ATTACH THE LIVE LISTENERS ---
     
     // THE FIX: "Event Delegation" watches the entire panel for ANY clicks, preventing loading bugs!
@@ -1684,6 +1556,43 @@ if (filterPanel) {
         newApplyBtn.addEventListener('click', () => {
             filterPanel.classList.remove('open');
             map.setView(startCenter, startZoom); 
+        });
+    }
+
+    // Reset ALL filters (both slide-out panel and top bar)
+    const resetAllFiltersBtn = document.getElementById('reset-all-filters-btn');
+    if (resetAllFiltersBtn) {
+        resetAllFiltersBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+
+            // 1. Uncheck every filter checkbox on the page
+            document.querySelectorAll('#filter-panel input[type="checkbox"], #desktop-filters-wrapper input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+
+            // 2. Reset any dropdown selects in the panel
+            document.querySelectorAll('#filter-panel select').forEach(sel => {
+                sel.selectedIndex = 0;
+            });
+
+            // 3. Reset the panel acceptance rate slider
+            if (pSlider1 && pSlider2) {
+                pSlider1.value = 1;
+                pSlider2.value = 100;
+                updatePanelSliderUI();
+            }
+
+            // 4. Reset the desktop top-bar acceptance rate slider
+            let dSlider1 = document.getElementById('slider-1');
+            let dSlider2 = document.getElementById('slider-2');
+            if (dSlider1 && dSlider2) {
+                dSlider1.value = 1;
+                dSlider2.value = 100;
+                dSlider1.dispatchEvent(new Event('input'));
+            }
+
+            // 5. Refresh map pins, grid tiles, and active button highlights
+            applyFilters();
         });
     }
 
@@ -1920,4 +1829,140 @@ if (closeHistoryBtn) {
     closeHistoryBtn.addEventListener('click', () => {
         historyPanel.classList.remove('show');
     });
+}
+
+// ==========================================
+// --- RANDOM COLLEGE SELECTOR ---
+// ==========================================
+
+let randomBtn = document.getElementById('random-college-btn');
+
+if (randomBtn) {
+    randomBtn.addEventListener('click', function() {
+        
+        // 1. SMART LIST SELECTION: 
+        // If filters are active (and not empty), use the filtered list. Otherwise, use all colleges.
+        let activeList = allColleges; 
+        
+        if (typeof currentFilteredColleges !== 'undefined' && currentFilteredColleges.length > 0) {
+            activeList = currentFilteredColleges;
+        }
+
+        // Safety check: Make sure there's actually something to pick from!
+        if (!activeList || activeList.length === 0) {
+            alert("No colleges match your current filters. Clear your filters to discover more!");
+            return;
+        }
+
+        // 2. THE DICE ROLL: Pick a random number between 0 and the length of the list
+        let randomIndex = Math.floor(Math.random() * activeList.length);
+        let randomCollege = activeList[randomIndex];
+
+        // 3. THE ACTION: Fly the map to the college and open the side panel
+        if (randomCollege.Latitude && randomCollege.Longitude) {
+            map.flyTo([randomCollege.Latitude, randomCollege.Longitude], 15);
+        }
+        
+        openPanel(randomCollege);
+    });
+}
+
+// ==========================================
+// --- MOBILE PHOTO SWIPE LOGIC (SEAMLESS TRACK) ---
+// ==========================================
+
+let touchStartX = 0;
+let touchCurrentX = 0;
+let isSwiping = false;
+
+const slideshowContainer = document.getElementById('slideshow-container');
+
+if (slideshowContainer) {
+    
+    slideshowContainer.addEventListener('touchstart', function(event) {
+        let track = document.getElementById('photo-track');
+        if (!track || currentPhotos.length <= 1) return; // Don't swipe if only 1 photo
+        
+        touchStartX = event.touches[0].clientX;
+        touchCurrentX = touchStartX;
+        isSwiping = true;
+        
+        // Turn off smooth transition so the track sticks to your finger instantly!
+        track.style.transition = 'none';
+    }, { passive: true });
+
+    slideshowContainer.addEventListener('touchmove', function(event) {
+        let track = document.getElementById('photo-track');
+        if (!isSwiping || !track) return;
+        
+        touchCurrentX = event.touches[0].clientX;
+        let deltaX = touchCurrentX - touchStartX;
+        
+        // Calculate where the track currently is
+        let basePosition = -(currentPhotoIndex * 100);
+        
+        // Move it left and right exactly with the finger
+        let movePercent = (deltaX / slideshowContainer.offsetWidth) * 100;
+        track.style.transform = `translateX(calc(${basePosition}% + ${movePercent}%))`;
+    }, { passive: true });
+
+    slideshowContainer.addEventListener('touchend', function(event) {
+        let track = document.getElementById('photo-track');
+        if (!isSwiping || !track) return;
+        isSwiping = false;
+        
+        let deltaX = touchCurrentX - touchStartX;
+        const swipeThreshold = 50; 
+        
+        if (deltaX < -swipeThreshold) {
+            nextPhotoIndex(); // Swiped Left
+        } 
+        else if (deltaX > swipeThreshold) {
+            prevPhotoIndex(); // Swiped Right
+        } else {
+            // Didn't drag far enough? Snap back to the center!
+            updateSlideshowImage();
+        }
+    }, { passive: true });
+}
+
+// Helper to safely go to the next photo
+window.nextPhotoIndex = function() {
+    if (typeof currentPhotos === 'undefined' || currentPhotos.length <= 1) return;
+    currentPhotoIndex++; 
+    updateSlideshowImage();
+};
+
+// Helper to safely go to the previous photo
+window.prevPhotoIndex = function() {
+    if (typeof currentPhotos === 'undefined' || currentPhotos.length <= 1) return;
+    currentPhotoIndex--;
+    updateSlideshowImage();
+};
+
+// Updates the physical track position and handles the infinite teleportation!
+function updateSlideshowImage() {
+    let track = document.getElementById('photo-track');
+    if (track && currentPhotos.length > 1) {
+        track.style.transition = 'transform 0.3s ease';
+        track.style.transform = `translateX(-${currentPhotoIndex * 100}%)`;
+
+        // THE INFINITE CAROUSEL MAGIC TRICK
+        setTimeout(() => {
+            if (currentPhotoIndex === currentPhotos.length + 1) {
+                // We swiped past the last photo and landed on the fake "First Photo"
+                track.style.transition = 'none'; // Turn off animation
+                currentPhotoIndex = 1; // Reset memory to the real first photo
+                track.style.transform = `translateX(-100%)`; // Invisible Teleport!
+            }
+            
+            if (currentPhotoIndex === 0) {
+                // We swiped backwards past the first photo and landed on the fake "Last Photo"
+                track.style.transition = 'none'; // Turn off animation
+                currentPhotoIndex = currentPhotos.length; // Reset memory to real last photo
+                track.style.transform = `translateX(-${currentPhotoIndex * 100}%)`; // Invisible Teleport!
+            }
+        }, 300); // 300ms waits exactly for our CSS slide animation to finish
+    }
+    if (typeof resetSlideshowTimer === 'function') resetSlideshowTimer(); 
 }

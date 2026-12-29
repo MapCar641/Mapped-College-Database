@@ -1,4 +1,5 @@
-RESTORE TABLET/LAPTOP PANEL WIDTHS */body {
+/* RESTORE TABLET/LAPTOP PANEL WIDTHS */
+body {
     /* Set a soft background color */
     background-color: #ffffff; 
     
@@ -49,7 +50,7 @@ html, body {
 /* --- THE DYNAMIC BLUE MODE --- */
 /* JS will automatically add this class when scrolling over white backgrounds! */
 #super-nav.nav-blue {
-    background-color: #4693a4;
+    background-color: #6a8f6b;
     border-bottom: none;
     box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
@@ -62,13 +63,13 @@ html, body {
 
 /* Optional: Gives the links a subtle hover effect when they are white */
 #super-nav.nav-blue .super-link:hover {
-    color: #d1e8ef !important; 
+    color: #dde7dd !important; 
 }
 
 #logo-title {
     margin: 0;
     font-size: 22px;
-    color: #4693a4;
+    color: #6a8f6b;
     font-family: sans-serif;
     cursor: pointer;
 }
@@ -104,7 +105,7 @@ html, body {
 }
 
 .super-link:hover, .super-link.active {
-    color: #4693a4; /* Turns your theme blue when active or hovered */
+    color: #6a8f6b; /* Turns your theme green when active or hovered */
 }
 
 /* --- Standard Reading Page Layout --- */
@@ -120,7 +121,7 @@ html, body {
 .content-page h2 {
     text-align: center;
     font-size: 32px;
-    color: #4693a4;
+    color: #6a8f6b;
     margin-top: 0;
 }
 
@@ -139,7 +140,7 @@ html, body {
 
 /* Styling for the new top navigation bar */
 #top-nav {
-    background-color: #4693a4; /* Filter Bar Color */
+    background-color: #6a8f6b; /* Filter Bar Color */
     color: rgb(255, 255, 255); /* Find Your College Text Color */
     padding: 10px 20px;
     display: flex;
@@ -261,7 +262,7 @@ html, body {
     padding: 8px 15px; 
     
     background-color: transparent; /* No background by default */
-    color: #ffffff; /* White text to contrast with the #4693a4 bar */
+    color: #ffffff; /* White text to contrast with the #6a8f6b bar */
     border: none;
     border-radius: 50px; 
     box-shadow: none; /* Removed the shadow for the flat, clean look */
@@ -275,14 +276,14 @@ html, body {
 
 /* 2. The Tinted Hover State */
 .dropbtn:hover {
-    /* Uses rgba to add a 20% transparent white tint over the blue bar */
+    /* Uses rgba to add a 20% transparent white tint over the bar */
     background-color: rgba(255, 255, 255, 0.2); 
 }
 
 /* 3. The Solid Active State (Added by JavaScript when a filter is used) */
 .dropbtn.active-filter {
     background-color: #ffffff !important;
-    color: #4693a4 !important; /* Text becomes the nav bar color for high contrast */
+    color: #6a8f6b !important; /* Text becomes the nav bar color for high contrast */
     box-shadow: 0px 2px 5px rgba(0,0,0,0.2); /* Brings the shadow back when active */
 }
 
@@ -336,7 +337,7 @@ html, body {
 #reset-states, #reset-settings, #reset-sizes, #reset-aid, #reset-acceptance, #reset-gender, #reset-type, #reset-hbcu, #reset-athletic {
     border-bottom: 2px solid #cccccc00;
     font-weight: bold;
-    color: #4693a4; 
+    color: #6a8f6b; 
     background-color: #f1f1f100;
 }
 
@@ -386,7 +387,7 @@ html, body {
 .slider-fill {
     position: absolute;
     height: 4px;
-    background-color: #4693a4; 
+    background-color: #6a8f6b; 
     border-radius: 2px;
     top: 50%;
     transform: translateY(-50%); /* Centers the green track vertically */
@@ -427,7 +428,7 @@ html, body {
     height: 16px;
     width: 16px;
     border-radius: 50%;
-    background: #4693a4;
+    background: #6a8f6b;
     cursor: pointer;
     pointer-events: auto; 
     /* Pulls the circle up by exactly half its height to perfectly center it on the line */
@@ -445,7 +446,7 @@ html, body {
     height: 16px;
     width: 16px;
     border-radius: 50%;
-    background: #4693a4;
+    background: #6a8f6b;
     cursor: pointer;
     pointer-events: auto;
     border: none;
@@ -458,7 +459,7 @@ html, body {
     transform: translateX(-50%); /* Keeps the text perfectly centered under the node */
     font-size: 12px;
     font-weight: bold;
-    color: #4693a4;
+    color: #6a8f6b;
 }
 
 /* Removes the default white background box from custom Leaflet icons */
@@ -481,7 +482,7 @@ html, body {
 /* The Box outline button */
 .fav-box-btn {
     background: transparent;
-    border: 2px solid #ccc;
+    border: 2px solid rgba(255,255,255,0.5);
     border-radius: 8px;
     
     /* NEW: We replace padding with a strict width and height to lock the size! */
@@ -495,7 +496,7 @@ html, body {
     align-items: center;
     justify-content: center;
     transition: all 0.2s;
-}panel-spacer
+}
 
 .fav-box-btn:hover {
     border-color: #ffffff;
@@ -653,7 +654,7 @@ html, body {
 }
 
 .hamburger-header {
-    background-color: #4693a4; 
+    background-color: #6a8f6b; 
     color: white;
     padding: 12px 20px;
     text-align: left;
@@ -686,7 +687,7 @@ html, body {
 .flat-filter-title {
     margin: 0;
     font-size: 14px;
-    color: #437681;
+    color: #6a8f6b;
     font-family: sans-serif;
     font-weight: bold;
 }
@@ -695,7 +696,7 @@ html, body {
 .flat-reset-btn {
     background: transparent;
     border: none;
-    color: #437681;
+    color: #6a8f6b;
     font-size: 12px;
     cursor: pointer;
     font-family: sans-serif;
@@ -703,7 +704,7 @@ html, body {
 }
 
 .flat-reset-btn:hover {
-    color: #4693a4;
+    color: #5C4033;
 }
 
 .flat-filter-content {
@@ -748,7 +749,6 @@ html, body {
     padding: 20px;
     z-index: 4000; /* Ensures it sits above the map */
     font-family: sans-serif;
-    border-top: 5px solid #4693a4; /* Adds a nice theme-colored accent bar */
     transition: opacity 0.3s ease, transform 0.3s ease, bottom 0.4s ease;
 }
 
@@ -776,13 +776,13 @@ html, body {
 
 .email-popup h4 {
     margin: 0 0 8px 0;
-    color: #4693a4;
+    color: #5C4033;
     font-size: 16px;
 }
 
 .email-popup p {
     font-size: 13px;
-    color: #555;
+    color: #5C4033;
     margin: 0 0 15px 0;
     line-height: 1.4;
 }
@@ -802,11 +802,11 @@ html, body {
 }
 
 #email-input:focus {
-    border-color: #4693a4; /* Turns blue when clicked */
+    border-color: #6a8f6b;
 }
 
 #email-submit-btn {
-    background-color: #4693a4;
+    background-color: #6a8f6b;
     color: white;
     border: none;
     border-radius: 4px;
@@ -818,7 +818,7 @@ html, body {
 }
 
 #email-submit-btn:hover {
-    background-color: #2a555f;
+    background-color: #5C4033;
 }
 
 /* --- Nav Button Grouping & Search Bar Shrink --- */
@@ -901,7 +901,7 @@ html, body {
 .college-tile h3 {
     margin: 0 0 5px 0;
     font-size: 16px;
-    color: #4693a4;
+    color: #6a8f6b;
     line-height: 1.2;
 }
 
@@ -924,7 +924,7 @@ html, body {
 /* --- Promo Button Styling --- */
 #promo-btn {
     display: inline-block;
-    background-color: #4693a4;
+    background-color: #6a8f6b;
     color: white;
     text-decoration: none;
     border-radius: 4px;
@@ -938,7 +938,7 @@ html, body {
 }
 
 #promo-btn:hover {
-    background-color: #2a555f;
+    background-color: #5C4033;
 }
 
 /* --- Dorm Essentials Grid & Cards --- */
@@ -950,7 +950,7 @@ html, body {
 }
 
 .dorm-tile {
-    background-color: #4693a4; 
+    background-color: #6a8f6b; 
     border-radius: 12px;
     overflow: hidden;
     display: flex;
@@ -992,7 +992,7 @@ html, body {
     top: 50%;
     transform: translateY(-50%);
     background: rgba(255, 255, 255, 0.7);
-    color: #4693a4;
+    color: #6a8f6b;
     border: none;
     font-size: 18px;
     font-weight: bold;
@@ -1035,14 +1035,14 @@ html, body {
     margin: 0;
     font-size: 15px;
     font-weight: bold;
-    color: #a8d5e2; /* Light blue accent for price */
+    color: #dde7dd; /* Pale green accent for price */
 }
 
 .purchase-btn {
     display: block;
     text-align: center;
     background-color: white;
-    color: #4693a4;
+    color: #6a8f6b;
     text-decoration: none;
     padding: 8px;
     border-radius: 6px;
@@ -1053,7 +1053,7 @@ html, body {
 }
 
 .purchase-btn:hover {
-    background-color: #f1f1f1;
+    background-color: #dde7dd;
 }
 
 /* Responsive: Make it 2 columns on tablets, 1 column on phones */
@@ -1067,7 +1067,7 @@ html, body {
 /* --- Application Process Page Styling --- */
 .page-title {
     text-align: center;
-    color: #4693a4;
+    color: #6a8f6b;
     font-size: 36px;
     margin-bottom: 10px;
 }
@@ -1079,7 +1079,7 @@ html, body {
 }
 .section-title {
     color: #333;
-    border-bottom: 3px solid #4693a4;
+    border-bottom: 3px solid #6a8f6b;
     padding-bottom: 8px;
     margin-top: 40px;
     margin-bottom: 20px;
@@ -1094,7 +1094,6 @@ html, body {
 .timeline-card {
     background: white;
     border: 1px solid #eee;
-    border-top: 5px solid #4693a4;
     border-radius: 8px;
     padding: 20px;
     box-shadow: 0 4px 6px rgba(0,0,0,0.05);
@@ -1116,7 +1115,7 @@ html, body {
     padding: 25px;
     border-radius: 12px;
 }
-.material-box h4 { margin-top: 0; color: #4693a4; font-size: 20px;}
+.material-box h4 { margin-top: 0; color: #6a8f6b; font-size: 20px;}
 .material-box p { font-size: 15px; line-height: 1.6; color: #444;}
 
 /* Financial Aid Accordion */
@@ -1138,7 +1137,7 @@ html, body {
     transition: background-color 0.2s;
 }
 .accordion-btn:hover { background-color: #f9f9f9; }
-.accordion-btn.active { border-color: #4693a4; color: #4693a4; }
+.accordion-btn.active { border-color: #6a8f6b; color: #6a8f6b; }
 .accordion-content {
     display: none; /* Hidden by default */
     padding: 0 18px 20px 18px;
@@ -1158,7 +1157,7 @@ html, body {
     font-family: 'Georgia', serif; /* Serif font for a newspaper feel */
     color: #111;
     margin-bottom: 5px;
-    border-bottom: 4px solid #4693a4;
+    border-bottom: 4px solid #6a8f6b;
     padding-bottom: 10px;
 }
 
@@ -1190,7 +1189,7 @@ html, body {
 }
 
 .news-article:hover .article-headline {
-    color: #4693a4; /* Turns blue when hovered */
+    color: #6a8f6b; /* Turns green when hovered */
 }
 
 /* Make the first article large and span 2 columns! */
@@ -1212,7 +1211,7 @@ html, body {
 }
 
 .news-tag {
-    background-color: #4693a4;
+    background-color: #6a8f6b;
     color: white;
     font-size: 10px;
     text-transform: uppercase;
@@ -1278,7 +1277,6 @@ html, body {
     overflow-y: auto;
     padding: 40px;
     position: relative;
-    border-top: 8px solid #4693a4;
 }
 
 .close-modal-btn {
@@ -1309,7 +1307,7 @@ html, body {
 }
 
 .modal-body h4 {
-    color: #4693a4;
+    color: #6a8f6b;
     font-size: 18px;
     border-bottom: 2px solid #ccc;
     padding-bottom: 5px;
@@ -1331,7 +1329,6 @@ html, body {
     padding: 10px 15px;
     font-size: 14px;
     font-weight: bold;
-    border-left: 4px solid #4693a4;
     margin-top: 20px;
     transition: background-color 0.2s;
 }
@@ -1400,14 +1397,14 @@ body.app-process-bg {
 
 /* --- Updated Colored Block Layout --- */
 
-/* Teal */
+/* Pale Green */
 .phase-0 {
-    background-color: rgba(70, 147, 164, 0.4); 
+    background-color: #dde7dd; 
 }
 
-/* Faint Soft Blue */
+/* Soft Earth Green Tint */
 .phase-1 {
-    background-color: rgba(53, 109, 122, 0.08); 
+    background-color: rgba(106, 143, 107, 0.12); 
 }
 
 /* Clean Pale Gray */
@@ -1444,7 +1441,6 @@ body.app-process-bg {
     border-radius: 12px;
     padding: 25px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-    border-top: 5px solid #4693a4; /* Adds your signature blue line to the top */
     transition: transform 0.2s ease;
 }
 
@@ -1462,7 +1458,7 @@ body.app-process-bg {
 .category-card h4 {
     margin: 0;
     font-size: 22px;
-    color: #4693a4;
+    color: #6a8f6b;
 }
 
 .category-card p {
@@ -1481,7 +1477,7 @@ body.app-process-bg {
 @media (max-width: 900px) {
     .category-grid { grid-template-columns: 1fr; }
 }
-/* Optional: Because the Phase 2 background is blue-ish, we make the cards solid white to stand out */
+/* Optional: Because the Phase 2 background is tinted, we make the cards solid white to stand out */
 .material-box {
     background-color: #ffffff;
     box-shadow: 0 4px 6px rgba(0,0,0,0.03);
@@ -1521,7 +1517,7 @@ body.app-process-bg {
     position: absolute;
     bottom: 25px;
     right: 25px;
-    background-color: #4693a4;
+    background-color: #6a8f6b;
     color: white;
     border: none;
     padding: 10px 16px;
@@ -1535,7 +1531,7 @@ body.app-process-bg {
 }
 
 .copy-list-btn:hover {
-    background-color: #2a555f;
+    background-color: #5C4033;
 }
 
 /* --- Timeline Bullet List Styling --- */
@@ -1614,8 +1610,8 @@ body.app-process-bg {
 
 /* Visual feedback when hovering over a drop zone */
 .category-zone.drag-over {
-    background: #f0f8ff; /* Turns light blue */
-    border: 2px dashed #4693a4;
+    background: #dde7dd; /* Pale green */
+    border: 2px dashed #6a8f6b;
 }
 
 /* --- Demonstrated Interest (D.I.) Section --- */
@@ -1626,7 +1622,7 @@ body.app-process-bg {
 }
 
 .di-text-box h4 {
-    color: #4693a4;
+    color: #6a8f6b;
     font-size: 20px;
     margin-top: 0;
     margin-bottom: 10px;
@@ -1677,14 +1673,6 @@ body.app-process-bg {
     color: #333;
 }
 
-/* Subtle styling differences between Low and High impact */
-.di-card.low-interest {
-    border-top: 4px solid #aaaaaa;
-}
-
-.di-card.high-interest {
-    border-top: 4px solid #2e7d32; /* Matches the green "Safety" / Impactful color */
-}
 
 /* Mobile responsiveness */
 @media (max-width: 800px) {
@@ -1700,8 +1688,7 @@ body.app-process-bg {
 }
 
 .prep-card {
-    background: linear-gradient(135deg, #ffffff 0%, #f4f8f9 100%); /* Very subtle blue/gray fade */
-    border-left: 6px solid #4693a4; /* Signature brand color on the left edge */
+    background: linear-gradient(135deg, #ffffff 0%, #dde7dd 100%); /* Subtle pale green fade */
     border-radius: 12px;
     padding: 30px;
     display: flex; /* Puts the icon and text side-by-side */
@@ -1713,14 +1700,14 @@ body.app-process-bg {
 .prep-icon {
     font-size: 45px;
     line-height: 1;
-    background: #e3f2fd;
+    background: #dde7dd;
     padding: 15px;
     border-radius: 50%;
 }
 
 .prep-content h3 {
     margin-top: 0;
-    color: #4693a4;
+    color: #6a8f6b;
     font-size: 24px;
     margin-bottom: 10px;
 }
@@ -1755,7 +1742,7 @@ body.app-process-bg {
 
 /* --- ED Info Button --- */
 .ed-info-btn {
-    background-color: #4693a4;
+    background-color: #6a8f6b;
     color: white;
     border: none;
     border-radius: 4px; /* Slight rounding so it matches your cards, but remains a square */
@@ -1772,7 +1759,7 @@ body.app-process-bg {
 }
 
 .ed-info-btn:hover {
-    background-color: #27525c;
+    background-color: #5C4033;
     transform: scale(1.1); /* Slight pop effect when hovered */
 }
 
@@ -1804,7 +1791,6 @@ body.app-process-bg {
     background: white;
     padding: 30px;
     border-radius: 12px;
-    border-top: 6px solid #4693a4; /* Adds the signature blue brand line */
     max-width: 500px;
     width: 90%;
     position: relative;
@@ -1820,7 +1806,7 @@ body.app-process-bg {
 }
 
 .ed-modal-content h4 {
-    color: #4693a4;
+    color: #6a8f6b;
     margin-top: 0;
     margin-bottom: 20px;
     font-size: 22px;
@@ -1848,18 +1834,17 @@ body.app-process-bg {
     background-color: #fff3cd; /* Soft yellow alert color */
     color: #856404; /* Dark gold text */
     padding: 12px 15px;
-    border-left: 4px solid #ffeeba;
     border-radius: 4px;
     font-size: 14.5px;
     margin-bottom: 15px;
     line-height: 1.5;
 }
 
-/* --- Application Process Hero Section (Rich Blue) --- */
+/* --- Application Process Hero Section --- */
 .app-hero-section {
     padding: 20px 20px 120px 20px; /* Big bottom padding to hold the overlapping card */
     text-align: center;
-    background: linear-gradient(135deg, #27525c 0%, #4693a4 100%); /* Rich brand blue gradient */
+    background: linear-gradient(135deg, #6a8f6b 0%, #9ab89b 100%); /* Earth green to lighter green gradient */
 }
 
 .hero-content {
@@ -1890,21 +1875,21 @@ body.app-process-bg {
     color: #ffffff; 
 }
 
-/* Soft light blue introduction text */
+/* Soft pale green introduction text */
 .hero-intro {
     font-size: 18px;
     line-height: 1.6;
-    color: #d1e8ef; 
+    color: #dde7dd; 
     margin: 0;
 }
 
 /* --- The Floating Email Block Trick --- */
 .prep-step-container {
     max-width: 1000px;
-    /* NEW: The -70px pulls the white card UP so it overlaps the blue hero! */
+    /* NEW: The -70px pulls the white card UP so it overlaps the hero! */
     margin: -80px auto 50px auto; 
     position: relative;
-    z-index: 10; /* Forces the card to sit on top of the blue background */
+    z-index: 10; /* Forces the card to sit on top of the background */
     padding: 0 20px; /* Prevents it from touching the screen edges on mobile */
 }
 
@@ -1935,7 +1920,7 @@ body.app-process-bg {
     align-items: center;
     gap: 12px;
     margin-bottom: 20px;
-    border-bottom: 2px solid #f4f8f9;
+    border-bottom: 2px solid #dde7dd;
     padding-bottom: 12px;
 }
 
@@ -1956,7 +1941,6 @@ body.app-process-bg {
 .ps-card {
     background-color: #ffffff;
     border: 1px solid #eeeeee;
-    border-top: 5px solid #4693a4; /* Signature Brand Color Accent */
     border-radius: 10px;
     padding: 25px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.04);
@@ -1970,7 +1954,7 @@ body.app-process-bg {
 
 .ps-card h5 {
     font-size: 20px;
-    color: #4693a4;
+    color: #6a8f6b;
     margin-top: 0;
     margin-bottom: 15px;
 }
@@ -2004,7 +1988,7 @@ body.app-process-bg {
     position: absolute;
     top: -20px; /* Pulls it halfway out of the top */
     left: 30px;
-    background: #4693a4; /* Signature Brand Color */
+    background: #6a8f6b; /* Signature Brand Color */
     color: #ffffff;
     font-size: 16px;
     font-weight: 700;
@@ -2016,7 +2000,7 @@ body.app-process-bg {
     border-radius: 50%;
     /* The thick white border creates a "cutout" illusion against the card edge */
     border: 4px solid #ffffff; 
-    box-shadow: 0 4px 10px rgba(70, 147, 164, 0.3);
+    box-shadow: 0 4px 10px rgba(106, 143, 107, 0.3);
 }
 
 .lor-floating-card h5 {
@@ -2034,9 +2018,8 @@ body.app-process-bg {
 }
 
 .lor-example-box {
-    background-color: #f4f8f9;
-    border-left: 4px solid #4693a4;
-    border-radius: 0 8px 8px 0;
+    background-color: #dde7dd;
+    border-radius: 8px;
     padding: 15px 20px;
     margin: 20px 0;
     font-size: 15px;
@@ -2050,19 +2033,19 @@ body.app-process-bg {
 }
 
 .lor-example-box .arrow {
-    color: #4693a4;
+    color: #6a8f6b;
     font-weight: bold;
 }
 
 /* The Warning/Alert styling for the Time section */
 .lor-floating-card.alert-style {
-    background-color: #4693a435; /* Very soft warm tint */
+    background-color: #dde7dd; /* Pale green tint */
     border-color: #f8f7f5;
 }
 
 .lor-floating-card.alert-style .lor-step-badge {
-    background: #4693a4; /* Warning orange */
-    box-shadow: 0 4px 10px rgba(70, 147, 164, 0.3);
+    background: #5C4033; /* Rich brown accent */
+    box-shadow: 0 4px 10px rgba(92, 64, 51, 0.3);
 }
 
 /* --- Personal Statement Accordions --- */
@@ -2076,7 +2059,6 @@ body.app-process-bg {
 .ps-accordion-btn {
     background-color: #ffffff;
     border: 1px solid #eeeeee;
-    border-left: 5px solid #4693a4; /* Signature Brand Color Accent */
     border-radius: 8px;
     padding: 18px 20px;
     font-size: 18px;
@@ -2093,7 +2075,7 @@ body.app-process-bg {
 }
 
 .ps-accordion-btn:hover {
-    background-color: #f4f8f9;
+    background-color: #dde7dd;
     transform: translateY(-2px); /* Slight lift effect */
 }
 
@@ -2108,7 +2090,7 @@ body.app-process-bg {
 
 .ps-accordion-btn span {
     font-size: 24px;
-    color: #4693a4;
+    color: #6a8f6b;
     font-weight: normal;
 }
 
@@ -2117,7 +2099,6 @@ body.app-process-bg {
     background-color: #ffffff;
     border: 1px solid #eeeeee;
     border-top: none;
-    border-left: 5px solid #4693a4;
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
     padding: 20px;
@@ -2138,16 +2119,16 @@ body.app-process-bg {
 
 /* --- Brag Sheet Hyperlinks --- */
 .brag-link {
-    color: #4693a4;
+    color: #6a8f6b;
     font-weight: 600;
     text-decoration: none;
-    border-bottom: 1px dashed #4693a4;
+    border-bottom: 1px dashed #6a8f6b;
     transition: all 0.2s ease;
 }
 
 .brag-link:hover {
-    color: #4693a4;
-    border-bottom: 1px solid #4693a4;
+    color: #5C4033;
+    border-bottom: 1px solid #5C4033;
 }
 
 /* --- Brag Sheet Download Box --- */
@@ -2155,9 +2136,9 @@ body.app-process-bg {
     text-align: center;
     margin-top: 10px;
     padding: 30px 20px;
-    background: #f4f8f9; /* Soft brand blue tint */
+    background: #dde7dd; /* Pale green tint */
     border-radius: 12px;
-    border: 2px dashed #a8d5e2; /* Cute dashed border */
+    border: 2px dashed #6a8f6b;
 }
 
 .brag-download-container p {
@@ -2169,20 +2150,21 @@ body.app-process-bg {
 
 .brag-download-btn {
     display: inline-block;
-    background-color: #4693a4;
+    background-color: #6a8f6b;
     color: #ffffff;
     padding: 12px 28px;
     border-radius: 30px; /* Fully rounded "Pill" shape */
     text-decoration: none;
     font-weight: bold;
     font-size: 15px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 4px 12px rgba(70, 147, 164, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    box-shadow: 0 4px 12px rgba(106, 143, 107, 0.3);
 }
 
 .brag-download-btn:hover {
+    background-color: #5C4033;
     transform: translateY(-2px); /* Floats up slightly on hover */
-    box-shadow: 0 6px 16px rgba(70, 147, 164, 0.4);
+    box-shadow: 0 6px 16px rgba(92, 64, 51, 0.4);
     color: #ffffff;
 }
 
@@ -2245,7 +2227,7 @@ body.app-process-bg {
 }
 
 .footer-links a:hover {
-    color: #4693a4; /* Highlights in your signature brand color */
+    color: #6a8f6b; /* Highlights in your signature brand color */
 }
 
 .footer-social {
@@ -2266,7 +2248,7 @@ body.app-process-bg {
 
 .footer-social a:hover {
     color: #ffffff;
-    background: #4693a4;
+    background: #6a8f6b;
     transform: translateY(-3px); /* Floats up slightly on hover */
 }
 
@@ -2288,15 +2270,78 @@ body.app-process-bg {
     }
 }
 
-/* --- DESKTOP FIXES (Keeps laptops perfectly normal) --- */
-.desktop-filters-wrapper {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-.mobile-filter-btn {
-    display: none; /* Hide the mobile button on big screens */
+/* --- DESKTOP FIXES (1151px and above) --- */
+@media (min-width: 1151px) {
+    #top-nav {
+        flex-wrap: nowrap !important;
+        padding: 10px 16px !important;
+        gap: 8px !important;
+    }
+
+    #top-nav .search-group {
+        flex: 1 1 160px !important;
+        min-width: 150px !important;
+        max-width: 280px !important;
+        margin-right: auto !important;
+    }
+
+    #top-nav .action-buttons {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 6px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .desktop-filters-wrapper {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .desktop-filters-wrapper .dropbtn {
+        padding: 8px 10px !important;
+        font-size: 13.5px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Show the funnel button next to Public/Private on computers */
+    .mobile-filter-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background-color: transparent !important;
+        color: #ffffff !important;
+        border: 2px solid rgba(255, 255, 255, 0.5) !important;
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 8px !important;
+        cursor: pointer !important;
+        padding: 0 !important;
+        flex-shrink: 0 !important;
+        transition: all 0.2s ease-in-out !important;
+    }
+
+    .mobile-filter-btn:hover,
+    #nav-tile-btn:hover,
+    #nav-favorites-btn:hover {
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        border-color: #ffffff !important;
+    }
+
+    .mobile-filter-btn.active-filter {
+        background-color: #ffffff !important;
+        color: #6a8f6b !important;
+        border-color: #ffffff !important;
+        box-shadow: 0px 2px 5px rgba(0,0,0,0.2) !important;
+    }
+
+    /* Hide filters already visible on the desktop top bar */
+    #filter-panel .desktop-redundant-filter {
+        display: none !important;
+    }
 }
 
 @media (max-width: 1150px) {
@@ -2321,17 +2366,33 @@ body.app-process-bg {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        background-color: #4693a4 !important;
-        color: white !important;
-        border: none !important;
-        width: 40px !important;  
-        height: 40px !important; 
-        border-radius: 6px !important;
+        background-color: transparent !important;
+        color: #ffffff !important;
+        border: 2px solid rgba(255, 255, 255, 0.5) !important;
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 8px !important;
         cursor: pointer !important;
         padding: 0 !important;
-        flex-shrink: 0 !important; 
+        flex-shrink: 0 !important;
+        transition: all 0.2s ease-in-out !important;
     }
 
+    .mobile-filter-btn:hover,
+    #nav-tile-btn:hover,
+    #nav-favorites-btn:hover {
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        border-color: #ffffff !important;
+    }
+
+    .mobile-filter-btn.active-filter {
+        background-color: #ffffff !important;
+        color: #6a8f6b !important;
+        border-color: #ffffff !important;
+        box-shadow: 0px 2px 5px rgba(0,0,0,0.2) !important;
+    }
+
+    
     .right-nav-buttons {
         display: flex !important;
         gap: 10px !important;
@@ -2374,7 +2435,7 @@ body.app-process-bg {
         text-align: left !important;
         padding: 15px !important;
         border-radius: 6px !important;
-        background-color: #f4f8f9 !important; 
+        background-color: #dde7dd !important; 
         color: #111111 !important; 
         font-weight: 600 !important;
         border: 1px solid #e1e8ea !important;
@@ -2427,7 +2488,7 @@ body.app-process-bg {
         width: 100% !important;
         padding: 15px !important;
         border-radius: 6px !important;
-        background-color: #f4f8f9 !important; 
+        background-color: #dde7dd !important; 
         border: 1px solid #e1e8ea !important;
         cursor: pointer;
     }
@@ -2448,7 +2509,7 @@ body.app-process-bg {
         border: 1px solid #cccccc !important;
         padding: 6px 10px !important;
         border-radius: 4px !important;
-        color: #4693a4 !important;
+        color: #6a8f6b !important;
         font-size: 12px !important;
         font-weight: bold !important;
     }
@@ -2549,13 +2610,13 @@ body.app-process-bg {
         background: transparent !important;
         border: none !important;
         font-size: 26px !important;
-        color: #4693a4 !important;
+        color: #6a8f6b !important;
         cursor: pointer !important;
         padding: 0 !important;
         line-height: 1 !important;
     }
 
-    /* Turn the hamburger white if the background swaps to blue! */
+    /* Turn the hamburger white if the background swaps to green! */
     #super-nav.nav-blue .mobile-nav-btn {
         color: #ffffff !important;
     }
@@ -2590,14 +2651,14 @@ body.app-process-bg {
         font-size: 16px !important;
     }
 
-    /* If your dynamic scroll script turns the nav blue, make the dropdown match! */
+    /* If your dynamic scroll script turns the nav green, make the dropdown match! */
     #super-nav.nav-blue .super-nav-links {
-        background-color: #4693a4 !important;
-        border-top: 1px solid #2a555f !important;
+        background-color: #6a8f6b !important;
+        border-top: 1px solid #dde7dd !important;
     }
     
     #super-nav.nav-blue .super-link {
-        border-bottom: 1px solid #2a555f !important;
+        border-bottom: 1px solid #dde7dd !important;
     }
 }
 
@@ -2961,9 +3022,9 @@ body.app-process-bg {
 
 /* Modern Pill-Shaped Reset Buttons */
 .flat-reset-btn {
-    background: #f0f4f5;
+    background: #dde7dd;
     border: none;
-    color: #4693a4; /* Signature blue */
+    color: #6a8f6b; /* Signature green */
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -2973,8 +3034,8 @@ body.app-process-bg {
 }
 
 .flat-reset-btn:hover {
-    background: #e1edf0;
-    color: #4693a4;
+    background: #6a8f6b;
+    color: #ffffff;
     transform: scale(1.05); /* Slight pop on hover */
 }
 
@@ -2998,33 +3059,61 @@ body.app-process-bg {
     left: 0;
     width: 100%;
     padding: 20px 25px;
-    box-sizing: border-box; /* THE FIX: Keeps the padding inside the panel! */
+    box-sizing: border-box;
     background: linear-gradient(to top, #f4f7f8 75%, rgba(244,247,248,0));
-    pointer-events: none; 
-    display: flex; /* THE FIX: Ensures perfect centering */
-    justify-content: center;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.panel-bottom-action button {
-    pointer-events: auto; 
-    width: 100%;
-    box-sizing: border-box; /* THE FIX: Keeps the button from stretching */
+.panel-bottom-action .reset-all-btn {
+    pointer-events: auto;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
     margin: 0;
-    padding: 15px;
-    font-size: 16px;
-    font-weight: 600;
-    border-radius: 14px; 
-    background-color: #4693a4;
-    color: white;
-    border: none;
-    box-shadow: 0 6px 20px rgba(70, 147, 164, 0.35); 
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    padding: 0;
+    border-radius: 14px;
+    background-color: #ffffff;
+    color: #6a8f6b;
+    border: 1.5px solid #dde7dd;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
     cursor: pointer;
 }
 
-.panel-bottom-action button:hover {
-    transform: translateY(-2px); 
-    box-shadow: 0 8px 25px rgba(70, 147, 164, 0.45);
+.panel-bottom-action .reset-all-btn:hover {
+    background-color: #dde7dd;
+    border-color: #6a8f6b;
+    transform: translateY(-2px);
+}
+
+.panel-bottom-action .purchase-btn {
+    pointer-events: auto;
+    flex: 1;
+    height: 50px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 15px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 14px;
+    background-color: #6a8f6b;
+    color: white;
+    border: none;
+    box-shadow: 0 6px 20px rgba(106, 143, 107, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+}
+
+.panel-bottom-action .purchase-btn:hover {
+    background-color: #5C4033;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(92, 64, 51, 0.45);
 }
 
 /* ----------------------------------------------------- */
@@ -3041,7 +3130,7 @@ body.app-process-bg {
     }
 }
 
-/* --- THE OVERFLOW FIX FOR THE DARK BLUE HEADERS --- */
+/* --- THE OVERFLOW FIX FOR THE HEADERS --- */
 .flat-filter-header,
 .flat-filter-section {
     box-sizing: border-box !important;
@@ -3108,8 +3197,9 @@ body.app-process-bg {
     width: 100%;
     height: 260px; /* Fixed height for a perfect rectangle */
     position: relative;
-    background-color: #e1e8ea;
+    background-color: #dde7dd;
     flex-shrink: 0;
+    overflow: hidden;
 }
 
 #panel-image {
@@ -3168,7 +3258,7 @@ body.app-process-bg {
 }
 
 #panel-title:hover {
-    color: #4693a4;
+    color: #6a8f6b;
     text-decoration: underline;
 }
 
@@ -3223,14 +3313,67 @@ body.app-process-bg {
     margin-right: 4px;
 }
 
+/* --- 3-Circle Highlight Layout --- */
+.stat-circles-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.stat-circles-row {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+}
+
+.stat-circle {
+    width: 126px;
+    height: 126px;
+    border-radius: 50%;
+    background-color: #dde7dd;
+    border: 2px solid #6a8f6b;
+    box-shadow: 0 4px 12px rgba(106, 143, 107, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.stat-circle-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #5C4033;
+    line-height: 1.2;
+    margin-bottom: 5px;
+}
+
+.stat-circle-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #6a8f6b;
+    line-height: 1.15;
+    word-break: break-word;
+}
+
 /* 6. Modernized Report Button */
 #open-report-btn {
     display: block;
     width: 100%;
     margin-top: 25px;
     padding: 12px;
-    background: #f4f8f9;
-    color: #4693a4 !important;
+    background: #dde7dd;
+    color: #5C4033 !important;
     border-radius: 12px;
     font-weight: 700;
     font-size: 14px !important;
@@ -3242,7 +3385,7 @@ body.app-process-bg {
 }
 
 #open-report-btn:hover {
-    background: #e1edf0;
+    background: #cddbcd;
     transform: translateY(-2px);
 }
 
@@ -3426,7 +3569,7 @@ body.app-process-bg {
 
 /* The Filled Box */
 .compare-slot.filled {
-    border: 2px solid #4693a4;
+    border: 2px solid #6a8f6b;
     background: #ffffff;
     padding: 4px;
     justify-content: flex-start;
@@ -3484,7 +3627,7 @@ body.app-process-bg {
 
 /* The Final Compare Button */
 #run-compare-btn {
-    background: #4693a4;
+    background: #6a8f6b;
     color: white;
     border: none;
     padding: 12px 20px;
@@ -3495,9 +3638,13 @@ body.app-process-bg {
     transition: all 0.2s;
 }
 
+#run-compare-btn:hover:not(:disabled) {
+    background: #5C4033;
+}
+
 #run-compare-btn:disabled {
-    background: #e1e8ea;
-    color: #a0b2b8;
+    background: #dde7dd;
+    color: #8a9e8b;
     cursor: not-allowed;
 }
 
@@ -3540,9 +3687,9 @@ body.app-process-bg {
     position: fixed;
     bottom: 30px;
     right: 30px;
-    background: #4693a4; /* THE FIX: Solid blue background by default */
-    color: #ffffff;      /* THE FIX: White text and icon by default */
-    border: 2px solid #4693a4;
+    background: #5C4033; /* Rich brown accent */
+    color: #ffffff;
+    border: 2px solid #5C4033;
     padding: 10px 20px;
     border-radius: 30px; 
     font-size: 14px;
@@ -3557,10 +3704,10 @@ body.app-process-bg {
 }
 
 .floating-history-btn:hover {
-    background: #ffffff; /* THE FIX: Turns white when interacted with */
-    color: #4693a4;      /* THE FIX: Text turns blue when interacted with */
+    background: #ffffff;
+    color: #5C4033;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(70, 147, 164, 0.3);
+    box-shadow: 0 6px 20px rgba(92, 64, 51, 0.3);
 }
 
 /* The Popup History Panel */
@@ -3627,7 +3774,7 @@ body.app-process-bg {
 }
 
 .history-item:hover {
-    background: #f4f8f9; /* Soft blue hover */
+    background: #dde7dd; /* Pale green hover */
 }
 
 .history-item img {
@@ -3679,4 +3826,82 @@ body.app-process-bg {
         right: 15px;
         width: calc(100vw - 30px); /* Fits nicely on small phone screens */
     }
+}
+
+/* ========================================== */
+/* --- BOTTOM RIGHT CONTROLS WRAPPER --- */
+/* ========================================== */
+
+/* The invisible container holding both buttons */
+.floating-controls-wrapper {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px; /* Perfect spacing between the circle and the pill */
+    z-index: 9999;
+}
+
+/* 1. The Circular Random Dice Button */
+.floating-random-btn {
+    background: #5C4033; /* Rich brown accent */
+    color: #ffffff;
+    border: 2px solid #5C4033;
+    width: 44px; /* Perfect circle dimensions */
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Hover: White Background + A Fun "Dice Roll" Animation */
+.floating-random-btn:hover {
+    background: #ffffff;
+    color: #5C4033;
+    transform: translateY(-2px) rotate(180deg); 
+    box-shadow: 0 6px 20px rgba(92, 64, 51, 0.3);
+}
+
+/* 2. Fix the existing History Button to behave inside the wrapper */
+.floating-history-btn {
+    position: relative !important; /* Removes its old fixed position */
+    bottom: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+    margin: 0 !important;
+}
+
+/* 3. Mobile Adjustments */
+@media (max-width: 850px) {
+    .floating-controls-wrapper {
+        bottom: 20px;
+        right: 20px;
+        gap: 10px;
+    }
+    .floating-random-btn {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* ========================================== */
+/* --- SEAMLESS PHOTO TRACK STYLING --- */
+/* ========================================== */
+#photo-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.3s ease;
+}
+
+.track-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    flex-shrink: 0; /* Ensures the photos never get squished */
 }
