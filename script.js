@@ -32,6 +32,49 @@ const createCustomIcon = (color) => {
 let defaultIcon = createCustomIcon('#6a8f6b'); // Earth Green
 let selectedIcon = createCustomIcon('#5C4033'); // Rich Walnut Brown
 
+// Favorites tier pin colors (saved in localStorage so custom colors persist)
+const DEFAULT_TIER_COLORS = {
+    reach: '#c04937',
+    target: '#d4913b',
+    safety: '#dfc17c'
+};
+
+function getSavedTierColors() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('myFavoriteTierColors')) || {};
+        return {
+            reach: saved.reach || DEFAULT_TIER_COLORS.reach,
+            target: saved.target || DEFAULT_TIER_COLORS.target,
+            safety: saved.safety || DEFAULT_TIER_COLORS.safety
+        };
+    } catch {
+        return { ...DEFAULT_TIER_COLORS };
+    }
+}
+
+let tierColors = getSavedTierColors();
+let reachIcon = createCustomIcon(tierColors.reach);
+let targetIcon = createCustomIcon(tierColors.target);
+let safetyIcon = createCustomIcon(tierColors.safety);
+
+function isFavoritesOnlyMode() {
+    const cb = document.getElementById('favorites-only-checkbox');
+    return !!(cb && cb.checked);
+}
+
+function getFavoriteCategoryMap() {
+    const favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+    const mapByName = {};
+    favorites.forEach(fav => {
+        if (typeof fav === 'string') {
+            mapByName[fav] = 'target';
+        } else if (fav && fav.name) {
+            mapByName[fav.name] = (fav.category || 'target').toLowerCase();
+        }
+    });
+    return mapByName;
+}
+
 // This variable will track whichever marker is currently selected so we can turn it back to blue later
 let activeMarker = null;
 
@@ -45,9 +88,11 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 Papa.parse("colleges.csv", {
     download: true,
     header: true, 
+    skipEmptyLines: true,
     complete: function(results) {
         // Save the parsed data to our global variable
         allColleges = results.data;
+        currentFilteredColleges = allColleges;
         
         // Build BOTH dropdown checklists and draw all pins initially
         buildStateDropdown();
@@ -61,6 +106,15 @@ Papa.parse("colleges.csv", {
         buildAthleticDropdown();
 
         drawPins(allColleges);
+
+        const mapLoader = document.getElementById('map-loader');
+        if (mapLoader) mapLoader.classList.add('hidden');
+   },
+    error: function(err) {
+        console.error("CSV Load Error:", err);
+        const mapLoader = document.getElementById('map-loader');
+        if (mapLoader) mapLoader.classList.add('hidden');
+        showToast("Could not load colleges.csv. Check the filename and path.");
     }
 });
 
@@ -395,7 +449,7 @@ document.getElementById('search-btn').addEventListener('click', function() {
     }
 
     // If the loop finishes and no match is found, warn the user
-    alert("College not found. Try checking your spelling!");
+    showToast("College not found. Try checking your spelling.");
 });
 
 // 6. Listen for clicks on the Search Reset button (✖)
@@ -411,7 +465,7 @@ document.getElementById('reset-search-btn').addEventListener('click', function()
     
     // Turn the active marker back to blue
     if (activeMarker) {
-        activeMarker.setIcon(defaultIcon);
+        activeMarker.setIcon(activeMarker._baseIcon || defaultIcon);
         activeMarker = null;
     }
 });
@@ -494,15 +548,55 @@ function openPanel(college) {
     titleEl.onclick = function() {
         let url = this.getAttribute('data-url');
         if (url) window.open(url, '_blank'); 
-        else alert("Sorry, no website available for this college.");
+        else showToast("No website available for this college.");
     };
     
     let city = college['City'] || 'Unknown City';
     let state = college['State'] || 'Unknown State';
     document.getElementById('panel-location').innerText = `${city}, ${state}`;
 
-    // 2. Populate Info & Inject Buttons
+    // 2. Build Rankings Strip (ignores extra spaces & capitalization in CSV headers)
+    const normalizedCollege = {};
+    Object.keys(college).forEach(k => {
+        normalizedCollege[k.trim().toLowerCase()] = college[k];
+    });
+
+    const rankingSources = [
+        { keys: ['us news ranking', 'u.s. news ranking', 'us news'], label: 'US News' },
+        { keys: ['wall street journal ranking', 'wsj ranking', 'wall street journal'], label: 'WSJ' },
+        { keys: ['linkedin ranking', 'linkedin'], label: 'LinkedIn' },
+        { keys: ['niche ranking', 'niche'], label: 'Niche' }
+    ];
+
+    const activeRankings = rankingSources
+        .map(src => {
+            const matchedKey = src.keys.find(k =>
+                normalizedCollege[k] !== undefined &&
+                normalizedCollege[k] !== null &&
+                normalizedCollege[k].toString().trim() !== ''
+            );
+            let val = matchedKey ? normalizedCollege[matchedKey].toString().trim() : '';
+            if (val && /^\d+$/.test(val)) val = `#${val}`; // Formats plain numbers as #12
+            return { label: src.label, value: val };
+        })
+        .filter(item => item.value !== '');
+
+    const rankingsHTML = activeRankings.length > 0
+        ? `
+            <div class="panel-rankings-bar">
+                ${activeRankings.map(item => `
+                    <div class="ranking-item">
+                        <span class="ranking-org">${item.label}</span>
+                        <span class="ranking-val">${item.value}</span>
+                    </div>
+                `).join('')}
+            </div>
+        `
+        : '';
+
+    // 3. Populate Info & Inject Buttons
     document.getElementById('panel-info').innerHTML = `
+        ${rankingsHTML}
         <div class="stat-circles-wrapper">
             <div class="stat-circles-row">
                 <div class="stat-circle">
@@ -532,11 +626,11 @@ function openPanel(college) {
             <b>HBCU:</b> ${college['HBCU'] || 'N/A'}
         </div>
         
-        <button id="open-report-btn" style="display:block; width: 100%; margin-top: 25px; padding: 12px; background: #dde7dd; color: #5C4033; border-radius: 12px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; text-align: center;">
+        <button id="open-report-btn" class="panel-btn panel-btn-secondary">
             Report an Issue
         </button>
 
-        <button id="add-to-compare-btn" style="width:100%; margin-top:15px; padding:12px; background:#6a8f6b; color:white; border-radius:12px; border:none; font-weight:bold; cursor:pointer; box-shadow: 0 4px 12px rgba(106, 143, 107, 0.3); transition: transform 0.2s;">
+        <button id="add-to-compare-btn" class="panel-btn panel-btn-primary">
             Compare This College
         </button>
     `;
@@ -604,7 +698,7 @@ function openPanel(college) {
     document.getElementById('side-panel').classList.add('open');
     
     // --- MARKER COLOR LOGIC ---
-    if (activeMarker) { activeMarker.setIcon(defaultIcon); }
+    if (activeMarker) { activeMarker.setIcon(activeMarker._baseIcon || defaultIcon); }
     activeMarker = college.marker;
     if (activeMarker && markerGroup.hasLayer(activeMarker)) {
         activeMarker.setIcon(selectedIcon);
@@ -646,7 +740,7 @@ if (closePanelBtn) {
         
         // Turn the active marker back to blue when the panel closes
         if (activeMarker) {
-            activeMarker.setIcon(defaultIcon);
+            activeMarker.setIcon(activeMarker._baseIcon || defaultIcon);
             activeMarker = null; 
         }
 
@@ -658,58 +752,50 @@ if (closePanelBtn) {
     };
 }
 
-// Listen for clicks on the Close Button (✖)
-document.getElementById('close-panel').addEventListener('click', function() {
-    document.getElementById('side-panel').classList.remove('open');
-    clearInterval(slideInterval); 
-    
-    // Turn the active marker back to blue when the panel closes
-    if (activeMarker) {
-        activeMarker.setIcon(defaultIcon);
-        activeMarker = null; // Clear the tracker
-    }
-
-    // --- NEW: REOPEN FAVORITES ---
-    // If our memory says we came from the favorites panel, pop it back open!
-    if (window.returnToFavorites) {
-        document.getElementById('favorites-panel').classList.add('open');
-        window.returnToFavorites = false; // Wipe the memory clean
-    }
-});
-
 // --- NEW FILTER LOGIC ---
 
 // Function to draw pins based on a specific list of colleges
 function drawPins(collegesToDraw) {
-    markerGroup.clearLayers(); // Erase all current pins on the map
+    markerGroup.clearLayers();
 
-    // Check if the side panel is currently open so we can keep the selected pin green while filtering
     let openCollegeName = document.getElementById('panel-title').innerText;
     let isPanelOpen = document.getElementById('side-panel').classList.contains('open');
+    let favOnly = isFavoritesOnlyMode();
+    let favMap = getFavoriteCategoryMap();
 
     for (let i = 0; i < collegesToDraw.length; i++) {
         let college = collegesToDraw[i];
+        let tier = favMap[college.Name];
+
+        if (favOnly && !tier) {
+            continue;
+        }
 
         if (college.Latitude && college.Longitude) {
-            
-            // Decide if this specific marker should be drawn as blue or green
-            let iconToUse = defaultIcon;
-            if (isPanelOpen && college.Name === openCollegeName) {
-                iconToUse = selectedIcon;
-            }
+            let baseIcon = defaultIcon;
+            if (tier === 'reach') baseIcon = reachIcon;
+            else if (tier === 'target') baseIcon = targetIcon;
+            else if (tier === 'safety') baseIcon = safetyIcon;
 
-            // Create the marker with our custom icon
+            let iconToUse = (isPanelOpen && college.Name === openCollegeName) ? selectedIcon : baseIcon;
             let marker = L.marker([college.Latitude, college.Longitude], { icon: iconToUse });
-            
-            // LINKING TRICK: Attach the physical marker to the college data so the search bar can find it!
+            marker._baseIcon = baseIcon;
+            marker._tier = tier || null;
+
+            // Green college name label that appears automatically when zoomed in
+            marker.bindTooltip(college.Name, {
+                permanent: true,
+                direction: 'top',
+                offset: [0, -36],
+                className: 'map-pin-tooltip'
+            });
+
             college.marker = marker;
-            
-            // If this is the currently open college, update our tracker
+
             if (isPanelOpen && college.Name === openCollegeName) {
                 activeMarker = marker;
             }
 
-            // Listen for a click to open the side panel
             marker.on('click', function() {
                 openPanel(college);
             });
@@ -937,6 +1023,7 @@ document.getElementById('panel-favorite-btn').addEventListener('click', function
     if (typeof renderFavoritesList === 'function') {
         renderFavoritesList();
     }
+    applyFilters();
 });
 
 // 2. Check if the currently open college is a favorite
@@ -944,15 +1031,16 @@ function checkFavoriteStatus() {
     if (!currentlyOpenCollege) return;
     let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
     let heartIcon = document.getElementById('panel-heart-icon');
+    if (!heartIcon) return;
     
     let isFav = favorites.some(fav => fav.name === currentlyOpenCollege.Name);
     
     if (isFav) {
-        heartIcon.innerText = "♥";
-        heartIcon.style.color = "#111111"; /* THE FIX: Solid Black Fill */
+        heartIcon.setAttribute('fill', '#111111');
+        heartIcon.setAttribute('stroke', '#111111');
     } else {
-        heartIcon.innerText = "♡";
-        heartIcon.style.color = "#111111"; /* THE FIX: Solid Black Outline */
+        heartIcon.setAttribute('fill', 'none');
+        heartIcon.setAttribute('stroke', '#111111');
     }
 }
 
@@ -1098,6 +1186,7 @@ function saveNewFavoritesOrder() {
     });
     
     localStorage.setItem('myFavoriteColleges', JSON.stringify(newFavoritesList));
+    applyFilters();
 }
 
 // --- EMAIL POPUP LOGIC ---
@@ -1127,7 +1216,7 @@ if (tileBtn) {
         
         // Safety Alert: If the HTML is missing, this tells us immediately!
         if (!panel) {
-            alert("Error: The tile-view-panel is missing from your HTML file!");
+           showToast("Tile view panel is missing from index.html.");
             return;
         }
 
@@ -1145,7 +1234,7 @@ if (tileBtn) {
             // Attempt to load the tiles
             try {
                 if (typeof renderTileView === 'function') {
-                    renderTileView(allColleges);
+                    renderTileView(currentFilteredColleges);
                 }
             } catch (err) {
                 console.log("Tile render skipped for now.");
@@ -1287,7 +1376,7 @@ if (copyFavBtn) {
             let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
 
             if (favorites.length === 0) {
-                alert("Your favorites list is empty!");
+                showToast("Your favorites list is empty.");
                 return;
             }
 
@@ -1337,7 +1426,7 @@ if (copyFavBtn) {
             });
             
         } catch (error) {
-            alert("Oops! Something went wrong while copying. Please try clearing your browser cache.");
+            showToast("Couldn't copy your list. Try clearing your browser cache.");
             console.error("Copy Error: ", error);
         }
     });
@@ -1649,7 +1738,7 @@ function updateCompareTrayUI() {
             let photoUrl = college['Photo 1'] || "https://via.placeholder.com/100x100?text=No+Photo";
             slot.className = "compare-slot filled";
             slot.innerHTML = `
-                <button class="slot-remove-btn" onclick="removeFromCompare(${i}, event)">✖</button>
+                <button class="slot-remove-btn" onclick="removeFromCompare(${i}, event)" aria-label="Remove from compare"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                 <img src="${photoUrl}" class="slot-img" alt="photo">
                 <div class="slot-name">${college.Name}</div>
             `;
@@ -1704,26 +1793,73 @@ function renderCompareModal() {
     modal.classList.add('show');
 }
 
+function openCollegeHomePage(el) {
+    const url = el.getAttribute('data-url');
+    if (url) window.open(url, '_blank');
+    else showToast("No website available for this college.");
+}
+
+function toggleCompareFavorite(btn) {
+    const collegeName = btn.getAttribute('data-college');
+    if (!collegeName) return;
+
+    let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+    const existingIndex = favorites.findIndex(fav => (typeof fav === 'string' ? fav : fav.name) === collegeName);
+    const heartIcon = btn.querySelector('.compare-heart-svg');
+
+    if (existingIndex !== -1) {
+        favorites.splice(existingIndex, 1);
+        if (heartIcon) heartIcon.setAttribute('fill', 'none');
+    } else {
+        favorites.push({ name: collegeName, category: 'target' });
+        if (heartIcon) heartIcon.setAttribute('fill', '#111111');
+    }
+
+    localStorage.setItem('myFavoriteColleges', JSON.stringify(favorites));
+    if (typeof checkFavoriteStatus === 'function') checkFavoriteStatus();
+    if (typeof renderFavoritesList === 'function') renderFavoritesList();
+    applyFilters();
+}
+
 function generateCompareHTML(college, index) {
-    if (!college) return `<div class="empty-compare">Waiting for college...</div>`;
-    let photoUrl = college['Photo 1'] || "https://via.placeholder.com/600x250?text=No+Photo";
-    
+    const city = college['City'] || 'Unknown City';
+    const state = college['State'] || 'Unknown State';
+    const photo = college['Photo 1'] || college['Image'] || '';
+    const homeUrl = (college['Home Page'] || '').replace(/"/g, '&quot;');
+    const safeName = (college.Name || '').replace(/"/g, '&quot;');
+    const rankingsHTML = buildRankingsHTML(college);
+
+    const favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+    const isFav = favorites.some(fav => (typeof fav === 'string' ? fav : fav.name) === college.Name);
+
     return `
-        <img src="${photoUrl}" alt="${college.Name}">
-        <div class="compare-info">
-            <h3>${college.Name}</h3>
-            <p class="compare-loc">${college.City || ''}, ${college.State || ''}</p>
-            
-            <b>Acceptance Rate:</b> ${college['Acceptance Rate'] || 'N/A'}<br>
-            <b>Tuition:</b> ${college['Tuition'] || 'N/A'}<br>
-            <b>Undergrad Size:</b> ${college['Total Undergrade Size'] || 'N/A'}<br>
-            <b>Institution Type:</b> ${college['Public or Private'] || 'N/A'}<br>
-            <b>Campus Setting:</b> ${college['Location'] || 'N/A'}<br>
-            <b>Athletics:</b> ${college['Division Description'] || 'N/A'}<br>
-            <b>HBCU:</b> ${college['HBCU'] || 'N/A'}<br>
-            <b>PWI:</b> ${college['PWI'] || 'N/A'}<br>
-            
-            <button onclick="removeFromCompare(${index}, event)" style="width:100%; margin-top:20px; padding:12px; border-radius:12px; background:#ffebee; color:#d32f2f; border:none; font-weight:bold; cursor:pointer;">
+        <div class="compare-block">
+            ${photo ? `<img src="${photo}" alt="${safeName}" class="compare-img">` : ''}
+            <div class="compare-card-header">
+                <div class="compare-header-spacer"></div>
+                <h3 class="compare-title compare-title-link" data-url="${homeUrl}" onclick="openCollegeHomePage(this)">${college.Name}</h3>
+                <button class="compare-fav-btn" data-college="${safeName}" onclick="toggleCompareFavorite(this)" aria-label="Toggle Favorite">
+                    <svg class="compare-heart-svg" width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? '#111111' : 'none'}" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                </button>
+            </div>
+            <p class="compare-location">${city}, ${state}</p>
+
+            ${rankingsHTML}
+
+            <div class="compare-stats">
+                <b>Acceptance Rate:</b> ${college['Acceptance Rate'] || 'N/A'}<br>
+                <b>Total Undergrad Size:</b> ${college['Total Undergrade Size'] || 'N/A'}<br>
+                <b>Freshmen Class Size:</b> ${college['Freshmen Class Size'] || 'N/A'}<br>
+                <b>Tuition:</b> ${college['Tuition'] || 'N/A'}<br>
+                <b>Location:</b> ${college['Location'] || 'N/A'}<br>
+                <b>Public or Private:</b> ${college['Public or Private'] || 'N/A'}<br>
+                <b>Athletic Division:</b> ${college['Division Description'] || 'N/A'}<br>
+                <b>Gender:</b> ${college['Gender'] || 'N/A'}<br>
+                <b>PWI:</b> ${college['PWI'] || 'N/A'}<br>
+                <b>HBCU:</b> ${college['HBCU'] || 'N/A'}
+            </div>
+
+            <button onclick="removeFromCompare(${index}, event)" class="compare-remove-btn">
                 Remove from Compare
             </button>
         </div>
@@ -1850,7 +1986,7 @@ if (randomBtn) {
 
         // Safety check: Make sure there's actually something to pick from!
         if (!activeList || activeList.length === 0) {
-            alert("No colleges match your current filters. Clear your filters to discover more!");
+            showToast("No colleges match your current filters.");
             return;
         }
 
@@ -1966,3 +2102,476 @@ function updateSlideshowImage() {
     }
     if (typeof resetSlideshowTimer === 'function') resetSlideshowTimer(); 
 }
+
+// ==========================================
+// --- SEARCH AUTOCOMPLETE & AUTOCORRECT ---
+// ==========================================
+
+const searchSuggestionsBox = document.getElementById('search-suggestions');
+const searchBarInput = document.getElementById('college-search');
+
+// Helper: calculates spelling distance between two words for typo tolerance
+function getEditDistance(a, b) {
+    const matrix = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            matrix[i][j] = Math.min(
+                matrix[i - 1][j] + 1,      // deletion
+                matrix[i][j - 1] + 1,      // insertion
+                matrix[i - 1][j - 1] + cost // substitution
+            );
+        }
+    }
+    return matrix[a.length][b.length];
+}
+
+// Helper: checks if a typo-ridden query is close to a name or nickname
+function isFuzzyMatch(query, text) {
+    if (query.length < 3 || !text) return false;
+    const maxTypos = query.length <= 4 ? 1 : 2;
+    const words = text.split(/[\s,/-]+/).filter(Boolean);
+
+    // Check against full text or the start of any word in the name/nickname
+    for (let word of words) {
+        const slice = word.slice(0, Math.max(query.length, word.length));
+        if (getEditDistance(query, slice.slice(0, query.length)) <= maxTypos) {
+            return true;
+        }
+    }
+    return getEditDistance(query, text.slice(0, query.length)) <= maxTypos;
+}
+
+function hideSearchSuggestions() {
+    if (searchSuggestionsBox) {
+        searchSuggestionsBox.classList.remove('show');
+        searchSuggestionsBox.innerHTML = '';
+    }
+}
+
+function getCollegeSuggestions(rawQuery) {
+    const query = rawQuery.trim().toLowerCase();
+    if (!query || !allColleges || allColleges.length === 0) return [];
+
+    const tier1 = []; // Starts with query (Name or Nickname)
+    const tier2 = []; // Any word in Name starts with query
+    const tier3 = []; // Contains query anywhere (Name or Nickname)
+    const tier4 = []; // Autocorrect / typo matches
+
+    allColleges.forEach(college => {
+        if (!college.Name) return;
+
+        const nameLower = college.Name.toLowerCase();
+        const nicknameRaw = college.Nickname ? college.Nickname.toLowerCase() : '';
+        const nicknames = nicknameRaw.split(/[,;/]+/).map(n => n.trim()).filter(Boolean);
+        const nameWords = nameLower.split(/[\s-]+/);
+
+        if (nameLower.startsWith(query) || nicknames.some(n => n.startsWith(query))) {
+            tier1.push(college);
+        } else if (nameWords.some(w => w.startsWith(query))) {
+            tier2.push(college);
+        } else if (nameLower.includes(query) || nicknameRaw.includes(query)) {
+            tier3.push(college);
+        } else if (isFuzzyMatch(query, nameLower) || nicknames.some(n => isFuzzyMatch(query, n))) {
+            tier4.push(college);
+        }
+    });
+
+    const sortByName = (a, b) => a.Name.localeCompare(b.Name);
+    tier1.sort(sortByName);
+    tier2.sort(sortByName);
+    tier3.sort(sortByName);
+    tier4.sort(sortByName);
+
+    return [...tier1, ...tier2, ...tier3, ...tier4].slice(0, 5);
+}
+
+function renderSearchSuggestions(matches) {
+    if (!searchSuggestionsBox) return;
+    searchSuggestionsBox.innerHTML = '';
+
+    if (matches.length === 0) {
+        searchSuggestionsBox.classList.remove('show');
+        return;
+    }
+
+    matches.forEach(college => {
+        const item = document.createElement('div');
+        item.className = 'suggestion-item';
+
+        const city = college.City || '';
+        const state = college.State || '';
+        const locationText = [city, state].filter(Boolean).join(', ');
+
+        item.innerHTML = `
+            <span class="suggestion-name">${college.Name}</span>
+            ${locationText ? `<span class="suggestion-location">${locationText}</span>` : ''}
+        `;
+
+        item.addEventListener('click', function(e) {
+            e.stopPropagation();
+            searchBarInput.value = college.Name;
+            hideSearchSuggestions();
+
+            if (college.Latitude && college.Longitude) {
+                map.flyTo([college.Latitude, college.Longitude], 15);
+            }
+            openPanel(college);
+        });
+
+        searchSuggestionsBox.appendChild(item);
+    });
+
+    searchSuggestionsBox.classList.add('show');
+}
+
+if (searchBarInput && searchSuggestionsBox) {
+    // Only show suggestions while the user is actively typing
+    searchBarInput.addEventListener('input', function() {
+        const matches = getCollegeSuggestions(this.value);
+        renderSearchSuggestions(matches);
+    });
+
+    // Hide suggestions if the user presses Enter
+    searchBarInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            hideSearchSuggestions();
+        }
+    });
+
+    // Hide suggestions when clicking the search or reset buttons
+    const sBtn = document.getElementById('search-btn');
+    const rBtn = document.getElementById('reset-search-btn');
+    if (sBtn) sBtn.addEventListener('click', hideSearchSuggestions);
+    if (rBtn) rBtn.addEventListener('click', hideSearchSuggestions);
+
+    // Hide suggestions when clicking anywhere outside the search bar
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-group')) {
+            hideSearchSuggestions();
+        }
+    });
+}
+
+// ==========================================
+// --- TOAST NOTIFICATION HELPER ---
+// ==========================================
+function showToast(message) {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-message';
+    toast.innerText = message;
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add('show'));
+
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 250);
+    }, 3200);
+}
+
+// ==========================================
+// --- SHARED RANKINGS & COMPARE PIN SYNC ---
+// ==========================================
+const comparePinGroup = L.layerGroup().addTo(map);
+
+function buildRankingsHTML(college) {
+    const normalizedCollege = {};
+    Object.keys(college).forEach(k => {
+        normalizedCollege[k.trim().toLowerCase()] = college[k];
+    });
+
+    const rankingSources = [
+        { keys: ['us news ranking', 'u.s. news ranking', 'us news'], label: 'US News' },
+        { keys: ['wall street journal ranking', 'wsj ranking', 'wall street journal'], label: 'WSJ' },
+        { keys: ['linkedin ranking', 'linkedin'], label: 'LinkedIn' },
+        { keys: ['niche ranking', 'niche'], label: 'Niche' }
+    ];
+
+    const activeRankings = rankingSources
+        .map(src => {
+            const matchedKey = src.keys.find(k =>
+                normalizedCollege[k] !== undefined &&
+                normalizedCollege[k] !== null &&
+                normalizedCollege[k].toString().trim() !== ''
+            );
+            let val = matchedKey ? normalizedCollege[matchedKey].toString().trim() : '';
+            if (val && /^\d+$/.test(val)) val = `#${val}`;
+            return { label: src.label, value: val };
+        })
+        .filter(item => item.value !== '');
+
+    if (activeRankings.length === 0) return '';
+
+    return `
+        <div class="panel-rankings-bar">
+            ${activeRankings.map(item => `
+                <div class="ranking-item">
+                    <span class="ranking-org">${item.label}</span>
+                    <span class="ranking-val">${item.value}</span>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+function highlightComparePins(colleges) {
+    comparePinGroup.clearLayers();
+    if (!colleges || colleges.length === 0) return;
+
+    const coords = [];
+    const compareIcon = createCustomIcon('#5C4033');
+
+    colleges.forEach(college => {
+        if (college && college.Latitude && college.Longitude) {
+            const latLng = [parseFloat(college.Latitude), parseFloat(college.Longitude)];
+            coords.push(latLng);
+
+            L.marker(latLng, { icon: compareIcon, zIndexOffset: 1000 })
+                .bindTooltip(college.Name, {
+                    permanent: true,
+                    direction: 'top',
+                    offset: [0, -36],
+                    className: 'compare-pin-tooltip'
+                })
+                .addTo(comparePinGroup);
+        }
+    });
+
+    if (coords.length > 0) {
+        const isMobile = window.innerWidth <= 850;
+        const modalContent = document.querySelector('#compare-modal .compare-modal-content');
+        
+
+        const paddingTopLeft = isMobile ? [32, 32] : [48, 48];
+        const paddingBottomRight = isMobile
+            ? [32, (modalContent ? modalContent.offsetHeight : window.innerHeight * 0.58) + 32]
+            : [(modalContent ? modalContent.offsetWidth : 560) + 48, 48];
+
+        map.fitBounds(L.latLngBounds(coords), {
+            paddingTopLeft: paddingTopLeft,
+            paddingBottomRight: paddingBottomRight,
+            maxZoom: 11
+        });
+    }
+}
+
+function clearComparePins() {
+    comparePinGroup.clearLayers();
+}
+// Highlight colleges queued in the compare tray while browsing for a second school
+function highlightQueuedComparePins(colleges) {
+    comparePinGroup.clearLayers();
+    if (!colleges || colleges.length === 0) return;
+
+    const queuedIcon = createCustomIcon('#5C4033');
+
+    colleges.forEach(college => {
+        if (college && college.Latitude && college.Longitude) {
+            const latLng = [parseFloat(college.Latitude), parseFloat(college.Longitude)];
+            const marker = L.marker(latLng, { icon: queuedIcon, zIndexOffset: 900 })
+                .bindTooltip(`${college.Name} (Selected to Compare)`, {
+                    direction: 'top',
+                    offset: [0, -36],
+                    className: 'compare-pin-tooltip'
+                })
+                .addTo(comparePinGroup);
+
+            marker.on('click', () => openPanel(college));
+        }
+    });
+}
+
+// Auto-sync tray visibility, pin highlights, pin isolation, and X clear-both button
+const compareModalWatcherEl = document.getElementById('compare-modal');
+const compareTrayWatcherEl = document.getElementById('compare-tray');
+const closeCompareBtnEl = document.getElementById('close-compare-btn');
+
+if (compareModalWatcherEl || compareTrayWatcherEl) {
+    let lastStateKey = '';
+
+    const getQueuedColleges = () => {
+        if (typeof collegesToCompare !== 'undefined' && Array.isArray(collegesToCompare)) {
+            return collegesToCompare.filter(Boolean);
+        }
+        return [];
+    };
+
+    const syncCompareMapState = () => {
+        const queued = getQueuedColleges();
+
+        // Only show the floating tray when at least 1 college is selected
+        if (compareTrayWatcherEl) {
+            compareTrayWatcherEl.classList.toggle('has-colleges', queued.length > 0);
+        }
+
+        const isModalOpen = compareModalWatcherEl
+            ? compareModalWatcherEl.classList.contains('show') ||
+              (window.getComputedStyle(compareModalWatcherEl).display !== 'none' &&
+               window.getComputedStyle(compareModalWatcherEl).visibility !== 'hidden')
+            : false;
+
+        if (isModalOpen) {
+            // 1. Close the single college panel if open
+            const sidePanel = document.getElementById('side-panel');
+            if (sidePanel && sidePanel.classList.contains('open')) {
+                sidePanel.classList.remove('open');
+                if (typeof slideInterval !== 'undefined') clearInterval(slideInterval);
+                if (typeof activeMarker !== 'undefined' && activeMarker) {
+                    activeMarker.setIcon(activeMarker._baseIcon || defaultIcon);
+                    activeMarker = null;
+                }
+            }
+
+            // 2. Hide all other map pins so ONLY the two compared colleges appear
+            if (typeof markerGroup !== 'undefined' && map.hasLayer(markerGroup)) {
+                map.removeLayer(markerGroup);
+            }
+
+            const titleNodes = compareModalWatcherEl.querySelectorAll('.compare-title');
+            const names = Array.from(titleNodes).map(el => el.innerText.trim()).filter(Boolean);
+            const stateKey = 'OPEN|' + names.join('|');
+
+            if (stateKey === lastStateKey) return;
+            lastStateKey = stateKey;
+
+            const matchedColleges = names
+                .map(name => allColleges.find(c => c.Name === name))
+                .filter(Boolean);
+
+            setTimeout(() => {
+                highlightComparePins(matchedColleges);
+            }, 50);
+        } else {
+            // 1. Restore all normal map pins when compare drawer closes
+            if (typeof markerGroup !== 'undefined' && !map.hasLayer(markerGroup)) {
+                map.addLayer(markerGroup);
+            }
+
+            // 2. Keep any colleges still in the compare tray highlighted in Rich Walnut Brown
+            const stateKey = 'CLOSED|' + queued.map(c => c.Name).join('|');
+            if (stateKey === lastStateKey) return;
+            lastStateKey = stateKey;
+
+            if (queued.length > 0) {
+                highlightQueuedComparePins(queued);
+            } else {
+                clearComparePins();
+            }
+        }
+    };
+
+    // Clicking the X on the Compare panel closes it AND removes both colleges from Compare
+    if (closeCompareBtnEl) {
+        closeCompareBtnEl.addEventListener('click', () => {
+            if (typeof collegesToCompare !== 'undefined' && Array.isArray(collegesToCompare)) {
+                collegesToCompare.length = 0;
+            }
+            if (typeof updateCompareTrayUI === 'function') {
+                updateCompareTrayUI();
+            }
+            if (compareModalWatcherEl) {
+                compareModalWatcherEl.classList.remove('show', 'active', 'open');
+                compareModalWatcherEl.style.display = '';
+            }
+            if (compareTrayWatcherEl) {
+                compareTrayWatcherEl.classList.remove('has-colleges');
+            }
+            if (typeof markerGroup !== 'undefined' && !map.hasLayer(markerGroup)) {
+                map.addLayer(markerGroup);
+            }
+            clearComparePins();
+            lastStateKey = '';
+        });
+    }
+
+    const compareObserver = new MutationObserver(syncCompareMapState);
+    if (compareModalWatcherEl) {
+        compareObserver.observe(compareModalWatcherEl, {
+            attributes: true,
+            attributeFilter: ['style', 'class'],
+            childList: true,
+            subtree: true
+        });
+    }
+    if (compareTrayWatcherEl) {
+        compareObserver.observe(compareTrayWatcherEl, {
+            attributes: true,
+            attributeFilter: ['style', 'class'],
+            childList: true,
+            subtree: true
+        });
+    }
+
+    // Run once on load so the tray starts hidden
+    syncCompareMapState();
+}
+
+// ==========================================
+// --- ZOOM-IN LABELS & FAVORITES-ONLY MAP ---
+// ==========================================
+function updateZoomPinLabels() {
+    const mapEl = document.getElementById('map');
+    if (!mapEl) return;
+    mapEl.classList.toggle('show-pin-labels', map.getZoom() >= 8);
+}
+
+map.on('zoomend', updateZoomPinLabels);
+updateZoomPinLabels();
+
+const favoritesOnlyCheckbox = document.getElementById('favorites-only-checkbox');
+if (favoritesOnlyCheckbox) {
+    favoritesOnlyCheckbox.addEventListener('change', () => {
+        if (favoritesOnlyCheckbox.checked) {
+            const favMap = getFavoriteCategoryMap();
+            if (Object.keys(favMap).length === 0) {
+                showToast("Add colleges to your favorites first.");
+            }
+        }
+        applyFilters();
+    });
+}
+
+// ==========================================
+// --- CUSTOM FAVORITES TIER COLOR PICKERS ---
+// ==========================================
+function applyTierColor(tier, hexColor) {
+    tierColors[tier] = hexColor;
+    localStorage.setItem('myFavoriteTierColors', JSON.stringify(tierColors));
+
+    // 1. Update the dot color in the Favorites legend
+    document.documentElement.style.setProperty(`--tier-${tier}-color`, hexColor);
+
+    // 2. Rebuild that tier's map pin icon
+    const newIcon = createCustomIcon(hexColor);
+    if (tier === 'reach') reachIcon = newIcon;
+    else if (tier === 'target') targetIcon = newIcon;
+    else if (tier === 'safety') safetyIcon = newIcon;
+
+    // 3. Live-update matching pins on the map without flickering
+    markerGroup.eachLayer(marker => {
+        if (marker._tier === tier) {
+            marker._baseIcon = newIcon;
+            if (marker !== activeMarker) {
+                marker.setIcon(newIcon);
+            }
+        }
+    });
+}
+
+['reach', 'target', 'safety'].forEach(tier => {
+    const picker = document.getElementById(`color-picker-${tier}`);
+    document.documentElement.style.setProperty(`--tier-${tier}-color`, tierColors[tier]);
+
+    if (picker) {
+        picker.value = tierColors[tier];
+        picker.addEventListener('input', (e) => {
+            applyTierColor(tier, e.target.value);
+        });
+    }
+});

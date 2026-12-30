@@ -2,13 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-    <title>US College Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Selective College Database — Interactive U.S. College Map</title>
+    <meta name="description" content="Explore, filter, and compare selective U.S. colleges and universities on an interactive map with acceptance rates, tuition, financial aid, and campus details.">
+    
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Selective College Database">
+    <meta property="og:description" content="Explore, filter, and compare selective U.S. colleges and universities on an interactive map.">
+
+    <!-- Favicon (Earth Green Map Pin) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236a8f6b'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z'/%3E%3C/svg%3E">
+    <!-- Typography: Plus Jakarta Sans (Headings) & Inter (Body/UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<link rel="stylesheet" href="style.css?v=2">
+
+<link rel="stylesheet" href="style.css?v=3">
 <script src="script.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 </head>
@@ -19,7 +33,9 @@
             <span class="mobile-title">SCD</span>
         </h1>
 
-        <button id="mobile-nav-toggle" class="mobile-nav-btn">☰</button>
+        <button id="mobile-nav-toggle" class="mobile-nav-btn" aria-label="Toggle Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
 
         <div class="super-nav-links" id="super-nav-links">
             <a href="index.html" class="super-link active">Map</a>
@@ -31,9 +47,14 @@
     
 <div id="top-nav">
     <div class="search-group">
-        <input type="text" id="college-search" placeholder="Find Your College...">
-        <button id="search-btn">🔍</button>
-        <button id="reset-search-btn">✖</button>
+        <input type="text" id="college-search" placeholder="Find Your College..." autocomplete="off">
+        <button id="search-btn" aria-label="Search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#555555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+        <button id="reset-search-btn" aria-label="Clear Search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <div id="search-suggestions" class="search-suggestions"></div>
     </div>
     
     <div class="action-buttons">
@@ -79,15 +100,15 @@
                 <svg id="map-icon" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
             </button>
 
-            <button id="nav-favorites-btn" class="fav-box-btn">
-                <span class="heart-icon">♥</span>
+            <button id="nav-favorites-btn" class="fav-box-btn" title="Favorites" aria-label="Open Favorites">
+                <svg class="heart-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
             </button>
         </div>
     </div>
 </div>
 
 <div id="email-popup" class="email-popup">
-        <button id="close-email-popup" class="close-popup-btn">✖</button>
+        <button id="close-email-popup" class="close-popup-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         <h4>Join Our Newsletter</h4>
         <p>Sign up to our email list to learn more about the best colleges in America</p>
         
@@ -102,7 +123,7 @@
         </form>
     </div>
     <div id="promo-popup" class="email-popup hidden">
-        <button id="close-promo-popup" class="close-popup-btn">✖</button>
+        <button id="close-promo-popup" class="close-popup-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         <h4>TestMasters</h4>
         <p>A guaranteed increase of 200 points on SAT or increase of 4 points on ACT</p>
         
@@ -113,7 +134,7 @@
         
         <div class="panel-header-row fixed-header">
             <h2 id="filter-panel-title">All Filters</h2>
-            <button id="close-filter-panel" class="close-popup-btn">✖</button>
+            <button id="close-filter-panel" class="close-popup-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         </div>
 
         <div class="panel-scroll-area">
@@ -283,27 +304,38 @@
 
     <div id="map"></div>
 
+    <div id="map-loader" class="map-loader">
+        <div class="loader-spinner"></div>
+        <span>Loading colleges...</span>
+    </div>
+
     <div id="tile-view-panel">
         <div class="tile-grid" id="tile-grid">
             </div>
     </div>
 
     <div id="side-panel">
-        <button id="close-panel">✖</button>
+        <button id="close-panel" aria-label="Close Panel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
 
         <div id="slideshow-container">
-            <button id="prev-arrow" class="slide-arrow">&#10094;</button>
+            <button id="prev-arrow" class="slide-arrow" aria-label="Previous Photo">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
 
             <div id="photo-track"></div>
             
-            <button id="next-arrow" class="slide-arrow">&#10095;</button>
+            <button id="next-arrow" class="slide-arrow" aria-label="Next Photo">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
         </div>
         
         <div class="panel-header-row">
             <div class="panel-spacer"></div>
             <h2 id="panel-title">College Name</h2>
-            <button id="panel-favorite-btn" class="fav-box-btn">
-                <span id="panel-heart-icon" class="heart-icon">♡</span>
+            <button id="panel-favorite-btn" class="fav-box-btn" aria-label="Toggle Favorite">
+                <svg id="panel-heart-icon" class="heart-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
             </button>
         </div>
         <p id="panel-location">City, State</p> 
@@ -312,8 +344,31 @@
     </div>
 
     <div id="favorites-panel">
-        <button id="close-favorites">✖</button>
+        <button id="close-favorites"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         <h2 style="text-align: center; margin-top: 25px;">My Favorites</h2>
+        <div class="favorites-map-filter">
+            <label class="favorites-only-label">
+                <input type="checkbox" id="favorites-only-checkbox">
+                <span>Show Favorites Only</span>
+            </label>
+            <div class="favorites-tier-legend" aria-label="Favorite tier pin colors">
+                <label class="tier-legend-item" for="color-picker-reach" title="Click to change Reach pin color">
+                    <span class="tier-dot tier-reach"></span>
+                    <span>Reach</span>
+                    <input type="color" id="color-picker-reach" class="tier-color-input" value="#c04937" title="Click to change Reach pin color" aria-label="Change Reach pin color">
+                </label>
+                <label class="tier-legend-item" for="color-picker-target" title="Click to change Target pin color">
+                    <span class="tier-dot tier-target"></span>
+                    <span>Target</span>
+                    <input type="color" id="color-picker-target" class="tier-color-input" value="#d4913b" title="Click to change Target pin color" aria-label="Change Target pin color">
+                </label>
+                <label class="tier-legend-item" for="color-picker-safety" title="Click to change Safety pin color">
+                    <span class="tier-dot tier-safety"></span>
+                    <span>Safety</span>
+                    <input type="color" id="color-picker-safety" class="tier-color-input" value="#dfc17c" title="Click to change Safety pin color" aria-label="Change Safety pin color">
+                </label>
+            </div>
+        </div>
         <div id="favorites-list">
             
             <div class="category-zone" id="zone-reach" data-category="reach">
@@ -337,11 +392,11 @@
 
 <div id="report-modal" class="modal-overlay">
     <div class="report-modal-content">
-        <button id="close-report-btn" class="close-modal-btn">✖</button>
+        <button id="close-report-btn" class="close-modal-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         <h3>Report an Issue</h3>
         <p id="report-college-name">For: [College Name]</p>
         
-        <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+        <form action="https://formspree.io/f/YOUR_ACTUAL_FORM_ID" method="POST">
             <input type="hidden" name="college-name" id="hidden-college-name">
             
             <textarea name="issue" placeholder="Describe the error (e.g., wrong tuition, outdated link)..." required></textarea>
@@ -369,7 +424,7 @@
 
 <div id="compare-modal" class="modal-overlay hidden">
     <div class="compare-modal-content">
-        <button id="close-compare-btn" class="close-modal-btn">✖</button>
+        <button id="close-compare-btn" class="close-modal-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         <h2 class="compare-title">Compare Colleges</h2>
         
         <div class="compare-grid">
@@ -408,11 +463,13 @@
 <div id="history-panel" class="history-panel hidden">
     <div class="history-header">
         <h3>Recently Viewed</h3>
-        <button id="close-history-btn" class="close-modal-btn" style="background:none; border:none; font-size:16px; cursor:pointer; color:#777;">✖</button>
+        <button id="close-history-btn" class="close-modal-btn" style="background:none; border:none; font-size:16px; cursor:pointer; color:#777;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
     <div id="history-list" class="history-list">
         </div>
 </div>
+
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
 
 </body>
 </html>

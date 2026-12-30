@@ -1,10 +1,47 @@
-/* RESTORE TABLET/LAPTOP PANEL WIDTHS */
+/* ========================================== */
+/* --- DESIGN SYSTEM TOKENS --- */
+/* ========================================== */
+:root {
+    /* Palette */
+    --color-primary: #6a8f6b;
+    --color-primary-tint: #dde7dd;
+    --color-accent: #5C4033;
+    --color-surface: #ffffff;
+    --color-bg: #f6f8f6;
+    --color-text: #1a1f1b;
+    --color-text-muted: #5c665d;
+    --color-border: #e2e7e2;
+
+    /* Typography */
+    --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    /* 4pt / 8pt Spacing Rhythm */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+
+    /* Consistent Border Radiuses */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 9999px;
+
+    /* Consistent Elevation Shadows */
+    --shadow-sm: 0 2px 8px rgba(26, 31, 27, 0.06);
+    --shadow-md: 0 8px 24px rgba(26, 31, 27, 0.10);
+    --shadow-lg: 0 16px 40px rgba(26, 31, 27, 0.16);
+}
+
 body {
-    /* Set a soft background color */
-    background-color: #ffffff; 
-    
-    /* Ensure the font matches your clean aesthetic */
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
     margin: 0;
     padding: 0;
 }
@@ -3905,3 +3942,728 @@ body.app-process-bg {
     object-fit: cover;
     flex-shrink: 0; /* Ensures the photos never get squished */
 }
+
+/* ========================================== */
+/* --- SEARCH BAR AUTOCOMPLETE SUGGESTIONS --- */
+/* ========================================== */
+.search-group {
+    position: relative;
+}
+
+.search-suggestions {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    z-index: 3500;
+    overflow: hidden;
+    height: auto;
+}
+
+.search-suggestions.show {
+    display: block;
+}
+
+.suggestion-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.15s ease;
+    text-align: left;
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item:hover {
+    background-color: #dde7dd;
+}
+
+.suggestion-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #222222;
+    line-height: 1.3;
+}
+
+.suggestion-location {
+    font-size: 12px;
+    color: #666666;
+    margin-top: 2px;
+}
+
+/* ========================================== */
+/* --- DESIGN SYSTEM UNIFICATION --- */
+/* ========================================== */
+
+/* 1. Unified Font System */
+body,
+button,
+input,
+textarea,
+select,
+#top-nav,
+#favorites-panel,
+.email-popup,
+.super-link,
+.dropbtn,
+.dropdown-content label,
+.flat-filter-content label,
+.content-page {
+    font-family: var(--font-body);
+}
+
+h1, h2, h3, h4, h5,
+#logo-title,
+#panel-title,
+#filter-panel-title,
+.compare-title,
+.page-title,
+.section-title {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+}
+
+/* 2. Consistent Border Radiuses */
+.dropdown-content,
+.fav-box-btn,
+.mobile-filter-btn,
+#email-input,
+#email-submit-btn,
+#promo-btn,
+.copy-list-btn,
+.category-zone {
+    border-radius: var(--radius-sm);
+}
+
+.email-popup,
+.college-tile,
+.fav-card,
+.dorm-tile,
+.timeline-card,
+.category-card,
+.di-card,
+.prep-card,
+.ps-card,
+.lor-floating-card,
+.material-box,
+.search-suggestions,
+.compare-slot,
+#run-compare-btn,
+.panel-bottom-action .purchase-btn,
+.panel-bottom-action .reset-all-btn {
+    border-radius: var(--radius-md);
+}
+
+#panel-info,
+#filter-panel .flat-filter-block,
+.compare-block,
+.compare-modal-content,
+#compare-tray,
+.history-panel,
+.report-modal-content,
+.ed-modal-content,
+.editorial-modal-content {
+    border-radius: var(--radius-lg);
+}
+
+.search-group,
+.dropbtn,
+.flat-reset-btn,
+.floating-history-btn,
+.brag-download-btn {
+    border-radius: var(--radius-pill);
+}
+
+/* 3. Consistent Shadow Language */
+.college-tile,
+.fav-card,
+#panel-info,
+#filter-panel .flat-filter-block,
+.compare-block {
+    box-shadow: var(--shadow-sm);
+}
+
+.dropdown-content,
+.search-suggestions,
+.email-popup,
+#compare-tray,
+.history-panel,
+.floating-history-btn,
+.floating-random-btn {
+    box-shadow: var(--shadow-md);
+}
+
+#side-panel,
+#favorites-panel,
+#filter-panel,
+.compare-modal-content {
+    box-shadow: var(--shadow-lg);
+}
+
+/* ========================================== */
+/* --- COMPONENT & INTERACTION POLISH --- */
+/* ========================================== */
+
+/* Unified Side Panel Action Buttons */
+.panel-btn {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.panel-btn-secondary {
+    margin-top: 24px;
+    background-color: var(--color-primary-tint);
+    color: var(--color-accent);
+}
+
+.panel-btn-secondary:hover {
+    background-color: #cddbcd;
+    transform: translateY(-1px);
+}
+
+.panel-btn-primary {
+    margin-top: 12px;
+    background-color: var(--color-primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(106, 143, 107, 0.25);
+}
+
+.panel-btn-primary:hover {
+    background-color: var(--color-accent);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(92, 64, 51, 0.3);
+}
+
+/* Compare Modal Remove Button */
+.compare-remove-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    background-color: #ffebee;
+    color: #c62828;
+    border: none;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.compare-remove-btn:hover {
+    background-color: #ffcdd2;
+    transform: translateY(-1px);
+}
+
+/* Restrained, Intentional Hover Animations */
+.floating-random-btn:hover {
+    transform: translateY(-2px);
+}
+
+.dorm-tile:hover,
+.college-tile:hover,
+.category-card:hover,
+.ps-card:hover {
+    transform: translateY(-3px);
+}
+
+/* ========================================== */
+/* --- LOADING STATE & TOAST NOTIFICATIONS --- */
+/* ========================================== */
+.map-loader {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    padding: 12px 20px;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 2500;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.map-loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid var(--color-primary-tint);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.toast-container {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.toast-message {
+    background-color: var(--color-text);
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    white-space: nowrap;
+}
+
+.toast-message.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ========================================== */
+/* --- COLLEGE PANEL RANKINGS STRIP --- */
+/* ========================================== */
+.panel-rankings-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ranking-item {
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.ranking-org {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+
+.ranking-val {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-accent);
+    line-height: 1.3;
+    text-align: right;
+}
+
+/* ========================================== */
+/* --- COMPARE TRAY (HIDDEN UNTIL 1+ PICKED) --- */
+/* ========================================== */
+#compare-tray:not(.has-colleges) {
+    display: none !important;
+}
+
+#compare-tray.has-colleges {
+    display: flex !important;
+    left: auto !important;
+    right: calc(clamp(540px, 50vw, 760px) + var(--space-4)) !important;
+    bottom: var(--space-4) !important;
+    transform: none !important;
+    padding: var(--space-2) var(--space-3) !important;
+    gap: var(--space-2) !important;
+    max-width: min(400px, calc(100vw - clamp(540px, 50vw, 760px) - 32px));
+    border: 1px solid var(--color-border);
+    z-index: 99000;
+}
+
+#compare-tray .compare-slot {
+    padding: var(--space-2) !important;
+    min-width: 0;
+}
+
+#compare-tray #run-compare-btn {
+    padding: var(--space-2) var(--space-3) !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+}
+
+/* ========================================== */
+/* --- FULL RIGHT-SIDE COMPARE PANEL --- */
+/* ========================================== */
+#compare-modal {
+    background-color: transparent !important;
+    backdrop-filter: none !important;
+    pointer-events: none;
+    justify-content: flex-end !important;
+    align-items: stretch !important;
+    padding: 0;
+    box-sizing: border-box;
+    z-index: 100000 !important;
+}
+
+#compare-modal .compare-modal-content {
+    pointer-events: auto;
+    position: relative;
+    width: clamp(540px, 50vw, 760px);
+    max-width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    margin: 0;
+    padding: 52px var(--space-3) var(--space-3) var(--space-3);
+    background-color: var(--color-surface);
+    border: none;
+    border-left: 1px solid var(--color-border);
+    border-radius: 0;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Remove the "College Compare" heading without hiding college names */
+#compare-modal .compare-modal-content > h2,
+#compare-modal .compare-modal-content > h3,
+#compare-modal .compare-header h2,
+#compare-modal .compare-header h3 {
+    display: none !important;
+}
+
+#compare-modal .compare-header {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    min-height: 0 !important;
+}
+
+/* Visible X button in the top-right corner of the Compare panel */
+#close-compare-btn {
+    position: absolute !important;
+    top: var(--space-2) !important;
+    right: var(--space-3) !important;
+    z-index: 20 !important;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#close-compare-btn:hover {
+    background-color: var(--color-primary-tint);
+    transform: translateY(-1px);
+}
+
+#compare-modal .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#compare-modal .compare-block {
+    height: 100%;
+    overflow-y: auto;
+    padding: var(--space-3);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
+}
+
+.compare-block .panel-rankings-bar {
+    margin: var(--space-2) 0 var(--space-3) 0;
+    padding-bottom: var(--space-3);
+}
+
+.compare-block .ranking-item {
+    padding: var(--space-2);
+}
+
+.compare-block .ranking-val {
+    font-size: 13px;
+}
+
+/* Clean label tooltip on highlighted compare pins */
+.compare-pin-tooltip {
+    background-color: var(--color-accent);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+}
+
+.compare-pin-tooltip::before {
+    border-top-color: var(--color-accent);
+}
+
+/* Mobile: dock compare panel to bottom 60% so top 40% of map stays visible */
+@media (max-width: 850px) {
+    #compare-tray.has-colleges {
+        left: var(--space-2) !important;
+        right: var(--space-2) !important;
+        bottom: var(--space-2) !important;
+        max-width: calc(100vw - 16px);
+    }
+
+    #compare-modal {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0;
+    }
+
+    #compare-modal .compare-modal-content {
+        width: 100%;
+        height: 60vh;
+        max-height: 60vh;
+        border-left: none;
+        border-top: 1px solid var(--color-border);
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        padding: 48px var(--space-2) var(--space-2) var(--space-2);
+    }
+
+    #close-compare-btn {
+        top: var(--space-2) !important;
+        right: var(--space-2) !important;
+    }
+
+    #compare-modal .compare-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+    }
+
+    #compare-modal .compare-block {
+        padding: var(--space-2);
+    }
+}
+
+/* ========================================== */
+/* --- COMPARE HEADER, ZOOM LABELS & FAVS --- */
+/* ========================================== */
+.compare-img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-3);
+    display: block;
+}
+
+.compare-card-header {
+    display: grid;
+    grid-template-columns: 32px 1fr 32px;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-1);
+}
+
+.compare-title-link {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.25;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.compare-title-link:hover {
+    text-decoration: underline;
+    color: var(--color-accent);
+}
+
+.compare-fav-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.compare-fav-btn:hover {
+    background-color: var(--color-primary-tint);
+    transform: translateY(-1px);
+}
+
+.compare-location {
+    margin: 0 0 var(--space-3) 0;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.compare-stats {
+    font-size: 13.5px;
+    line-height: 1.8;
+}
+
+/* Zoom-in Green College Name Labels */
+.map-pin-tooltip {
+    background-color: var(--color-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    opacity: 0 !important;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.map-pin-tooltip::before {
+    border-top-color: var(--color-primary);
+}
+
+#map.show-pin-labels .map-pin-tooltip {
+    opacity: 1 !important;
+    visibility: visible;
+}
+
+/* Favorites Panel Map Filter & Tier Legend */
+.favorites-map-filter {
+    margin: var(--space-3) var(--space-4);
+    padding: var(--space-3);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+}
+
+.favorites-only-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.favorites-only-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.favorites-tier-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.tier-legend-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tier-legend-item:hover {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+}
+
+.tier-color-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+}
+
+.tier-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-pill);
+    display: inline-block;
+    border: 1.5px solid rgba(26, 31, 27, 0.18);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.tier-legend-item:hover .tier-dot {
+    transform: scale(1.15);
+}
+
+.tier-reach { background-color: var(--tier-reach-color, #c04937); }
+.tier-target { background-color: var(--tier-target-color, #d4913b); }
+.tier-safety { background-color: var(--tier-safety-color, #dfc17c); }
