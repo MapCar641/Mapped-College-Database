@@ -105,7 +105,7 @@ Papa.parse("colleges.csv", {
         buildHBCUDropdown();
         buildAthleticDropdown();
 
-        drawPins(allColleges);
+        drawPins(allColleges, true);
 
         const mapLoader = document.getElementById('map-loader');
         if (mapLoader) mapLoader.classList.add('hidden');
@@ -554,6 +554,17 @@ function openPanel(college) {
     let city = college['City'] || 'Unknown City';
     let state = college['State'] || 'Unknown State';
     document.getElementById('panel-location').innerText = `${city}, ${state}`;
+    const distanceEl = document.getElementById('panel-distance');
+    if (distanceEl) {
+        const distText = getDistanceText(college);
+        distanceEl.innerText = distText;
+        distanceEl.classList.toggle('has-distance', Boolean(distText));
+    }
+
+    const travelEl = document.getElementById('panel-travel-times');
+    if (travelEl) {
+        renderTravelTimesInto(travelEl, college, true);
+    }
 
     // 2. Build Rankings Strip (ignores extra spaces & capitalization in CSV headers)
     const normalizedCollege = {};
@@ -755,7 +766,7 @@ if (closePanelBtn) {
 // --- NEW FILTER LOGIC ---
 
 // Function to draw pins based on a specific list of colleges
-function drawPins(collegesToDraw) {
+function drawPins(collegesToDraw, animate = false) {
     markerGroup.clearLayers();
 
     let openCollegeName = document.getElementById('panel-title').innerText;
@@ -763,44 +774,67 @@ function drawPins(collegesToDraw) {
     let favOnly = isFavoritesOnlyMode();
     let favMap = getFavoriteCategoryMap();
 
-    for (let i = 0; i < collegesToDraw.length; i++) {
-        let college = collegesToDraw[i];
+    let listToRender = collegesToDraw.filter(college => {
+        if (!college || !college.Latitude || !college.Longitude) return false;
+        if (favOnly && !favMap[college.Name]) return false;
+        return true;
+    });
+
+    // Sort West-to-East (lowest longitude to highest) for a left-to-right drop cascade
+    if (animate) {
+        listToRender.sort((a, b) => parseFloat(a.Longitude) - parseFloat(b.Longitude));
+    }
+
+    const totalWaveMs = Math.min(950, Math.max(300, listToRender.length * 6));
+    const maxIndex = Math.max(1, listToRender.length - 1);
+
+    for (let i = 0; i < listToRender.length; i++) {
+        let college = listToRender[i];
         let tier = favMap[college.Name];
 
-        if (favOnly && !tier) {
-            continue;
+        let baseIcon = defaultIcon;
+        if (tier === 'reach') baseIcon = reachIcon;
+        else if (tier === 'target') baseIcon = targetIcon;
+        else if (tier === 'safety') baseIcon = safetyIcon;
+
+        let iconToUse = (isPanelOpen && college.Name === openCollegeName) ? selectedIcon : baseIcon;
+        let marker = L.marker([college.Latitude, college.Longitude], { icon: iconToUse });
+        marker._baseIcon = baseIcon;
+        marker._tier = tier || null;
+
+        // Green college name label that appears automatically when zoomed in
+        marker.bindTooltip(college.Name, {
+            permanent: true,
+            direction: 'top',
+            offset: [0, -36],
+            className: 'map-pin-tooltip'
+        });
+
+        college.marker = marker;
+
+        if (isPanelOpen && college.Name === openCollegeName) {
+            activeMarker = marker;
         }
 
-        if (college.Latitude && college.Longitude) {
-            let baseIcon = defaultIcon;
-            if (tier === 'reach') baseIcon = reachIcon;
-            else if (tier === 'target') baseIcon = targetIcon;
-            else if (tier === 'safety') baseIcon = safetyIcon;
+        marker.on('click', function() {
+            openPanel(college);
+        });
 
-            let iconToUse = (isPanelOpen && college.Name === openCollegeName) ? selectedIcon : baseIcon;
-            let marker = L.marker([college.Latitude, college.Longitude], { icon: iconToUse });
-            marker._baseIcon = baseIcon;
-            marker._tier = tier || null;
+        markerGroup.addLayer(marker);
 
-            // Green college name label that appears automatically when zoomed in
-            marker.bindTooltip(college.Name, {
-                permanent: true,
-                direction: 'top',
-                offset: [0, -36],
-                className: 'map-pin-tooltip'
-            });
+        if (animate) {
+            const el = marker.getElement();
+            if (el) {
+                const delayMs = Math.round((i / maxIndex) * totalWaveMs);
+                el.style.setProperty('--pin-delay', `${delayMs}ms`);
+                el.classList.add('pin-drop-in');
 
-            college.marker = marker;
-
-            if (isPanelOpen && college.Name === openCollegeName) {
-                activeMarker = marker;
+                // Clean up after landing so clicking or recoloring a pin doesn't replay the drop
+                setTimeout(() => {
+                    el.classList.remove('pin-drop-in');
+                    el.style.removeProperty('--pin-delay');
+                }, delayMs + 500);
             }
-
-            marker.on('click', function() {
-                openPanel(college);
-            });
-
-            markerGroup.addLayer(marker);
         }
     }
 }
@@ -1193,6 +1227,12 @@ function saveNewFavoritesOrder() {
 const emailPopup = document.getElementById('email-popup');
 const closePopupBtn = document.getElementById('close-email-popup');
 
+// Glide the newsletter popup up from the bottom shortly after load
+if (emailPopup) {
+    setTimeout(() => {
+        emailPopup.classList.remove('hidden');
+    }, 700);
+}
 // Listen for clicks on the X button to hide the box
 if (closePopupBtn) {
     closePopupBtn.addEventListener('click', function() {
@@ -1701,6 +1741,18 @@ const updateMapFilters = () => applyFilters();
 // ==========================================
 let collegesToCompare = []; 
 
+function closeSingleCollegePanel() {
+    const sidePanel = document.getElementById('side-panel');
+    if (sidePanel && sidePanel.classList.contains('open')) {
+        sidePanel.classList.remove('open');
+        if (typeof slideInterval !== 'undefined') clearInterval(slideInterval);
+        if (typeof activeMarker !== 'undefined' && activeMarker) {
+            activeMarker.setIcon(activeMarker._baseIcon || defaultIcon);
+            activeMarker = null;
+        }
+    }
+}
+
 function addToCompare(college) {
     // 1. Check if it's already selected (Do nothing silently)
     if (collegesToCompare.some(c => c.Name === college.Name)) return;
@@ -1709,24 +1761,31 @@ function addToCompare(college) {
     if (collegesToCompare.length < 2) {
         collegesToCompare.push(college);
     } else {
-        // If there are already 2, swap out the second one automatically!
         collegesToCompare[1] = college;
     }
 
-    // 3. Slide up and update the Tray!
+    // 3. Slide up and update the Tray
     updateCompareTrayUI();
+
+    // 4. On phones, close the college panel after picking the 1st school so they can browse for the 2nd;
+    //    when 2 schools are picked, close the panel and open Compare automatically
+    if (collegesToCompare.length === 1) {
+        if (window.innerWidth <= 850) {
+            closeSingleCollegePanel();
+        }
+    } else if (collegesToCompare.length === 2) {
+        closeSingleCollegePanel();
+        renderCompareModal();
+    }
 }
 
 function updateCompareTrayUI() {
     let tray = document.getElementById('compare-tray');
     if (!tray) return;
 
-    // Show tray if at least 1 college is selected
-    if (collegesToCompare.length > 0) {
-        tray.classList.add('show-tray');
-    } else {
-        tray.classList.remove('show-tray');
-    }
+    const hasAny = collegesToCompare.length > 0;
+    tray.classList.toggle('show-tray', hasAny);
+    document.body.classList.toggle('compare-tray-active', hasAny);
 
     // Update the two little squares
     for (let i = 0; i < 2; i++) {
@@ -1747,40 +1806,20 @@ function updateCompareTrayUI() {
             slot.innerHTML = `<span class="empty-plus">+</span>`;
         }
     }
-
-    // Light up the Compare button when 2 are selected
-    let runBtn = document.getElementById('run-compare-btn');
-    if (runBtn) {
-        if (collegesToCompare.length === 2) {
-            runBtn.disabled = false;
-            runBtn.innerText = "Compare Now";
-        } else {
-            runBtn.disabled = true;
-            runBtn.innerText = "Select 1 More";
-        }
-    }
 }
 
 // Master Remove Function (Works from Tray AND Modal)
 window.removeFromCompare = function(index, event) {
-    if(event) event.stopPropagation(); // Stops accidental clicks
-    
-    collegesToCompare.splice(index, 1); // Delete that college
-    updateCompareTrayUI(); // Update the squares
-    
-    // Close the big modal if they remove one while looking at it
+    if (event) event.stopPropagation();
+
+    collegesToCompare.splice(index, 1);
+    updateCompareTrayUI();
+
     let modal = document.getElementById('compare-modal');
     if (modal && modal.classList.contains('show')) {
         modal.classList.remove('show');
     }
 };
-
-// Open the Big Comparison Modal when "Compare Now" is clicked
-document.getElementById('run-compare-btn').addEventListener('click', () => {
-    if (collegesToCompare.length === 2) {
-        renderCompareModal();
-    }
-});
 
 function renderCompareModal() {
     let modal = document.getElementById('compare-modal');
@@ -1790,6 +1829,13 @@ function renderCompareModal() {
     block1.innerHTML = generateCompareHTML(collegesToCompare[0], 0);
     block2.innerHTML = generateCompareHTML(collegesToCompare[1], 1);
 
+    const compareTravel1 = block1.querySelector('.compare-travel-times');
+    const compareTravel2 = block2.querySelector('.compare-travel-times');
+    if (compareTravel1) renderTravelTimesInto(compareTravel1, collegesToCompare[0], false);
+    if (compareTravel2) renderTravelTimesInto(compareTravel2, collegesToCompare[1], false);
+    renderMobileCompareSheet(collegesToCompare[0], collegesToCompare[1]);
+    modal.classList.remove('map-peek');
+    updateMobileMapToggleLabel(false);
     modal.classList.add('show');
 }
 
@@ -1828,31 +1874,49 @@ function generateCompareHTML(college, index) {
     const homeUrl = (college['Home Page'] || '').replace(/"/g, '&quot;');
     const safeName = (college.Name || '').replace(/"/g, '&quot;');
     const rankingsHTML = buildRankingsHTML(college);
+    const distanceText = getDistanceText(college);
 
     const favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
     const isFav = favorites.some(fav => (typeof fav === 'string' ? fav : fav.name) === college.Name);
 
     return `
-        <div class="compare-block">
-            ${photo ? `<img src="${photo}" alt="${safeName}" class="compare-img">` : ''}
-            <div class="compare-card-header">
-                <div class="compare-header-spacer"></div>
-                <h3 class="compare-title compare-title-link" data-url="${homeUrl}" onclick="openCollegeHomePage(this)">${college.Name}</h3>
-                <button class="compare-fav-btn" data-college="${safeName}" onclick="toggleCompareFavorite(this)" aria-label="Toggle Favorite">
-                    <svg class="compare-heart-svg" width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? '#111111' : 'none'}" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-                </button>
-            </div>
-            <p class="compare-location">${city}, ${state}</p>
+        ${photo ? `<img src="${photo}" alt="${safeName}" class="compare-img">` : ''}
+        <div class="compare-card-header">
+            <div class="compare-header-spacer"></div>
+            <h3 class="compare-title compare-title-link" data-url="${homeUrl}" onclick="openCollegeHomePage(this)">${college.Name}</h3>
+            <button class="compare-fav-btn" data-college="${safeName}" onclick="toggleCompareFavorite(this)" aria-label="Toggle Favorite">
+                <svg class="compare-heart-svg" width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? '#111111' : 'none'}" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </button>
+        </div>
+        <p class="compare-location">${city}, ${state}</p>
+        ${distanceText ? `<p class="compare-distance">${distanceText}</p>` : ''}
+        ${distanceText ? `<div class="compare-travel-times"></div>` : ''}
 
+        <div class="compare-info-card">
             ${rankingsHTML}
+            <div class="stat-circles-wrapper">
+                <div class="stat-circles-row">
+                    <div class="stat-circle">
+                        <span class="stat-circle-label">Acceptance Rate</span>
+                        <span class="stat-circle-value">${college['Acceptance Rate'] || 'N/A'}</span>
+                    </div>
+                    <div class="stat-circle">
+                        <span class="stat-circle-label">Tuition</span>
+                        <span class="stat-circle-value">${college['Tuition'] || 'N/A'}</span>
+                    </div>
+                </div>
+                <div class="stat-circles-row">
+                    <div class="stat-circle">
+                        <span class="stat-circle-label">Institution</span>
+                        <span class="stat-circle-value">${college['Public or Private'] || 'N/A'}</span>
+                    </div>
+                </div>
+            </div>
 
-            <div class="compare-stats">
-                <b>Acceptance Rate:</b> ${college['Acceptance Rate'] || 'N/A'}<br>
+            <div class="panel-details-list">
                 <b>Total Undergrad Size:</b> ${college['Total Undergrade Size'] || 'N/A'}<br>
                 <b>Freshmen Class Size:</b> ${college['Freshmen Class Size'] || 'N/A'}<br>
-                <b>Tuition:</b> ${college['Tuition'] || 'N/A'}<br>
                 <b>Location:</b> ${college['Location'] || 'N/A'}<br>
-                <b>Public or Private:</b> ${college['Public or Private'] || 'N/A'}<br>
                 <b>Athletic Division:</b> ${college['Division Description'] || 'N/A'}<br>
                 <b>Gender:</b> ${college['Gender'] || 'N/A'}<br>
                 <b>PWI:</b> ${college['PWI'] || 'N/A'}<br>
@@ -2348,9 +2412,12 @@ function highlightComparePins(colleges) {
         const modalContent = document.querySelector('#compare-modal .compare-modal-content');
         
 
-        const paddingTopLeft = isMobile ? [32, 32] : [48, 48];
+        const compareModalEl = document.getElementById('compare-modal');
+        const isMobilePeek = isMobile && compareModalEl && compareModalEl.classList.contains('map-peek');
+
+        const paddingTopLeft = isMobile ? [32, 56] : [48, 48];
         const paddingBottomRight = isMobile
-            ? [32, (modalContent ? modalContent.offsetHeight : window.innerHeight * 0.58) + 32]
+            ? (isMobilePeek ? [32, 80] : [32, 32])
             : [(modalContent ? modalContent.offsetWidth : 560) + 48, 48];
 
         map.fitBounds(L.latLngBounds(coords), {
@@ -2418,6 +2485,7 @@ if (compareModalWatcherEl || compareTrayWatcherEl) {
 
         if (isModalOpen) {
             // 1. Close the single college panel if open
+            document.body.classList.add('compare-mode-active');
             const sidePanel = document.getElementById('side-panel');
             if (sidePanel && sidePanel.classList.contains('open')) {
                 sidePanel.classList.remove('open');
@@ -2449,8 +2517,14 @@ if (compareModalWatcherEl || compareTrayWatcherEl) {
             }, 50);
         } else {
             // 1. Restore all normal map pins when compare drawer closes
+            document.body.classList.remove('compare-mode-active');
             if (typeof markerGroup !== 'undefined' && !map.hasLayer(markerGroup)) {
                 map.addLayer(markerGroup);
+            }
+
+            // Reset map back to initial U.S. view whenever exiting Compare mode
+            if (lastStateKey.startsWith('OPEN|')) {
+                map.flyTo(startCenter, startZoom);
             }
 
             // 2. Keep any colleges still in the compare tray highlighted in Rich Walnut Brown
@@ -2479,14 +2553,21 @@ if (compareModalWatcherEl || compareTrayWatcherEl) {
                 compareModalWatcherEl.classList.remove('show', 'active', 'open');
                 compareModalWatcherEl.style.display = '';
             }
+            if (compareModalWatcherEl) {
+                compareModalWatcherEl.classList.remove('map-peek');
+            }
+            updateMobileMapToggleLabel(false);
             if (compareTrayWatcherEl) {
                 compareTrayWatcherEl.classList.remove('has-colleges');
             }
+            document.body.classList.remove('compare-mode-active');
+            document.body.classList.remove('compare-tray-active');
             if (typeof markerGroup !== 'undefined' && !map.hasLayer(markerGroup)) {
                 map.addLayer(markerGroup);
             }
             clearComparePins();
             lastStateKey = '';
+            map.flyTo(startCenter, startZoom);
         });
     }
 
@@ -2575,3 +2656,851 @@ function applyTierColor(tier, hexColor) {
         });
     }
 });
+
+// ==========================================
+// --- USER LOCATION PIN & DISTANCE CALC ---
+// ==========================================
+const homePinGroup = L.layerGroup().addTo(map);
+let userHomeLocation = null;
+
+try {
+    userHomeLocation = JSON.parse(localStorage.getItem('myHomeLocation')) || null;
+} catch {
+    userHomeLocation = null;
+}
+
+function createHomePinIcon() {
+    return L.divIcon({
+        className: 'custom-svg-icon',
+        html: `<svg viewBox="0 0 24 24" width="34" height="44" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C7.86 2 4.5 5.36 4.5 9.5C4.5 15.12 12 22 12 22C12 22 19.5 15.12 19.5 9.5C19.5 5.36 16.14 2 12 2Z" fill="#1a1f1b" stroke="#ffffff" stroke-width="1.6"/><path d="M12 6.4L8.2 9.5H9.4V12.8H11.2V10.8H12.8V12.8H14.6V9.5H15.8L12 6.4Z" fill="#ffffff"/></svg>`,
+        iconSize: [34, 44],
+        iconAnchor: [17, 44]
+    });
+}
+
+function calculateDistanceMiles(lat1, lon1, lat2, lon2) {
+    const toRad = deg => (deg * Math.PI) / 180;
+    const R = 3958.8; // Earth radius in miles
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}
+
+function getDistanceText(college) {
+    if (!userHomeLocation || !college || !college.Latitude || !college.Longitude) return '';
+    const lat = parseFloat(college.Latitude);
+    const lon = parseFloat(college.Longitude);
+    if (isNaN(lat) || isNaN(lon)) return '';
+
+    const miles = calculateDistanceMiles(userHomeLocation.lat, userHomeLocation.lon, lat, lon);
+    const formatted = miles < 1 ? '< 1 mile' : `${Math.round(miles).toLocaleString()} miles`;
+    return `Distance from Home: ${formatted}`;
+}
+
+function refreshOpenPanelsForDistance() {
+    const sidePanel = document.getElementById('side-panel');
+    if (sidePanel && sidePanel.classList.contains('open') && currentlyOpenCollege) {
+        openPanel(currentlyOpenCollege);
+    }
+
+    const compareModal = document.getElementById('compare-modal');
+    if (compareModal && compareModal.classList.contains('show') && collegesToCompare.length === 2) {
+        renderCompareModal();
+    }
+}
+
+function renderUserHomePin() {
+    homePinGroup.clearLayers();
+
+    const navLocBtn = document.getElementById('nav-location-btn');
+    const statusBox = document.getElementById('active-location-status');
+    const statusText = document.getElementById('active-location-text');
+
+    if (!userHomeLocation) {
+        if (navLocBtn) navLocBtn.classList.remove('active-filter');
+        if (statusBox) statusBox.classList.add('hidden');
+        refreshOpenPanelsForDistance();
+        return;
+    }
+
+    L.marker([userHomeLocation.lat, userHomeLocation.lon], {
+        icon: createHomePinIcon(),
+        zIndexOffset: 1100
+    })
+        .bindTooltip(`Your Location: ${userHomeLocation.label}`, {
+            direction: 'top',
+            offset: [0, -40],
+            className: 'home-pin-tooltip'
+        })
+        .addTo(homePinGroup);
+
+    if (navLocBtn) navLocBtn.classList.add('active-filter');
+    if (statusBox) statusBox.classList.remove('hidden');
+    if (statusText) statusText.innerText = userHomeLocation.label;
+
+    refreshOpenPanelsForDistance();
+}
+
+const navLocationBtn = document.getElementById('nav-location-btn');
+const locationPopover = document.getElementById('location-popover');
+const closeLocationPopoverBtn = document.getElementById('close-location-popover');
+const locationSearchForm = document.getElementById('location-search-form');
+const userLocationInput = document.getElementById('user-location-input');
+const userLocationSubmit = document.getElementById('user-location-submit');
+const clearLocationBtn = document.getElementById('clear-location-btn');
+
+if (navLocationBtn && locationPopover) {
+    navLocationBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllDropdowns();
+        const isOpen = locationPopover.classList.toggle('show');
+        locationPopover.setAttribute('aria-hidden', String(!isOpen));
+        if (isOpen && userLocationInput) {
+            userLocationInput.focus();
+        }
+    });
+
+    if (closeLocationPopoverBtn) {
+        closeLocationPopoverBtn.addEventListener('click', () => {
+            locationPopover.classList.remove('show');
+            locationPopover.setAttribute('aria-hidden', 'true');
+        });
+    }
+
+    locationPopover.addEventListener('click', (e) => e.stopPropagation());
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.location-pin-wrapper')) {
+            locationPopover.classList.remove('show');
+            locationPopover.setAttribute('aria-hidden', 'true');
+        }
+    });
+}
+
+if (locationSearchForm && userLocationInput && userLocationSubmit) {
+    locationSearchForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const query = userLocationInput.value.trim();
+        if (!query) {
+            showToast("Enter an address or ZIP code.");
+            return;
+        }
+
+        userLocationInput.disabled = true;
+        userLocationSubmit.disabled = true;
+        userLocationSubmit.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>Finding...</span>`;
+
+        try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(query)}`;
+            const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!response.ok) throw new Error('Geocoding failed');
+
+            const results = await response.json();
+            if (!results || results.length === 0) {
+                showToast("Location not found. Try a U.S. ZIP code or full address.");
+                return;
+            }
+
+            const match = results[0];
+            userHomeLocation = {
+                lat: parseFloat(match.lat),
+                lon: parseFloat(match.lon),
+                label: query
+            };
+
+            localStorage.setItem('myHomeLocation', JSON.stringify(userHomeLocation));
+            renderUserHomePin();
+            map.flyTo([userHomeLocation.lat, userHomeLocation.lon], 10);
+
+            locationPopover.classList.remove('show');
+            locationPopover.setAttribute('aria-hidden', 'true');
+            showToast("Location pin placed.");
+        } catch (err) {
+            console.error("Location Lookup Error:", err);
+            showToast("Could not look up that address right now.");
+        } finally {
+            userLocationInput.disabled = false;
+            userLocationSubmit.disabled = false;
+            userLocationSubmit.innerText = "Set Pin";
+        }
+    });
+}
+
+if (clearLocationBtn) {
+    clearLocationBtn.addEventListener('click', () => {
+        userHomeLocation = null;
+        localStorage.removeItem('myHomeLocation');
+        if (userLocationInput) userLocationInput.value = '';
+        renderUserHomePin();
+        showToast("Location pin removed.");
+    });
+}
+
+// Restore saved home pin on page load
+renderUserHomePin();
+
+// ==========================================
+// --- LIVE ADDRESS AUTOCOMPLETE (US) ---
+// ==========================================
+const locationSuggestionsEl = document.getElementById('location-suggestions');
+let locationDebounceTimer = null;
+let locationAbortController = null;
+
+function hideLocationSuggestions() {
+    if (locationSuggestionsEl) {
+        locationSuggestionsEl.classList.remove('show');
+        locationSuggestionsEl.innerHTML = '';
+    }
+}
+
+function formatPhotonFeature(feature) {
+    const p = feature.properties || {};
+    const street = [p.housenumber, p.street].filter(Boolean).join(' ');
+    const main = street || p.name || p.city || p.postcode || 'Selected Location';
+    const subParts = [
+        p.city && p.city !== main ? p.city : '',
+        p.state || '',
+        p.postcode || ''
+    ].filter(Boolean);
+    const sub = subParts.join(', ');
+    const label = sub ? `${main}, ${sub}` : main;
+
+    return {
+        main,
+        sub,
+        label,
+        lat: feature.geometry.coordinates[1],
+        lon: feature.geometry.coordinates[0]
+    };
+}
+
+function applySelectedHomeLocation(loc) {
+    userHomeLocation = {
+        lat: loc.lat,
+        lon: loc.lon,
+        label: loc.label
+    };
+    localStorage.setItem('myHomeLocation', JSON.stringify(userHomeLocation));
+    if (userLocationInput) userLocationInput.value = loc.label;
+
+    hideLocationSuggestions();
+    renderUserHomePin();
+    map.flyTo([userHomeLocation.lat, userHomeLocation.lon], 10);
+
+    if (locationPopover) {
+        locationPopover.classList.remove('show');
+        locationPopover.setAttribute('aria-hidden', 'true');
+    }
+    showToast("Location pin placed.");
+}
+
+function renderLocationSuggestions(items) {
+    if (!locationSuggestionsEl) return;
+    locationSuggestionsEl.innerHTML = '';
+
+    if (!items || items.length === 0) {
+        locationSuggestionsEl.classList.remove('show');
+        return;
+    }
+
+    items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'location-suggestion-item';
+        btn.setAttribute('role', 'option');
+        btn.innerHTML = `
+            <span class="location-suggestion-main">${item.main}</span>
+            ${item.sub ? `<span class="location-suggestion-sub">${item.sub}</span>` : ''}
+        `;
+        btn.addEventListener('click', () => applySelectedHomeLocation(item));
+        locationSuggestionsEl.appendChild(btn);
+    });
+
+    locationSuggestionsEl.classList.add('show');
+}
+
+async function fetchAddressSuggestions(query) {
+    if (locationAbortController) locationAbortController.abort();
+    locationAbortController = new AbortController();
+
+    try {
+        const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=8&lat=39.8&lon=-98.6&lang=en`;
+        const res = await fetch(url, { signal: locationAbortController.signal });
+        if (!res.ok) return;
+
+        const data = await res.json();
+        const usMatches = (data.features || [])
+            .filter(f => {
+                const code = (f.properties && f.properties.countrycode || '').toUpperCase();
+                return code === 'US';
+            })
+            .slice(0, 5)
+            .map(formatPhotonFeature);
+
+        renderLocationSuggestions(usMatches);
+    } catch (err) {
+        if (err.name !== 'AbortError') {
+            console.error("Address Autocomplete Error:", err);
+        }
+    }
+}
+
+let hasAutoPromptedLocation = false;
+let isRequestingGeolocation = false;
+
+async function reverseGeocodeLabel(lat, lon) {
+    try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return 'Current Location';
+
+        const data = await res.json();
+        const addr = data.address || {};
+        const city = addr.city || addr.town || addr.village || addr.hamlet || '';
+        const state = addr.state || '';
+        const postcode = addr.postcode || '';
+        const parts = [city, state, postcode].filter(Boolean);
+
+        return parts.length > 0 ? parts.join(', ') : 'Current Location';
+    } catch {
+        return 'Current Location';
+    }
+}
+
+function requestCurrentLocation() {
+    if (isRequestingGeolocation) return;
+
+    if (!navigator.geolocation) {
+        showToast("Location access is not supported by your browser.");
+        return;
+    }
+
+    isRequestingGeolocation = true;
+    if (userLocationSubmit) {
+        userLocationSubmit.disabled = true;
+        userLocationSubmit.innerText = "Locating...";
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        async (position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const label = await reverseGeocodeLabel(lat, lon);
+
+            applySelectedHomeLocation({ lat, lon, label });
+
+            isRequestingGeolocation = false;
+            if (userLocationSubmit) {
+                userLocationSubmit.disabled = false;
+                userLocationSubmit.innerText = "Set Pin";
+            }
+        },
+        (error) => {
+            isRequestingGeolocation = false;
+            if (userLocationSubmit) {
+                userLocationSubmit.disabled = false;
+                userLocationSubmit.innerText = "Set Pin";
+            }
+
+            if (error.code === error.PERMISSION_DENIED) {
+                showToast("Location permission denied. Type an address or ZIP code instead.");
+            } else {
+                showToast("Could not detect your location. Try typing your address or ZIP code.");
+            }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+}
+
+function showCurrentLocationOption() {
+    if (!locationSuggestionsEl) return;
+    locationSuggestionsEl.innerHTML = '';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'location-current-btn';
+    btn.innerHTML = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3"></path>
+            <path d="M12 19v3"></path>
+            <path d="M2 12h3"></path>
+            <path d="M19 12h3"></path>
+            <circle cx="12" cy="12" r="7"></circle>
+        </svg>
+        <span>Use my current location</span>
+    `;
+    btn.addEventListener('click', () => {
+        hideLocationSuggestions();
+        requestCurrentLocation();
+    });
+
+    locationSuggestionsEl.appendChild(btn);
+    locationSuggestionsEl.classList.add('show');
+}
+
+if (userLocationInput && locationSuggestionsEl) {
+    userLocationInput.addEventListener('click', () => {
+        const query = userLocationInput.value.trim();
+
+        if (query.length === 0) {
+            showCurrentLocationOption();
+        }
+
+        // Automatically trigger the browser's location permission popup on first click when no pin is set
+        if (!userHomeLocation && !hasAutoPromptedLocation && query.length === 0) {
+            hasAutoPromptedLocation = true;
+            requestCurrentLocation();
+        }
+    });
+
+    userLocationInput.addEventListener('input', () => {
+        const query = userLocationInput.value.trim();
+        clearTimeout(locationDebounceTimer);
+
+        if (query.length === 0) {
+            showCurrentLocationOption();
+            return;
+        }
+
+        if (query.length < 3) {
+            hideLocationSuggestions();
+            return;
+        }
+
+        locationDebounceTimer = setTimeout(() => {
+            fetchAddressSuggestions(query);
+        }, 260);
+    });
+
+    if (locationSearchForm) {
+        locationSearchForm.addEventListener('submit', hideLocationSuggestions);
+    }
+    if (closeLocationPopoverBtn) {
+        closeLocationPopoverBtn.addEventListener('click', hideLocationSuggestions);
+    }
+    if (clearLocationBtn) {
+        clearLocationBtn.addEventListener('click', hideLocationSuggestions);
+    }
+}
+
+// ==========================================
+// --- DRIVE & NONSTOP FLIGHT CALCULATOR ---
+// ==========================================
+const travelTimeCache = new Map();
+
+function formatTravelDuration(totalMinutes) {
+    const mins = Math.max(1, Math.round(totalMinutes));
+    const hours = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    if (hours === 0) return `${remMins} min`;
+    if (remMins === 0) return `${hours} hr`;
+    return `${hours} hr ${remMins} min`;
+}
+
+function calibrateUSDrivingMinutes(rawSeconds, distanceMeters) {
+    const rawMins = rawSeconds / 60;
+    const roadMiles = distanceMeters / 1609.344;
+
+    // Short/local trips are already close to Google Maps
+    if (roadMiles <= 40 || rawMins <= 0) {
+        return Math.round(rawMins);
+    }
+
+    const osrmMph = roadMiles / (rawMins / 60);
+
+    // OSRM's public profile caps many U.S. highways around ~54-58 mph;
+    // scale highway routes toward realistic ~65 mph interstate pacing
+    if (osrmMph >= 45 && osrmMph < 66) {
+        const adjustedMph = Math.min(66, osrmMph * 1.2);
+        const adjustedMins = (roadMiles / adjustedMph) * 60 + 10; // +10 min city/campus entry-exit
+        return Math.round(Math.min(rawMins, adjustedMins));
+    }
+
+    return Math.round(rawMins);
+}
+
+async function getDrivingMinutes(homeLat, homeLon, colLat, colLon, airMiles) {
+    const cacheKey = `${homeLat.toFixed(4)},${homeLon.toFixed(4)}|${colLat.toFixed(4)},${colLon.toFixed(4)}`;
+    if (travelTimeCache.has(cacheKey)) {
+        return travelTimeCache.get(cacheKey);
+    }
+
+    try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${homeLon},${homeLat};${colLon},${colLat}?overview=false`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('OSRM unavailable');
+
+        const data = await res.json();
+        if (data.code === 'NoRoute') {
+            const noRouteResult = { minutes: null, isEstimate: false };
+            travelTimeCache.set(cacheKey, noRouteResult);
+            return noRouteResult;
+        }
+
+        if (data.code === 'Ok' && data.routes && data.routes[0]) {
+            const route = data.routes[0];
+            const calibratedMins = calibrateUSDrivingMinutes(route.duration, route.distance);
+            const exactResult = {
+                minutes: calibratedMins,
+                isEstimate: false
+            };
+            travelTimeCache.set(cacheKey, exactResult);
+            return exactResult;
+        }
+    } catch (err) {
+        console.warn("OSRM route lookup failed, using driving estimate:", err);
+    }
+
+    // Fallback road estimate (~1.18x straight-line distance at U.S. highway pace)
+    const fallbackMph = airMiles > 40 ? 64 : 42;
+    const estMinutes = Math.round(((airMiles * 1.18) / fallbackMph) * 60 + 10);
+    return { minutes: estMinutes, isEstimate: true };
+}
+
+function getNonstopFlightMinutes(airMiles) {
+    // Average commercial jet cruise (~500 mph) + 30 min taxi, climb & descent
+    return Math.round((airMiles / 500) * 60 + 30);
+}
+
+async function renderTravelTimesInto(containerEl, college, isSidePanel) {
+    if (!containerEl) return;
+
+    if (!userHomeLocation || !college || !college.Latitude || !college.Longitude) {
+        containerEl.innerHTML = '';
+        if (isSidePanel) containerEl.classList.remove('has-travel');
+        return;
+    }
+
+    const colLat = parseFloat(college.Latitude);
+    const colLon = parseFloat(college.Longitude);
+    if (isNaN(colLat) || isNaN(colLon)) {
+        containerEl.innerHTML = '';
+        if (isSidePanel) containerEl.classList.remove('has-travel');
+        return;
+    }
+
+    const requestId = `${college.Name}|${userHomeLocation.lat}|${userHomeLocation.lon}`;
+    containerEl.setAttribute('data-travel-req', requestId);
+
+    const airMiles = calculateDistanceMiles(userHomeLocation.lat, userHomeLocation.lon, colLat, colLon);
+    const flightMinutes = getNonstopFlightMinutes(airMiles);
+    const showFlight = flightMinutes >= 60; // Hide flight if under 1 hour
+
+    const mapsDriveUrl = `https://www.google.com/maps/dir/?api=1&origin=${userHomeLocation.lat},${userHomeLocation.lon}&destination=${colLat},${colLon}&travelmode=driving`;
+    const flightDest = [college.City || college.Name, college.State || ''].filter(Boolean).join(' ');
+    const googleFlightsUrl = `https://www.google.com/travel/flights?q=${encodeURIComponent(`nonstop flights from ${userHomeLocation.label} to ${flightDest}`)}`;
+
+    const carSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"></path><circle cx="6.5" cy="16.5" r="2.5"></circle><circle cx="16.5" cy="16.5" r="2.5"></circle></svg>`;
+    const planeSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg>`;
+
+    const flightPillHTML = showFlight
+        ? `<a href="${googleFlightsUrl}" target="_blank" rel="noopener noreferrer" class="travel-pill" title="Search nonstop flights on Google Flights">${planeSvg}<span>${formatTravelDuration(flightMinutes)} nonstop</span></a>`
+        : '';
+
+    // Show immediate loading state while fetching road drive time
+    containerEl.innerHTML = `<span class="travel-loading">Calculating drive...</span>${flightPillHTML}`;
+    if (isSidePanel) containerEl.classList.add('has-travel');
+
+    const driveResult = await getDrivingMinutes(userHomeLocation.lat, userHomeLocation.lon, colLat, colLon, airMiles);
+
+    // Ignore stale response if the user clicked a different college before this finished
+    if (containerEl.getAttribute('data-travel-req') !== requestId) return;
+
+    const drivePillHTML = driveResult.minutes !== null
+        ? `<a href="${mapsDriveUrl}" target="_blank" rel="noopener noreferrer" class="travel-pill" title="Open driving directions in Google Maps">${carSvg}<span>${driveResult.isEstimate ? '~' : ''}${formatTravelDuration(driveResult.minutes)} drive</span></a>`
+        : '';
+
+    containerEl.innerHTML = `${drivePillHTML}${flightPillHTML}`;
+    if (isSidePanel) {
+        containerEl.classList.toggle('has-travel', Boolean(drivePillHTML || flightPillHTML));
+    }
+}
+
+// ==========================================
+// --- MOBILE SYNCED COMPARISON SHEET ---
+// ==========================================
+function getCollegeRankingsMap(college) {
+    const normalized = {};
+    Object.keys(college || {}).forEach(k => {
+        normalized[k.trim().toLowerCase()] = college[k];
+    });
+
+    const sources = [
+        { keys: ['us news ranking', 'u.s. news ranking', 'us news'], label: 'US News' },
+        { keys: ['wall street journal ranking', 'wsj ranking', 'wall street journal'], label: 'WSJ' },
+        { keys: ['linkedin ranking', 'linkedin'], label: 'LinkedIn' },
+        { keys: ['niche ranking', 'niche'], label: 'Niche' }
+    ];
+
+    const result = {};
+    sources.forEach(src => {
+        const key = src.keys.find(k =>
+            normalized[k] !== undefined &&
+            normalized[k] !== null &&
+            normalized[k].toString().trim() !== ''
+        );
+        let val = key ? normalized[key].toString().trim() : '';
+        if (val && /^\d+$/.test(val)) val = `#${val}`;
+        result[src.label] = val;
+    });
+    return result;
+}
+
+function parseCompareNumber(val) {
+    if (val === undefined || val === null) return NaN;
+    const match = String(val).replace(/,/g, '').match(/\d+(\.\d+)?/);
+    return match ? parseFloat(match[0]) : NaN;
+}
+
+function renderMobileCompareSheet(colA, colB) {
+    const sheet = document.getElementById('mobile-compare-sheet');
+    if (!sheet || !colA || !colB) return;
+
+    const favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+    const isFav = (name) => favorites.some(f => (typeof f === 'string' ? f : f.name) === name);
+
+    const icons = {
+        pin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`,
+        award: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>`,
+        admissions: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
+        campus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>`
+    };
+
+    const buildColHeader = (college) => {
+        const photo = college['Photo 1'] || college['Image'] || '';
+        const city = college['City'] || 'Unknown City';
+        const state = college['State'] || 'Unknown State';
+        const homeUrl = (college['Home Page'] || '').replace(/"/g, '&quot;');
+        const safeName = (college.Name || '').replace(/"/g, '&quot;');
+        const fav = isFav(college.Name);
+
+        return `
+            <div class="mobile-compare-col-head">
+                <div class="mobile-compare-photo-wrap">
+                    ${photo ? `<img src="${photo}" alt="${safeName}" class="mobile-compare-img">` : ''}
+                    <button class="compare-fav-btn" data-college="${safeName}" onclick="toggleCompareFavorite(this)" aria-label="Toggle Favorite">
+                        <svg class="compare-heart-svg" width="15" height="15" viewBox="0 0 24 24" fill="${fav ? '#111111' : 'none'}" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    </button>
+                </div>
+                <h3 class="mobile-compare-name" data-url="${homeUrl}" onclick="openCollegeHomePage(this)">${college.Name}</h3>
+                <p class="mobile-compare-loc">${city}, ${state}</p>
+            </div>
+        `;
+    };
+
+    const buildMetric = (label, leftHTML, rightHTML) => `
+        <div class="mobile-compare-metric">
+            <div class="mobile-compare-row-label">${label}</div>
+            <div class="mobile-compare-row-values">
+                <div class="mobile-compare-cell">${leftHTML}</div>
+                <div class="mobile-compare-cell">${rightHTML}</div>
+            </div>
+        </div>
+    `;
+
+    const buildBarMetric = (label, rawA, rawB, fixedMax = null) => {
+        const numA = parseCompareNumber(rawA);
+        const numB = parseCompareNumber(rawB);
+        const maxVal = fixedMax || Math.max(isNaN(numA) ? 0 : numA, isNaN(numB) ? 0 : numB, 1);
+
+        const pctA = !isNaN(numA) ? Math.min(100, Math.max(6, Math.round((numA / maxVal) * 100))) : 0;
+        const pctB = !isNaN(numB) ? Math.min(100, Math.max(6, Math.round((numB / maxVal) * 100))) : 0;
+
+        const barA = pctA ? `<div class="mc-bar-track"><div class="mc-bar-fill" style="width:${pctA}%"></div></div>` : '';
+        const barB = pctB ? `<div class="mc-bar-track"><div class="mc-bar-fill" style="width:${pctB}%"></div></div>` : '';
+
+        return buildMetric(
+            label,
+            `<span>${rawA || 'N/A'}</span>${barA}`,
+            `<span>${rawB || 'N/A'}</span>${barB}`
+        );
+    };
+
+    const buildChipMetric = (label, rawA, rawB) => buildMetric(
+        label,
+        `<span class="mc-chip">${rawA || 'N/A'}</span>`,
+        `<span class="mc-chip">${rawB || 'N/A'}</span>`
+    );
+
+    // 1. From Your Location card (highlights closer college)
+    let travelCardHTML = '';
+    if (userHomeLocation) {
+        const distTextA = getDistanceText(colA).replace('Distance from Home: ', '') || 'N/A';
+        const distTextB = getDistanceText(colB).replace('Distance from Home: ', '') || 'N/A';
+        const milesA = parseCompareNumber(distTextA);
+        const milesB = parseCompareNumber(distTextB);
+        const aCloser = !isNaN(milesA) && !isNaN(milesB) && milesA < milesB;
+        const bCloser = !isNaN(milesA) && !isNaN(milesB) && milesB < milesA;
+
+        travelCardHTML = `
+            <div class="mobile-compare-card">
+                <div class="mobile-compare-card-head">${icons.pin}<span>From Your Location</span></div>
+                ${buildMetric(
+                    'Distance & Travel',
+                    `<span class="${aCloser ? 'mc-val-highlight' : ''}">${distTextA}</span><div class="mobile-compare-travel" id="mobile-compare-travel-0"></div>`,
+                    `<span class="${bCloser ? 'mc-val-highlight' : ''}">${distTextB}</span><div class="mobile-compare-travel" id="mobile-compare-travel-1"></div>`
+                )}
+            </div>
+        `;
+    }
+
+    // 2. Rankings card (highlights higher rank)
+    const rankA = getCollegeRankingsMap(colA);
+    const rankB = getCollegeRankingsMap(colB);
+    const rankingRows = ['US News', 'WSJ', 'LinkedIn', 'Niche']
+        .filter(org => rankA[org] || rankB[org])
+        .map(org => {
+            const rA = rankA[org];
+            const rB = rankB[org];
+            const nA = parseCompareNumber(rA);
+            const nB = parseCompareNumber(rB);
+            const aTop = !isNaN(nA) && !isNaN(nB) && nA < nB;
+            const bTop = !isNaN(nA) && !isNaN(nB) && nB < nA;
+
+            return buildMetric(
+                org,
+                rA ? `<span class="mc-rank-pill ${aTop ? 'is-top' : ''}">${rA}</span>` : '—',
+                rB ? `<span class="mc-rank-pill ${bTop ? 'is-top' : ''}">${rB}</span>` : '—'
+            );
+        })
+        .join('');
+
+    const rankingsCardHTML = rankingRows
+        ? `<div class="mobile-compare-card">
+               <div class="mobile-compare-card-head">${icons.award}<span>Rankings</span></div>
+               ${rankingRows}
+           </div>`
+        : '';
+
+    // 3. Admissions & Cost card (visual Acceptance Rate bar + lower Tuition highlight)
+    const tuitionA = colA['Tuition'] || 'N/A';
+    const tuitionB = colB['Tuition'] || 'N/A';
+    const tNumA = parseCompareNumber(tuitionA);
+    const tNumB = parseCompareNumber(tuitionB);
+    const aCheaper = !isNaN(tNumA) && !isNaN(tNumB) && tNumA < tNumB;
+    const bCheaper = !isNaN(tNumA) && !isNaN(tNumB) && tNumB < tNumA;
+
+    const admissionsCardHTML = `
+        <div class="mobile-compare-card">
+            <div class="mobile-compare-card-head">${icons.admissions}<span>Admissions &amp; Cost</span></div>
+            ${buildBarMetric('Acceptance Rate', colA['Acceptance Rate'], colB['Acceptance Rate'], 100)}
+            ${buildMetric(
+                'Tuition',
+                `<span class="${aCheaper ? 'mc-val-highlight' : ''}">${tuitionA}</span>`,
+                `<span class="${bCheaper ? 'mc-val-highlight' : ''}">${tuitionB}</span>`
+            )}
+            ${buildChipMetric('Institution Type', colA['Public or Private'], colB['Public or Private'])}
+        </div>
+    `;
+
+    // 4. Campus Life card (proportional size bars + crisp category chips)
+    const campusCardHTML = `
+        <div class="mobile-compare-card">
+            <div class="mobile-compare-card-head">${icons.campus}<span>Campus Life</span></div>
+            ${buildBarMetric('Total Undergrad Size', colA['Total Undergrade Size'], colB['Total Undergrade Size'])}
+            ${buildBarMetric('Freshmen Class Size', colA['Freshmen Class Size'], colB['Freshmen Class Size'])}
+            ${buildChipMetric('Campus Setting', colA['Location'], colB['Location'])}
+            ${buildMetric('Athletic Division', colA['Division Description'] || 'N/A', colB['Division Description'] || 'N/A')}
+            ${buildChipMetric('Gender', colA['Gender'], colB['Gender'])}
+            ${buildMetric('PWI / HBCU', `${colA['PWI'] || 'N/A'} / ${colA['HBCU'] || 'N/A'}`, `${colB['PWI'] || 'N/A'} / ${colB['HBCU'] || 'N/A'}`)}
+        </div>
+    `;
+
+    sheet.innerHTML = `
+        <div class="mobile-compare-sticky-header">
+            ${buildColHeader(colA)}
+            ${buildColHeader(colB)}
+        </div>
+        <div class="mobile-compare-rows">
+            ${travelCardHTML}
+            ${rankingsCardHTML}
+            ${admissionsCardHTML}
+            ${campusCardHTML}
+            <div class="mobile-compare-actions">
+                <button onclick="removeFromCompare(0, event)" class="compare-remove-btn">Remove Left</button>
+                <button onclick="removeFromCompare(1, event)" class="compare-remove-btn">Remove Right</button>
+            </div>
+        </div>
+    `;
+
+    // Populate live drive & nonstop flight badges inside the mobile sheet
+    if (userHomeLocation) {
+        const mTravel0 = document.getElementById('mobile-compare-travel-0');
+        const mTravel1 = document.getElementById('mobile-compare-travel-1');
+        if (mTravel0) renderTravelTimesInto(mTravel0, colA, false);
+        if (mTravel1) renderTravelTimesInto(mTravel1, colB, false);
+    }
+}
+
+function updateMobileMapToggleLabel(isPeeking) {
+    const btn = document.getElementById('mobile-compare-map-toggle');
+    if (btn) {
+        const label = isPeeking ? 'Back to Compare' : 'View Map';
+        btn.setAttribute('title', label);
+        btn.setAttribute('aria-label', label);
+    }
+}
+
+const mobileCompareMapToggleBtn = document.getElementById('mobile-compare-map-toggle');
+if (mobileCompareMapToggleBtn) {
+    mobileCompareMapToggleBtn.addEventListener('click', () => {
+        const modal = document.getElementById('compare-modal');
+        if (!modal) return;
+
+        const isPeeking = modal.classList.toggle('map-peek');
+        updateMobileMapToggleLabel(isPeeking);
+
+        if (isPeeking && Array.isArray(collegesToCompare) && collegesToCompare.length > 0) {
+            setTimeout(() => {
+                highlightComparePins(collegesToCompare);
+            }, 60);
+        }
+    });
+}
+
+// ==========================================
+// --- AUTO HAMBURGER WHEN NAV GETS TIGHT ---
+// ==========================================
+function updateSuperNavLayout() {
+    const superNav = document.getElementById('super-nav');
+    const logoTitle = document.getElementById('logo-title');
+    const navLinks = document.getElementById('super-nav-links');
+    if (!superNav || !logoTitle || !navLinks) return;
+
+    // Phones (850px and below) already use the built-in mobile hamburger layout
+    if (window.innerWidth <= 850) {
+        superNav.classList.remove('nav-compact');
+        return;
+    }
+
+    const wasOpen = navLinks.classList.contains('open');
+    superNav.classList.remove('nav-compact');
+    navLinks.classList.remove('open');
+
+    const navStyle = window.getComputedStyle(superNav);
+    const horizontalPadding =
+        (parseFloat(navStyle.paddingLeft) || 0) +
+        (parseFloat(navStyle.paddingRight) || 0);
+    const availableWidth = superNav.clientWidth - horizontalPadding;
+    const minGap = 32; // Minimum space before collapsing to hamburger
+
+    const neededWidth = logoTitle.scrollWidth + navLinks.scrollWidth + minGap;
+    const shouldCollapse = neededWidth > availableWidth;
+
+    superNav.classList.toggle('nav-compact', shouldCollapse);
+    if (shouldCollapse && wasOpen) {
+        navLinks.classList.add('open');
+    }
+}
+
+updateSuperNavLayout();
+window.addEventListener('resize', updateSuperNavLayout);
+if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(updateSuperNavLayout);
+}

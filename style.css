@@ -4667,3 +4667,1227 @@ h1, h2, h3, h4, h5,
 .tier-reach { background-color: var(--tier-reach-color, #c04937); }
 .tier-target { background-color: var(--tier-target-color, #d4913b); }
 .tier-safety { background-color: var(--tier-safety-color, #dfc17c); }
+
+/* ========================================== */
+/* --- UNIFIED NAV SPACING & LOCATION PIN --- */
+/* ========================================== */
+#top-nav .action-buttons,
+#top-nav .right-nav-buttons {
+    gap: var(--space-2) !important;
+}
+
+@media (max-width: 850px) {
+    #top-nav {
+        gap: var(--space-2) !important;
+    }
+}
+
+.location-pin-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+#nav-location-btn {
+    color: #ffffff;
+}
+
+#nav-location-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    border-color: #ffffff !important;
+}
+
+#nav-location-btn.active-filter {
+    background-color: #ffffff !important;
+    color: var(--color-primary) !important;
+    border-color: #ffffff !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.location-popover {
+    display: none;
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    width: 288px;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-4);
+    z-index: 4000;
+    box-sizing: border-box;
+}
+
+.location-popover.show {
+    display: block;
+}
+
+.location-popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+}
+
+.location-popover-title {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.location-popover-close {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.location-popover-close:hover {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+}
+
+.location-popover-hint {
+    margin: 0 0 var(--space-3) 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.location-search-form {
+    display: flex;
+    gap: var(--space-2);
+}
+
+#user-location-input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+#user-location-input:focus {
+    border-color: var(--color-primary);
+}
+
+#user-location-submit {
+    padding: var(--space-2) var(--space-3);
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#user-location-submit:hover:not(:disabled) {
+    background-color: var(--color-accent);
+    transform: translateY(-1px);
+}
+
+#user-location-submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.active-location-status {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.active-location-status.hidden {
+    display: none;
+}
+
+#active-location-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.clear-location-btn {
+    padding: 4px 8px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary-tint);
+    color: var(--color-accent);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+.clear-location-btn:hover {
+    background-color: #cddbcd;
+}
+
+.home-pin-tooltip {
+    background-color: var(--color-text);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+}
+
+.home-pin-tooltip::before {
+    border-top-color: var(--color-text);
+}
+
+@media (max-width: 850px) {
+    .location-popover {
+        position: fixed;
+        top: 112px;
+        left: var(--space-3);
+        right: var(--space-3);
+        width: auto;
+    }
+}
+
+/* ========================================== */
+/* --- LOCATION AUTOCOMPLETE & DISTANCE --- */
+/* ========================================== */
+.location-suggestions {
+    display: none;
+    margin-top: var(--space-2);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.location-suggestions.show {
+    display: block;
+}
+
+.location-suggestion-item {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--font-body);
+    transition: background-color 0.15s ease;
+}
+
+.location-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.location-suggestion-item:hover {
+    background-color: var(--color-primary-tint);
+}
+
+.location-suggestion-main {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+    line-height: 1.3;
+}
+
+.location-suggestion-sub {
+    font-size: 11.5px;
+    color: var(--color-text-muted);
+    line-height: 1.3;
+}
+
+/* Centered Distance from Home directly under college location */
+.panel-distance {
+    display: none;
+    padding: 0 25px;
+    text-align: center;
+    color: #777777;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin: -18px 0 24px 0;
+}
+
+.panel-distance.has-distance {
+    display: block;
+}
+
+.compare-distance {
+    margin: -8px 0 var(--space-3) 0;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+/* "Use My Current Location" option inside the address dropdown */
+.location-current-btn {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    background-color: var(--color-bg);
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-primary);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.location-current-btn:last-child {
+    border-bottom: none;
+}
+
+.location-current-btn:hover {
+    background-color: var(--color-primary-tint);
+    color: var(--color-accent);
+}
+
+.location-current-btn svg {
+    flex-shrink: 0;
+}
+
+/* ========================================== */
+/* --- PIN DROP-IN & NEWSLETTER SLIDE-UP --- */
+/* ========================================== */
+@keyframes pinDropIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.85);
+    }
+    75% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.custom-svg-icon.pin-drop-in svg {
+    opacity: 0;
+    transform-origin: bottom center;
+    animation: pinDropIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--pin-delay, 0ms) forwards;
+    will-change: transform, opacity;
+}
+
+/* Smooth slide-up from below the viewport for Newsletter & Promo popups */
+.email-popup {
+    transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.4s ease;
+}
+
+.email-popup.hidden {
+    opacity: 0;
+    transform: translateY(calc(100% + 40px));
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .custom-svg-icon.pin-drop-in svg {
+        opacity: 1;
+        animation: none;
+    }
+
+    .email-popup {
+        transition: opacity 0.2s ease;
+    }
+
+    .email-popup.hidden {
+        transform: none;
+    }
+}
+
+/* ========================================== */
+/* --- DRIVE & NONSTOP FLIGHT TRAVEL TIMES --- */
+/* ========================================== */
+.panel-travel-times {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0 25px;
+    margin: -14px 0 20px 0;
+}
+
+.panel-travel-times.has-travel {
+    display: flex;
+}
+
+.compare-travel-times {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -6px 0 var(--space-3) 0;
+}
+
+.compare-travel-times:empty {
+    display: none;
+}
+
+.travel-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.2;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.travel-pill:hover {
+    background-color: var(--color-primary-tint);
+    border-color: var(--color-primary);
+    color: var(--color-accent);
+}
+
+.travel-pill svg {
+    flex-shrink: 0;
+}
+
+.travel-loading {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+/* ========================================== */
+/* --- BUTTON SPINNER, MOBILE HISTORY & POPUPS --- */
+/* ========================================== */
+#user-location-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn-spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+}
+
+/* Hide Newsletter & Promo popups while Compare is open without resetting user-closed state */
+body.compare-mode-active .email-popup {
+    opacity: 0 !important;
+    transform: translateY(calc(100% + 40px)) !important;
+    pointer-events: none !important;
+}
+
+/* Phones: turn Recent History into a compact icon-only circle matching the Random button */
+@media (max-width: 850px) {
+    .floating-history-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 50%;
+        justify-content: center;
+        gap: 0;
+    }
+
+    .history-btn-text {
+        display: none;
+    }
+}
+
+/* ========================================== */
+/* --- MOBILE FULL-SCREEN SYNCED COMPARE --- */
+/* ========================================== */
+.mobile-compare-map-toggle,
+.mobile-compare-sheet {
+    display: none;
+}
+
+@media (max-width: 850px) {
+    /* Hide the floating tray while the mobile compare sheet or map-peek is open */
+    body.compare-mode-active #compare-tray {
+        display: none !important;
+    }
+
+    body.compare-mode-active .floating-controls-wrapper {
+        display: none !important;
+    }
+
+   #compare-modal {
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        padding: 0 !important;
+    }
+
+    #compare-modal .compare-modal-content {
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: env(safe-area-inset-top, 0px) 0 0 0 !important;
+        background-color: var(--color-bg) !important;
+    }
+
+    /* Hide desktop 2-card grid on phones; show synced sheet */
+    #compare-modal .compare-grid {
+        display: none !important;
+    }
+
+    /* Frosted translucent X positioned on the top-right corner of the right photo */
+    #close-compare-btn {
+        top: calc(env(safe-area-inset-top, 0px) + 16px) !important;
+        right: 18px !important;
+        z-index: 30 !important;
+        width: 30px !important;
+        height: 30px !important;
+        background-color: rgba(255, 255, 255, 0.58) !important;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.78) !important;
+        color: var(--color-text) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    #close-compare-btn:hover {
+        background-color: rgba(255, 255, 255, 0.85) !important;
+    }
+
+    /* Fixed circular floating Map button on bottom-right (stays in place, changes color when active) */
+    .mobile-compare-map-toggle {
+        position: fixed;
+        bottom: max(20px, calc(16px + env(safe-area-inset-bottom)));
+        right: 20px;
+        z-index: 100010;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid var(--color-primary);
+        background-color: var(--color-primary);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        pointer-events: auto;
+        box-shadow: var(--shadow-md);
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .mobile-compare-map-toggle:active {
+        transform: scale(0.95);
+    }
+
+    .mobile-compare-sheet {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Pinned 2-column college header starting right at the top */
+    .mobile-compare-sticky-header {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+        padding: 10px var(--space-3) var(--space-3) var(--space-3);
+        background-color: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
+        flex-shrink: 0;
+        z-index: 5;
+    }
+
+    .mobile-compare-col-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        min-width: 0;
+    }
+
+    .mobile-compare-photo-wrap {
+        position: relative;
+        width: 100%;
+        margin-bottom: var(--space-2);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+    }
+
+    .mobile-compare-photo-wrap::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(26, 31, 27, 0.26) 0%, transparent 45%);
+        pointer-events: none;
+    }
+
+    .mobile-compare-img {
+        width: 100%;
+        height: 94px;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* Favorite heart anchored to the bottom-left of each photo */
+    .mobile-compare-photo-wrap .compare-fav-btn {
+        position: absolute;
+        bottom: 6px;
+        left: 6px;
+        top: auto;
+        right: auto;
+        z-index: 2;
+        width: 30px;
+        height: 30px;
+        background-color: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: var(--radius-pill);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .mobile-compare-name {
+        margin: 0 0 2px 0;
+        font-family: var(--font-heading);
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--color-text);
+        cursor: pointer;
+    }
+
+    .mobile-compare-name:hover {
+        text-decoration: underline;
+        color: var(--color-accent);
+    }
+
+    .mobile-compare-loc {
+        margin: 0;
+        font-size: 11.5px;
+        color: var(--color-text-muted);
+    }
+
+    /* Scrollable grouped comparison cards */
+    .mobile-compare-rows {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: var(--space-3) var(--space-3) calc(84px + env(safe-area-inset-bottom)) var(--space-3);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+    }
+
+    .mobile-compare-card {
+        flex-shrink: 0;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    .mobile-compare-card-head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 10px var(--space-3);
+        background-color: var(--color-bg);
+        border-bottom: 1px solid var(--color-border);
+        font-family: var(--font-heading);
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-accent);
+    }
+
+    .mobile-compare-card-head svg {
+        color: var(--color-primary);
+        flex-shrink: 0;
+    }
+
+    .mobile-compare-metric {
+        padding: 11px var(--space-3);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .mobile-compare-metric:last-child {
+        border-bottom: none;
+    }
+
+    .mobile-compare-row-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--color-text-muted);
+        text-align: center;
+        margin-bottom: 7px;
+    }
+
+    .mobile-compare-row-values {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+    }
+
+    .mobile-compare-cell {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--color-text);
+        text-align: center;
+        padding: 2px var(--space-2);
+        line-height: 1.35;
+        word-break: break-word;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .mobile-compare-cell:first-child {
+        border-right: 1px solid var(--color-border);
+    }
+
+    /* Highlighted standout value pill (lower tuition, higher rank, closer distance) */
+    .mc-val-highlight {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-primary-tint);
+        color: var(--color-accent);
+        font-weight: 700;
+    }
+
+    .mc-rank-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-bg);
+        border: 1px solid var(--color-border);
+        font-family: var(--font-heading);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--color-accent);
+    }
+
+    .mc-rank-pill.is-top {
+        background-color: var(--color-primary-tint);
+        border-color: var(--color-primary);
+    }
+
+    .mc-chip {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-bg);
+        border: 1px solid var(--color-border);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-text);
+    }
+
+    /* Proportional comparison bar under Acceptance Rate & Campus Sizes */
+    .mc-bar-track {
+        width: 100%;
+        max-width: 112px;
+        height: 6px;
+        background-color: var(--color-bg);
+        border-radius: var(--radius-pill);
+        overflow: hidden;
+        border: 1px solid var(--color-border);
+    }
+
+    .mc-bar-fill {
+        height: 100%;
+        background-color: var(--color-primary);
+        border-radius: var(--radius-pill);
+        transition: width 0.35s ease;
+    }
+
+    .mobile-compare-cell:last-child .mc-bar-fill {
+        background-color: var(--color-accent);
+    }
+
+    .mobile-compare-travel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin-top: 2px;
+    }
+
+    .mobile-compare-travel .travel-pill {
+        font-size: 11px;
+        padding: 3px 8px;
+    }
+
+    .mobile-compare-actions {
+        flex-shrink: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+        margin-top: var(--space-1);
+    }
+
+    .mobile-compare-actions .compare-remove-btn {
+        margin-top: 0;
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    /* Map Peek mode: hide sheet, keep full map interactive, keep X top-right & Map button bottom-right */
+    #compare-modal.map-peek .compare-modal-content {
+        background-color: transparent !important;
+        pointer-events: none !important;
+        box-shadow: none !important;
+    }
+
+    #compare-modal.map-peek .mobile-compare-sheet {
+        display: none !important;
+    }
+
+    #compare-modal.map-peek #close-compare-btn {
+        pointer-events: auto !important;
+        background-color: rgba(255, 255, 255, 0.92) !important;
+        box-shadow: var(--shadow-md);
+    }
+
+    /* Active Map button flips to Rich Walnut Brown without moving */
+    #compare-modal.map-peek .mobile-compare-map-toggle {
+        background-color: var(--color-accent);
+        border-color: var(--color-accent);
+        color: #ffffff;
+    }
+}
+
+/* ========================================== */
+/* --- COMPACT TRAY & MOBILE BUTTON SHIFT --- */
+/* ========================================== */
+#run-compare-btn {
+    display: none !important;
+}
+
+#compare-tray .tray-content {
+    gap: 0;
+}
+
+.floating-controls-wrapper,
+.history-panel {
+    transition: bottom 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@media (max-width: 850px) {
+    /* Shrink tray to tightly fit just the 2 college slots */
+    #compare-tray.has-colleges {
+        width: auto !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        bottom: max(14px, env(safe-area-inset-bottom)) !important;
+        padding: var(--space-2) !important;
+    }
+
+    #compare-tray .tray-slots {
+        gap: 10px;
+    }
+
+    /* Lift Random & Recent History buttons above the compare tray so they are never covered */
+    body.compare-tray-active .floating-controls-wrapper {
+        bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+    }
+
+    body.compare-tray-active .history-panel {
+        bottom: calc(164px + env(safe-area-inset-bottom)) !important;
+    }
+}
+
+/* ========================================== */
+/* --- DESKTOP UNIFIED-SCROLL COMPARE UI --- */
+/* ========================================== */
+@media (min-width: 851px) {
+    #compare-modal .compare-modal-content {
+        background-color: #f8fafb;
+        padding: 52px var(--space-3) 0 var(--space-3);
+    }
+
+   /* Single unified scroll for both compared colleges */
+    #compare-modal .compare-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: max-content;
+        align-content: start;
+        align-items: stretch;
+        gap: var(--space-3);
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+        padding-bottom: var(--space-5);
+    }
+
+    #compare-modal .compare-grid::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #compare-modal .compare-grid::-webkit-scrollbar-thumb {
+        background: #d1dadd;
+        border-radius: 10px;
+    }
+
+    /* Let cards expand to their full height so .compare-grid scrolls them together */
+    #compare-modal .compare-block {
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0;
+        background-color: #f8fafb;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+    }
+
+    #compare-modal .compare-img {
+        width: 100%;
+        height: 175px;
+        object-fit: cover;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        margin-bottom: 0;
+        display: block;
+    }
+
+    #compare-modal .compare-card-header {
+        grid-template-columns: 36px 1fr 36px;
+        padding: 16px 14px 4px 14px;
+        margin-bottom: 0;
+    }
+
+    #compare-modal .compare-title-link {
+        font-size: 19px;
+        font-weight: 800;
+        color: #111111;
+        letter-spacing: -0.4px;
+        line-height: 1.2;
+    }
+
+    #compare-modal .compare-title-link:hover {
+        color: var(--color-primary);
+    }
+
+    #compare-modal .compare-fav-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: #ffffff;
+        border: 1px solid #eeeeee;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    #compare-modal .compare-fav-btn:hover {
+        background-color: #ffffff;
+        transform: scale(1.06);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    #compare-modal .compare-location {
+        padding: 0 14px;
+        margin: 4px 0 14px 0;
+        color: #777777;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+    }
+
+    #compare-modal .compare-distance {
+        padding: 0 14px;
+        margin: -8px 0 14px 0;
+        color: #777777;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    #compare-modal .compare-travel-times {
+        padding: 0 14px;
+        margin: -6px 0 14px 0;
+    }
+
+    /* Elevated white data card matching #panel-info */
+    #compare-modal .compare-info-card {
+        background-color: #ffffff;
+        margin: 0 12px 14px 12px;
+        padding: 16px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #compare-modal .compare-info-card .stat-circles-wrapper {
+        gap: 10px;
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+    }
+
+    #compare-modal .compare-info-card .stat-circles-row {
+        gap: 10px;
+    }
+
+    #compare-modal .compare-info-card .stat-circle {
+        width: clamp(86px, 7.2vw, 108px);
+        height: clamp(86px, 7.2vw, 108px);
+        padding: 8px;
+    }
+
+    #compare-modal .compare-info-card .stat-circle-label {
+        font-size: 9.5px;
+        margin-bottom: 3px;
+    }
+
+    #compare-modal .compare-info-card .stat-circle-value {
+        font-size: 15px;
+    }
+
+    #compare-modal .compare-info-card .panel-details-list {
+        font-size: 13.5px;
+        color: #444444;
+        line-height: 1.8;
+        margin-bottom: 18px;
+    }
+
+    #compare-modal .compare-info-card .panel-details-list b {
+        color: #111111;
+        font-weight: 700;
+        margin-right: 4px;
+    }
+
+    #compare-modal .compare-info-card .compare-remove-btn {
+        margin-top: auto;
+    }
+}
+
+
+
+/* ================================================== */
+/* --- BULLETPROOF TABLET & CHROME NAV VISIBILITY --- */
+/* ================================================== */
+
+/* 1. Use dynamic viewport height so Chrome's tab/address bar never clips the top */
+html, body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 2. Lock the nav bars so Chrome can never shrink or hide them */
+#super-nav,
+#top-nav {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+#super-nav {
+    position: relative !important;
+    z-index: 9999 !important;
+    min-height: 52px !important;
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
+}
+
+/* 3. Always show the site title + main nav tabs on ALL tablets (768px+, portrait & landscape) */
+@media (min-width: 768px) {
+    #super-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: max(8px, env(safe-area-inset-top)) 16px 8px 16px !important;
+        gap: 12px !important;
+    }
+
+    #logo-title {
+        display: block !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        font-size: clamp(16px, 2vw, 22px) !important;
+        margin: 0 !important;
+    }
+
+    .desktop-title {
+        display: inline !important;
+    }
+
+    .mobile-title,
+    .mobile-nav-btn {
+        display: none !important;
+    }
+
+    .super-nav-links {
+        display: flex !important;
+        position: static !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        margin-left: auto !important;
+        padding: 0 !important;
+        width: auto !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .super-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        width: auto !important;
+        padding: 6px 10px !important;
+        font-size: clamp(13px, 1.5vw, 15px) !important;
+        border-bottom: none !important;
+    }
+}
+
+/* ========================================== */
+/* --- SINGLE-LINE NAV & AUTO HAMBURGER --- */
+/* ========================================== */
+#logo-title,
+.super-nav-links,
+.super-link {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+/* Auto-collapse to hamburger menu whenever links get too close to the site title */
+#super-nav.nav-compact {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    padding: 12px 20px !important;
+}
+
+#super-nav.nav-compact .mobile-nav-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    color: var(--color-primary) !important;
+    cursor: pointer !important;
+    padding: 4px !important;
+    line-height: 1 !important;
+}
+
+#super-nav.nav-compact.nav-blue .mobile-nav-btn {
+    color: #ffffff !important;
+}
+
+#super-nav.nav-compact .super-nav-links {
+    display: none !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin-left: 0 !important;
+    background-color: var(--color-surface) !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    box-shadow: var(--shadow-md) !important;
+    border-top: 1px solid var(--color-border) !important;
+    z-index: 10000 !important;
+}
+
+#super-nav.nav-compact .super-nav-links.open {
+    display: flex !important;
+}
+
+#super-nav.nav-compact .super-link {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    padding: 16px 20px !important;
+    border-bottom: 1px solid var(--color-border) !important;
+    box-sizing: border-box !important;
+    font-size: 16px !important;
+}
+
+#super-nav.nav-compact .super-link:last-child {
+    border-bottom: none !important;
+}
+
+#super-nav.nav-compact.nav-blue .super-nav-links {
+    background-color: var(--color-primary) !important;
+    border-top: 1px solid var(--color-primary-tint) !important;
+}
+
+#super-nav.nav-compact.nav-blue .super-link {
+    border-bottom: 1px solid var(--color-primary-tint) !important;
+}
