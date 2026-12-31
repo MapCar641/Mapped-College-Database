@@ -23,8 +23,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 
-<link rel="stylesheet" href="style.css?v=4">
-<script src="script.js" defer></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script src="script.js?v=5" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 </head>
 <body>
@@ -91,8 +91,9 @@
             </div>
         </div>
 
-        <button id="mobile-filter-toggle" class="mobile-filter-btn" title="More Filters">
+        <button id="mobile-filter-toggle" class="mobile-filter-btn" title="More Filters" aria-label="More Filters" aria-expanded="false">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+            <span id="filter-count-badge" class="filter-count-badge hidden" aria-hidden="true">0</span>
         </button>
 
         <div class="location-pin-wrapper">
@@ -333,6 +334,11 @@
 
     <div id="map"></div>
 
+    <div id="active-filter-bar" class="active-filter-bar hidden" role="status" aria-live="polite">
+        <span id="active-filter-summary"></span>
+        <button type="button" id="quick-clear-filters-btn" class="quick-clear-filters-btn">Clear all</button>
+    </div>
+
     <div id="map-loader" class="map-loader">
         <div class="loader-spinner"></div>
         <span>Loading colleges...</span>
@@ -417,7 +423,13 @@
             </div>
 
         </div>
-        <button id="copy-favorites-btn" class="copy-list-btn">Copy List</button>
+        <div class="favorites-action-bar">
+            <button type="button" id="share-favorites-btn" class="share-list-btn" title="Copy a shareable link to your favorites list">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                <span>Share Link</span>
+            </button>
+            <button type="button" id="copy-favorites-btn" class="copy-list-btn">Copy List</button>
+        </div>
     </div>
 
 <div id="report-modal" class="modal-overlay">
@@ -448,6 +460,8 @@
             </div>
 
         </div>
+
+        <div id="compare-tray-hint" class="compare-tray-hint hidden">Pick 1 more on the map or Grid</div>
     </div>
 </div>
 

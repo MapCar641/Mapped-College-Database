@@ -5,7 +5,7 @@ let currentPhotos = []; // Stores the current college's photos
 let currentPhotoIndex = 0; // Tracks which photo number we are on
 // 1. Check screen width to dynamically set the perfect view for Phones vs Laptops
 let screenWidth = window.innerWidth;
-let startZoom = screenWidth <= 1150 ? 3 : 4; // Uses a half-zoom on phones so it isn't too tiny
+let startZoom = screenWidth <= 1150 ? 3 : 4.5; // Uses a half-zoom on phones so it isn't too tiny
 let startCenter = screenWidth <= 1150 ? [39.5, -96.0] : [37.8, -96.0]; // Pushes the center slightly north on phones
 
 // 2. Initialize the map and center it perfectly
@@ -104,6 +104,10 @@ Papa.parse("colleges.csv", {
         buildTypeDropdown();   // NEW
         buildHBCUDropdown();
         buildAthleticDropdown();
+
+        if (typeof importSharedFavoritesFromURL === 'function') {
+            importSharedFavoritesFromURL();
+        }
 
         drawPins(allColleges, true);
 
@@ -458,7 +462,7 @@ document.getElementById('reset-search-btn').addEventListener('click', function()
     document.getElementById('college-search').value = '';
     
     // Zoom the map back out to view the whole US
-    map.flyTo([37.8, -96.0], 4);
+    map.flyTo(startCenter, startZoom);
     
     // Close the side panel
     document.getElementById('side-panel').classList.remove('open');
@@ -993,6 +997,22 @@ function applyFilters() {
     toggleActive('acceptance-dropdown-btn', minAcceptance > 1 || maxAcceptance < 100);
     toggleActive('type-dropdown-btn', selectedType.length > 0);
     toggleActive('mobile-filter-toggle', selectedGender.length > 0 || selectedHBCU.length > 0 || selectedAthletic.length > 0);
+    
+    const activeFilterCount =
+        (selectedStates.length > 0 ? 1 : 0) +
+        (selectedSettings.length > 0 ? 1 : 0) +
+        (selectedSizes.length > 0 ? 1 : 0) +
+        (selectedAid.length > 0 ? 1 : 0) +
+        (minAcceptance > 1 || maxAcceptance < 100 ? 1 : 0) +
+        (selectedGender.length > 0 ? 1 : 0) +
+        (selectedType.length > 0 ? 1 : 0) +
+        (selectedHBCU.length > 0 ? 1 : 0) +
+        (selectedAthletic.length > 0 ? 1 : 0) +
+        (isFavoritesOnlyMode() ? 1 : 0);
+
+    if (typeof updateActiveFilterIndicators === 'function') {
+        updateActiveFilterIndicators(activeFilterCount, filteredColleges.length);
+    }
 }
 
 // --- SMART MENU OPENING AND CLOSING LOGIC ---
@@ -1031,29 +1051,31 @@ window.addEventListener('click', function(event) {
         closeAllDropdowns();
     }
 });
-// --- UPGRADED FAVORITES & DRAG/DROP LOGIC ---
 
-let draggedCard = null; // Keeps track of what is being dragged
+// ==========================================
+// --- CROSS-PLATFORM FAVORITES DRAG & DROP ---
+// ==========================================
+let draggedCard = null;
+let favDragState = null;
 
 // 1. Listen for clicks on the heart button in the Side Panel
 document.getElementById('panel-favorite-btn').addEventListener('click', function() {
     if (!currentlyOpenCollege) return;
-    
+
     let collegeName = currentlyOpenCollege.Name;
     let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
-    
+
     let existingIndex = favorites.findIndex(fav => fav.name === collegeName);
-    
+
     if (existingIndex !== -1) {
         favorites.splice(existingIndex, 1);
     } else {
         favorites.push({ name: collegeName, category: 'target' });
     }
-    
+
     localStorage.setItem('myFavoriteColleges', JSON.stringify(favorites));
     checkFavoriteStatus();
-    
-    // THE FIX: Instantly redraw the favorites list in the background so it's perfectly live!
+
     if (typeof renderFavoritesList === 'function') {
         renderFavoritesList();
     }
@@ -1066,9 +1088,9 @@ function checkFavoriteStatus() {
     let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
     let heartIcon = document.getElementById('panel-heart-icon');
     if (!heartIcon) return;
-    
+
     let isFav = favorites.some(fav => fav.name === currentlyOpenCollege.Name);
-    
+
     if (isFav) {
         heartIcon.setAttribute('fill', '#111111');
         heartIcon.setAttribute('stroke', '#111111');
@@ -1089,78 +1111,13 @@ document.getElementById('close-favorites').addEventListener('click', function() 
     document.getElementById('favorites-panel').classList.remove('open');
 });
 
-// 5. Build the Picture Cards AND Setup Drag/Drop
-function renderFavoritesList() {
-    document.querySelector('#zone-reach .zone-content').innerHTML = "";
-    document.querySelector('#zone-target .zone-content').innerHTML = "";
-    document.querySelector('#zone-safety .zone-content').innerHTML = "";
-    
-    let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
-    
-    if (favorites.length === 0) {
-        document.querySelector('#zone-target .zone-content').innerHTML = "<p style='text-align:center; color:#666;'>You haven't saved any colleges yet!</p>";
-        return;
-    }
-    
-    favorites.forEach(favObj => {
-        let collegeName = favObj.name;
-        let category = favObj.category || 'target'; 
-        
-        let collegeData = allColleges.find(c => c.Name === collegeName);
-        
-        if (collegeData) {
-            let photoUrl = collegeData['Photo 1'] || "https://via.placeholder.com/60x60?text=No+Photo";
-            let city = collegeData.City || "";
-            let state = collegeData.State || "";
-
-            let card = document.createElement('div');
-            card.className = "fav-card";
-            card.setAttribute('draggable', 'true'); 
-            card.setAttribute('data-name', collegeName); 
-            
-            card.innerHTML = `
-                <img src="${photoUrl}" alt="${collegeName}">
-                <div class="fav-card-info">
-                    <h3>${collegeName}</h3>
-                    <p>${city}, ${state}</p>
-                </div>
-            `;
-            
-            card.addEventListener('dragstart', function() {
-                draggedCard = card;
-                setTimeout(() => card.classList.add('dragging'), 0);
-            });
-            
-            card.addEventListener('dragend', function() {
-                card.classList.remove('dragging');
-                draggedCard = null;
-            });
-            
-            // If clicked (not dragged), fly to map
-            card.addEventListener('click', function() {
-                // Prevent map flyTo if the user was just dragging it
-                if (!card.classList.contains('dragging')) {
-                    map.flyTo([collegeData.Latitude, collegeData.Longitude], 15);
-                    openPanel(collegeData);
-                }
-            });
-            
-            let targetZone = document.querySelector(`#zone-${category} .zone-content`);
-            if (targetZone) targetZone.appendChild(card);
-        }
-    });
-
-    setupDropZones();
-}
-
-// 6. Calculates which card your mouse is currently hovering over
 function getDragAfterElement(container, y) {
-    const draggableElements = [...container.querySelectorAll('.fav-card:not(.dragging)')];
+    const draggableElements = [...container.querySelectorAll('.fav-card:not(.dragging):not(.fav-drag-ghost)')];
 
     return draggableElements.reduce((closest, child) => {
         const box = child.getBoundingClientRect();
         const offset = y - box.top - box.height / 2;
-        
+
         if (offset < 0 && offset > closest.offset) {
             return { offset: offset, element: child };
         } else {
@@ -1169,38 +1126,264 @@ function getDragAfterElement(container, y) {
     }, { offset: Number.NEGATIVE_INFINITY }).element;
 }
 
-// 7. Logic for the Drop Zones (DYNAMIC SORTING)
-function setupDropZones() {
-    const zones = document.querySelectorAll('.category-zone');
-    
-    zones.forEach(zone => {
-        const zoneContent = zone.querySelector('.zone-content');
+function findZoneForDragPoint(clientX, clientY) {
+    const zones = [...document.querySelectorAll('.category-zone')];
+    if (zones.length === 0) return null;
 
-        zone.addEventListener('dragover', e => {
-            e.preventDefault(); 
-            zone.classList.add('drag-over');
+    // Direct hit test first
+    for (const zone of zones) {
+        const rect = zone.getBoundingClientRect();
+        if (clientY >= rect.top && clientY <= rect.bottom && clientX >= rect.left - 20 && clientX <= rect.right + 20) {
+            return zone;
+        }
+    }
 
-            const afterElement = getDragAfterElement(zoneContent, e.clientY);
-            
-            if (afterElement == null) {
-                zoneContent.appendChild(draggedCard); 
+    // If hovering above Reach (e.g., over the color legend/header while auto-scrolling up), pick Reach
+    const firstRect = zones[0].getBoundingClientRect();
+    if (clientY < firstRect.top) return zones[0];
+
+    // If below Safety, pick Safety
+    const lastRect = zones[zones.length - 1].getBoundingClientRect();
+    if (clientY > lastRect.bottom) return zones[zones.length - 1];
+
+    // Nearest zone fallback
+    return zones.reduce((best, zone) => {
+        const r = zone.getBoundingClientRect();
+        const center = (r.top + r.bottom) / 2;
+        const dist = Math.abs(clientY - center);
+        return (!best || dist < best.dist) ? { zone, dist } : best;
+    }, null)?.zone || null;
+}
+
+function stopFavoritesAutoScroll() {
+    const listEl = document.getElementById('favorites-list');
+    if (favDragState && favDragState.rafId) {
+        cancelAnimationFrame(favDragState.rafId);
+        favDragState.rafId = null;
+    }
+    if (listEl) {
+        listEl.classList.remove('drag-scrolling-top', 'drag-scrolling-bottom');
+    }
+}
+
+function updateFavoritesDragPosition(clientX, clientY) {
+    if (!favDragState) return;
+    favDragState.lastX = clientX;
+    favDragState.lastY = clientY;
+
+    const { ghost, offsetX, offsetY } = favDragState;
+    if (ghost) {
+        ghost.style.left = `${clientX - offsetX}px`;
+        ghost.style.top = `${clientY - offsetY}px`;
+    }
+
+    const listEl = document.getElementById('favorites-list');
+    const panelEl = document.getElementById('favorites-panel');
+    const zones = [...document.querySelectorAll('.category-zone')];
+
+    // Highlight active zone
+    const targetZone = findZoneForDragPoint(clientX, clientY);
+    zones.forEach(z => z.classList.toggle('drag-target-zone', z === targetZone));
+
+    // Reorder cards live inside the hovered zone (moving other colleges out of the way)
+    if (targetZone && favDragState.sourceCard) {
+        const zoneContent = targetZone.querySelector('.zone-content');
+        if (zoneContent) {
+            const afterEl = getDragAfterElement(zoneContent, clientY);
+            if (afterEl == null) {
+                if (zoneContent.lastElementChild !== favDragState.sourceCard) {
+                    zoneContent.appendChild(favDragState.sourceCard);
+                }
+            } else if (afterEl !== favDragState.sourceCard && zoneContent.children[Array.from(zoneContent.children).indexOf(afterEl) - 1] !== favDragState.sourceCard) {
+                zoneContent.insertBefore(favDragState.sourceCard, afterEl);
+            }
+        }
+    }
+
+    // Auto-scroll when hovering near the top (including overlapping the color legend/header) or bottom
+    if (!listEl) return;
+    const listRect = listEl.getBoundingClientRect();
+    const panelRect = panelEl ? panelEl.getBoundingClientRect() : listRect;
+
+    // Top trigger extends above #favorites-list into the color legend/header so dragging to Reach scrolls up easily
+    const topZoneEdge = Math.max(panelRect.top + 12, listRect.top - 90);
+    const topHotzone = listRect.top + 64;
+    const bottomHotzone = listRect.bottom - 64;
+
+    let scrollDelta = 0;
+    listEl.classList.remove('drag-scrolling-top', 'drag-scrolling-bottom');
+
+    if (clientY <= topHotzone && listEl.scrollTop > 0) {
+        const depth = Math.min(1, Math.max(0.2, (topHotzone - clientY) / Math.max(1, topHotzone - topZoneEdge)));
+        scrollDelta = -Math.round(5 + depth * 15);
+        listEl.classList.add('drag-scrolling-top');
+    } else if (clientY >= bottomHotzone && listEl.scrollTop < (listEl.scrollHeight - listEl.clientHeight)) {
+        const depth = Math.min(1, Math.max(0.2, (clientY - bottomHotzone) / 70));
+        scrollDelta = Math.round(5 + depth * 15);
+        listEl.classList.add('drag-scrolling-bottom');
+    }
+
+    favDragState.scrollDelta = scrollDelta;
+
+    if (scrollDelta !== 0 && !favDragState.rafId) {
+        const stepScroll = () => {
+            if (!favDragState || !favDragState.scrollDelta) {
+                if (favDragState) favDragState.rafId = null;
+                return;
+            }
+            const prevTop = listEl.scrollTop;
+            listEl.scrollTop += favDragState.scrollDelta;
+
+            if (listEl.scrollTop !== prevTop) {
+                const z = findZoneForDragPoint(favDragState.lastX, favDragState.lastY);
+                if (z && favDragState.sourceCard) {
+                    const zc = z.querySelector('.zone-content');
+                    const afterEl = getDragAfterElement(zc, favDragState.lastY);
+                    if (afterEl == null) zc.appendChild(favDragState.sourceCard);
+                    else if (afterEl !== favDragState.sourceCard) zc.insertBefore(favDragState.sourceCard, afterEl);
+                }
+                favDragState.rafId = requestAnimationFrame(stepScroll);
             } else {
-                zoneContent.insertBefore(draggedCard, afterElement); 
+                favDragState.rafId = null;
             }
-        });
-        
-        zone.addEventListener('dragleave', () => {
-            zone.classList.remove('drag-over');
-        });
-        
-        zone.addEventListener('drop', e => {
-            e.preventDefault();
-            zone.classList.remove('drag-over');
-            
-            if (draggedCard) {
-                saveNewFavoritesOrder();
-            }
-        });
+        };
+        favDragState.rafId = requestAnimationFrame(stepScroll);
+    }
+}
+
+function finishFavoritesDrag(commitSave) {
+    if (!favDragState) return;
+    stopFavoritesAutoScroll();
+
+    const { sourceCard, ghost, moved } = favDragState;
+    if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    if (sourceCard) {
+        sourceCard.classList.remove('dragging', 'drag-source-hidden');
+        if (moved) {
+            sourceCard.dataset.justDragged = 'true';
+            setTimeout(() => { delete sourceCard.dataset.justDragged; }, 120);
+        }
+    }
+
+    document.querySelectorAll('.category-zone').forEach(z => z.classList.remove('drag-target-zone'));
+    document.body.classList.remove('favorites-dragging');
+
+    window.removeEventListener('pointermove', onFavoritesPointerMove);
+    window.removeEventListener('pointerup', onFavoritesPointerUp);
+    window.removeEventListener('pointercancel', onFavoritesPointerCancel);
+
+    draggedCard = null;
+    favDragState = null;
+
+    if (commitSave && moved) {
+        saveNewFavoritesOrder();
+    }
+}
+
+function onFavoritesPointerMove(e) {
+    if (!favDragState) return;
+    const dx = e.clientX - favDragState.startX;
+    const dy = e.clientY - favDragState.startY;
+
+    if (!favDragState.moved && Math.hypot(dx, dy) < 7) return;
+
+    if (!favDragState.moved) {
+        favDragState.moved = true;
+        document.body.classList.add('favorites-dragging');
+        favDragState.sourceCard.classList.add('dragging', 'drag-source-hidden');
+
+        const rect = favDragState.sourceCard.getBoundingClientRect();
+        const ghost = favDragState.sourceCard.cloneNode(true);
+        ghost.classList.add('fav-drag-ghost');
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        ghost.style.left = `${rect.left}px`;
+        ghost.style.top = `${rect.top}px`;
+        document.body.appendChild(ghost);
+        favDragState.ghost = ghost;
+    }
+
+    if (e.cancelable) e.preventDefault();
+    updateFavoritesDragPosition(e.clientX, e.clientY);
+}
+
+function onFavoritesPointerUp() {
+    finishFavoritesDrag(true);
+}
+
+function onFavoritesPointerCancel() {
+    finishFavoritesDrag(false);
+}
+
+// 5. Build the Picture Cards AND Setup Cross-Platform Pointer Drag/Drop
+function renderFavoritesList() {
+    document.querySelector('#zone-reach .zone-content').innerHTML = "";
+    document.querySelector('#zone-target .zone-content').innerHTML = "";
+    document.querySelector('#zone-safety .zone-content').innerHTML = "";
+
+    let favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+
+    if (favorites.length === 0) {
+        document.querySelector('#zone-target .zone-content').innerHTML = "<p style='text-align:center; color:#666;'>You haven't saved any colleges yet!</p>";
+        return;
+    }
+
+    favorites.forEach(favObj => {
+        let collegeName = favObj.name;
+        let category = favObj.category || 'target';
+
+        let collegeData = allColleges.find(c => c.Name === collegeName);
+
+        if (collegeData) {
+            let photoUrl = collegeData['Photo 1'] || "https://via.placeholder.com/60x60?text=No+Photo";
+            let city = collegeData.City || "";
+            let state = collegeData.State || "";
+
+            let card = document.createElement('div');
+            card.className = "fav-card";
+            card.setAttribute('draggable', 'false');
+            card.setAttribute('data-name', collegeName);
+
+            card.innerHTML = `
+                <img src="${photoUrl}" alt="${collegeName}">
+                <div class="fav-card-info">
+                    <h3>${collegeName}</h3>
+                    <p>${city}, ${state}</p>
+                </div>
+            `;
+
+            card.addEventListener('pointerdown', function(e) {
+                if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                const rect = card.getBoundingClientRect();
+                draggedCard = card;
+                favDragState = {
+                    sourceCard: card,
+                    ghost: null,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    lastX: e.clientX,
+                    lastY: e.clientY,
+                    offsetX: e.clientX - rect.left,
+                    offsetY: e.clientY - rect.top,
+                    moved: false,
+                    scrollDelta: 0,
+                    rafId: null
+                };
+
+                window.addEventListener('pointermove', onFavoritesPointerMove, { passive: false });
+                window.addEventListener('pointerup', onFavoritesPointerUp);
+                window.addEventListener('pointercancel', onFavoritesPointerCancel);
+            });
+
+            card.addEventListener('click', function() {
+                if (card.dataset.justDragged === 'true') return;
+                map.flyTo([collegeData.Latitude, collegeData.Longitude], 15);
+                openPanel(collegeData);
+            });
+
+            let targetZone = document.querySelector(`#zone-${category} .zone-content`);
+            if (targetZone) targetZone.appendChild(card);
+        }
     });
 }
 
@@ -1208,17 +1391,17 @@ function setupDropZones() {
 function saveNewFavoritesOrder() {
     let newFavoritesList = [];
     const zones = document.querySelectorAll('.category-zone');
-    
+
     zones.forEach(zone => {
         let category = zone.getAttribute('data-category');
         let cards = zone.querySelectorAll('.fav-card');
-        
+
         cards.forEach(card => {
             let name = card.getAttribute('data-name');
             newFavoritesList.push({ name: name, category: category });
         });
     });
-    
+
     localStorage.setItem('myFavoriteColleges', JSON.stringify(newFavoritesList));
     applyFilters();
 }
@@ -1289,20 +1472,30 @@ if (tileBtn) {
 // 2. Render the Grid dynamically based on active filters
 function renderTileView(collegesToRender) {
     const grid = document.getElementById('tile-grid');
+    if (!grid) return;
     grid.innerHTML = ""; // Clear old tiles
-    
+
+    const pinIconSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
+
     collegesToRender.forEach(college => {
         let tile = document.createElement('div');
         tile.className = "college-tile";
-        
+
         let photoUrl = college['Photo 1'] || "https://via.placeholder.com/300x200?text=No+Photo";
         let city = college.City || "City";
         let state = college.State || "State";
         let acceptance = college['Acceptance Rate'] || "N/A";
         let type = college['Public or Private'] || "N/A";
-        
+        let shortDist = typeof getShortDistanceLabel === 'function' ? getShortDistanceLabel(college) : '';
+        let distanceBadgeHTML = shortDist
+            ? `<span class="tile-distance-badge">${pinIconSvg}<span>${shortDist}</span></span>`
+            : '';
+
         tile.innerHTML = `
-            <img src="${photoUrl}" alt="${college.Name}">
+            <div class="tile-img-wrap">
+                <img src="${photoUrl}" alt="${college.Name}">
+                ${distanceBadgeHTML}
+            </div>
             <div class="college-tile-info">
                 <div>
                     <h3>${college.Name}</h3>
@@ -1311,14 +1504,12 @@ function renderTileView(collegesToRender) {
                 <p>Acceptance: ${acceptance} • ${type}</p>
             </div>
         `;
-        
-        // Connect the tile directly to your existing side-panel logic!
+
+        // Connect the tile directly to your existing side-panel logic
         tile.addEventListener('click', function() {
             openPanel(college);
-            // Optional: You can add logic here to jump the map to this college 
-            // behind the scenes: map.flyTo([college.Latitude, college.Longitude], 15);
         });
-        
+
         grid.appendChild(tile);
     });
 }
@@ -1786,6 +1977,11 @@ function updateCompareTrayUI() {
     const hasAny = collegesToCompare.length > 0;
     tray.classList.toggle('show-tray', hasAny);
     document.body.classList.toggle('compare-tray-active', hasAny);
+
+    const trayHint = document.getElementById('compare-tray-hint');
+    if (trayHint) {
+        trayHint.classList.toggle('hidden', collegesToCompare.length !== 1);
+    }
 
     // Update the two little squares
     for (let i = 0; i < 2; i++) {
@@ -2322,21 +2518,39 @@ if (searchBarInput && searchSuggestionsBox) {
 // ==========================================
 // --- TOAST NOTIFICATION HELPER ---
 // ==========================================
-function showToast(message) {
+function showToast(message, options = {}) {
     const container = document.getElementById('toast-container');
     if (!container) return;
 
     const toast = document.createElement('div');
     toast.className = 'toast-message';
-    toast.innerText = message;
-    container.appendChild(toast);
 
-    requestAnimationFrame(() => toast.classList.add('show'));
+    const textSpan = document.createElement('span');
+    textSpan.innerText = message;
+    toast.appendChild(textSpan);
 
-    setTimeout(() => {
+    const dismiss = () => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 250);
-    }, 3200);
+    };
+
+    if (options.actionText && typeof options.onAction === 'function') {
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.className = 'toast-action-btn';
+        actionBtn.innerText = options.actionText;
+        actionBtn.addEventListener('click', () => {
+            options.onAction();
+            dismiss();
+        });
+        toast.appendChild(actionBtn);
+    }
+
+    container.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+
+    const duration = options.duration || (options.actionText ? 5200 : 3200);
+    setTimeout(dismiss, duration);
 }
 
 // ==========================================
@@ -2543,6 +2757,9 @@ if (compareModalWatcherEl || compareTrayWatcherEl) {
     // Clicking the X on the Compare panel closes it AND removes both colleges from Compare
     if (closeCompareBtnEl) {
         closeCompareBtnEl.addEventListener('click', () => {
+            const clearedBackup = (typeof collegesToCompare !== 'undefined' && Array.isArray(collegesToCompare))
+                ? [...collegesToCompare]
+                : [];
             if (typeof collegesToCompare !== 'undefined' && Array.isArray(collegesToCompare)) {
                 collegesToCompare.length = 0;
             }
@@ -2568,6 +2785,20 @@ if (compareModalWatcherEl || compareTrayWatcherEl) {
             clearComparePins();
             lastStateKey = '';
             map.flyTo(startCenter, startZoom);
+
+            if (clearedBackup.length > 0) {
+                showToast("Comparison cleared.", {
+                    actionText: "Undo",
+                    onAction: () => {
+                        collegesToCompare.length = 0;
+                        clearedBackup.forEach(c => collegesToCompare.push(c));
+                        updateCompareTrayUI();
+                        if (collegesToCompare.length === 2) {
+                            renderCompareModal();
+                        }
+                    }
+                });
+            }
         });
     }
 
@@ -2702,6 +2933,16 @@ function getDistanceText(college) {
     return `Distance from Home: ${formatted}`;
 }
 
+function getShortDistanceLabel(college) {
+    if (!userHomeLocation || !college || !college.Latitude || !college.Longitude) return '';
+    const lat = parseFloat(college.Latitude);
+    const lon = parseFloat(college.Longitude);
+    if (isNaN(lat) || isNaN(lon)) return '';
+
+    const miles = calculateDistanceMiles(userHomeLocation.lat, userHomeLocation.lon, lat, lon);
+    return miles < 1 ? '< 1 mi away' : `${Math.round(miles).toLocaleString()} mi away`;
+}
+
 function refreshOpenPanelsForDistance() {
     const sidePanel = document.getElementById('side-panel');
     if (sidePanel && sidePanel.classList.contains('open') && currentlyOpenCollege) {
@@ -2711,6 +2952,11 @@ function refreshOpenPanelsForDistance() {
     const compareModal = document.getElementById('compare-modal');
     if (compareModal && compareModal.classList.contains('show') && collegesToCompare.length === 2) {
         renderCompareModal();
+    }
+
+    const tilePanelEl = document.getElementById('tile-view-panel');
+    if (tilePanelEl && tilePanelEl.classList.contains('active') && typeof renderTileView === 'function') {
+        renderTileView(currentFilteredColleges);
     }
 }
 
@@ -3503,4 +3749,317 @@ updateSuperNavLayout();
 window.addEventListener('resize', updateSuperNavLayout);
 if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(updateSuperNavLayout);
+}
+
+// ==========================================
+// --- MOBILE OVERLAY & ROTATION ERGONOMICS ---
+// ==========================================
+function syncMobileOverlayState() {
+    const sidePanelEl = document.getElementById('side-panel');
+    const favPanelEl = document.getElementById('favorites-panel');
+    const filterPanelEl = document.getElementById('filter-panel');
+
+    const isSideOpen = Boolean(sidePanelEl && sidePanelEl.classList.contains('open'));
+    const isFavOpen = Boolean(favPanelEl && favPanelEl.classList.contains('open'));
+    const isFilterOpen = Boolean(filterPanelEl && filterPanelEl.classList.contains('open'));
+
+    const anyPanelOpen = isSideOpen || isFavOpen || isFilterOpen;
+    const blockingPanelOpen = isFavOpen || isFilterOpen;
+
+    document.body.classList.toggle('mobile-panel-open', anyPanelOpen);
+    document.body.classList.toggle('mobile-blocking-panel-open', blockingPanelOpen);
+
+    // Close the History popup automatically if a full-screen panel opens on phones
+    if (anyPanelOpen && window.innerWidth <= 850) {
+        const histPanel = document.getElementById('history-panel');
+        if (histPanel) histPanel.classList.remove('show');
+    }
+}
+
+const mobileOverlayObserver = new MutationObserver(syncMobileOverlayState);
+['side-panel', 'favorites-panel', 'filter-panel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        mobileOverlayObserver.observe(el, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+    }
+});
+syncMobileOverlayState();
+
+// Keep Leaflet tiles and compare pins properly framed after rotating a phone
+let orientationResizeTimer = null;
+function handleViewportRotation() {
+    clearTimeout(orientationResizeTimer);
+    orientationResizeTimer = setTimeout(() => {
+        if (typeof map !== 'undefined' && map) {
+            map.invalidateSize();
+        }
+        syncMobileOverlayState();
+    }, 180);
+}
+
+window.addEventListener('orientationchange', handleViewportRotation);
+window.addEventListener('resize', handleViewportRotation);
+
+// ==========================================
+// --- ACTIVE FILTER BAR & QUICK CLEAR ---
+// ==========================================
+function updateActiveFilterIndicators(activeCount, matchCount) {
+    const badge = document.getElementById('filter-count-badge');
+    const bar = document.getElementById('active-filter-bar');
+    const summary = document.getElementById('active-filter-summary');
+
+    if (badge) {
+        badge.innerText = String(activeCount);
+        badge.classList.toggle('hidden', activeCount === 0);
+    }
+
+    if (bar && summary) {
+        if (activeCount > 0) {
+            const filterWord = activeCount === 1 ? 'filter' : 'filters';
+            const collegeWord = matchCount === 1 ? 'college' : 'colleges';
+            summary.innerText = `${activeCount} active ${filterWord} • ${matchCount} ${collegeWord}`;
+            bar.classList.remove('hidden');
+        } else {
+            bar.classList.add('hidden');
+        }
+    }
+}
+
+const quickClearFiltersBtn = document.getElementById('quick-clear-filters-btn');
+if (quickClearFiltersBtn) {
+    quickClearFiltersBtn.addEventListener('click', () => {
+        const favOnlyCb = document.getElementById('favorites-only-checkbox');
+        if (favOnlyCb && favOnlyCb.checked) {
+            favOnlyCb.checked = false;
+        }
+        const resetAllBtn = document.getElementById('reset-all-filters-btn');
+        if (resetAllBtn) {
+            resetAllBtn.click();
+        } else {
+            applyFilters();
+        }
+    });
+}
+
+// ==========================================
+// --- KEYBOARD (ESC) & ARIA-EXPANDED SYNC ---
+// ==========================================
+function syncAriaExpandedStates() {
+    const pairs = [
+        ['state-dropdown-btn', 'state-dropdown-content', 'show'],
+        ['setting-dropdown-btn', 'setting-dropdown-content', 'show'],
+        ['size-dropdown-btn', 'size-dropdown-content', 'show'],
+        ['aid-dropdown-btn', 'aid-dropdown-content', 'show'],
+        ['acceptance-dropdown-btn', 'acceptance-dropdown-content', 'show'],
+        ['type-dropdown-btn', 'type-dropdown-content', 'show'],
+        ['nav-location-btn', 'location-popover', 'show'],
+        ['mobile-nav-toggle', 'super-nav-links', 'open'],
+        ['mobile-filter-toggle', 'filter-panel', 'open'],
+        ['history-toggle-btn', 'history-panel', 'show'],
+        ['nav-favorites-btn', 'favorites-panel', 'open']
+    ];
+
+    pairs.forEach(([btnId, targetId, activeClass]) => {
+        const btn = document.getElementById(btnId);
+        const target = document.getElementById(targetId);
+        if (btn && target) {
+            btn.setAttribute('aria-expanded', String(target.classList.contains(activeClass)));
+        }
+    });
+}
+
+const ariaObserver = new MutationObserver(syncAriaExpandedStates);
+[
+    'state-dropdown-content',
+    'setting-dropdown-content',
+    'size-dropdown-content',
+    'aid-dropdown-content',
+    'acceptance-dropdown-content',
+    'type-dropdown-content',
+    'location-popover',
+    'super-nav-links',
+    'filter-panel',
+    'history-panel',
+    'favorites-panel'
+].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        ariaObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+    }
+});
+syncAriaExpandedStates();
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+
+    // 1. Report modal
+    const reportEl = document.getElementById('report-modal');
+    if (reportEl && reportEl.style.display === 'flex') {
+        reportEl.style.display = 'none';
+        return;
+    }
+
+    // 2. Location popover
+    const locPopover = document.getElementById('location-popover');
+    if (locPopover && locPopover.classList.contains('show')) {
+        locPopover.classList.remove('show');
+        locPopover.setAttribute('aria-hidden', 'true');
+        if (typeof hideLocationSuggestions === 'function') hideLocationSuggestions();
+        return;
+    }
+
+    // 3. Search suggestions
+    const searchSugg = document.getElementById('search-suggestions');
+    if (searchSugg && searchSugg.classList.contains('show')) {
+        if (typeof hideSearchSuggestions === 'function') hideSearchSuggestions();
+        return;
+    }
+
+    // 4. Any open desktop filter dropdown
+    const openDropdown = document.querySelector('.dropdown-content.show');
+    if (openDropdown) {
+        if (typeof closeAllDropdowns === 'function') closeAllDropdowns();
+        return;
+    }
+
+    // 5. Hamburger nav menu
+    const navLinksEl = document.getElementById('super-nav-links');
+    if (navLinksEl && navLinksEl.classList.contains('open')) {
+        navLinksEl.classList.remove('open');
+        return;
+    }
+
+    // 6. Recent History popup
+    const histEl = document.getElementById('history-panel');
+    if (histEl && histEl.classList.contains('show')) {
+        histEl.classList.remove('show');
+        return;
+    }
+
+    // 7. Filter panel
+    const filtEl = document.getElementById('filter-panel');
+    if (filtEl && filtEl.classList.contains('open')) {
+        filtEl.classList.remove('open');
+        return;
+    }
+
+    // 8. Favorites panel
+    const favEl = document.getElementById('favorites-panel');
+    if (favEl && favEl.classList.contains('open')) {
+        favEl.classList.remove('open');
+        return;
+    }
+
+    // 9. College side panel
+    const sideEl = document.getElementById('side-panel');
+    if (sideEl && sideEl.classList.contains('open')) {
+        const closeBtn = document.getElementById('close-panel');
+        if (closeBtn) closeBtn.click();
+        return;
+    }
+
+    // 10. Compare modal (exit map-peek first on phones, otherwise close)
+    const compEl = document.getElementById('compare-modal');
+    if (compEl && compEl.classList.contains('show')) {
+        if (compEl.classList.contains('map-peek')) {
+            compEl.classList.remove('map-peek');
+            if (typeof updateMobileMapToggleLabel === 'function') updateMobileMapToggleLabel(false);
+        } else {
+            const closeComp = document.getElementById('close-compare-btn');
+            if (closeComp) closeComp.click();
+        }
+    }
+});
+
+// ==========================================
+// --- SHAREABLE FAVORITES LINK ---
+// ==========================================
+const shareFavoritesBtn = document.getElementById('share-favorites-btn');
+if (shareFavoritesBtn) {
+    shareFavoritesBtn.addEventListener('click', () => {
+        const favorites = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+        if (favorites.length === 0) {
+            showToast("Add colleges to your favorites before sharing.");
+            return;
+        }
+
+        const tiers = { reach: [], target: [], safety: [] };
+        favorites.forEach(fav => {
+            const name = typeof fav === 'string' ? fav : fav.name;
+            const cat = (typeof fav === 'string' ? 'target' : (fav.category || 'target')).toLowerCase();
+            if (name && tiers[cat]) tiers[cat].push(name);
+        });
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete('r');
+        url.searchParams.delete('t');
+        url.searchParams.delete('s');
+        if (tiers.reach.length) url.searchParams.set('r', tiers.reach.join('|'));
+        if (tiers.target.length) url.searchParams.set('t', tiers.target.join('|'));
+        if (tiers.safety.length) url.searchParams.set('s', tiers.safety.join('|'));
+
+        const shareUrl = url.toString();
+        navigator.clipboard.writeText(shareUrl).then(() => {
+            showToast("Shareable favorites link copied.");
+        }).catch(() => {
+            showToast("Could not copy link automatically.");
+        });
+    });
+}
+
+function importSharedFavoritesFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const paramMap = [
+        ['r', 'reach'],
+        ['t', 'target'],
+        ['s', 'safety']
+    ];
+
+    const incoming = [];
+    paramMap.forEach(([key, category]) => {
+        const raw = params.get(key);
+        if (!raw) return;
+        raw.split('|').forEach(name => {
+            const trimmed = name.trim();
+            if (trimmed && allColleges.some(c => c.Name === trimmed)) {
+                incoming.push({ name: trimmed, category });
+            }
+        });
+    });
+
+    if (incoming.length === 0) return;
+
+    const existing = JSON.parse(localStorage.getItem('myFavoriteColleges')) || [];
+    const existingNames = new Set(existing.map(f => (typeof f === 'string' ? f : f.name)));
+    let addedCount = 0;
+
+    incoming.forEach(item => {
+        if (!existingNames.has(item.name)) {
+            existing.push(item);
+            existingNames.add(item.name);
+            addedCount++;
+        }
+    });
+
+    localStorage.setItem('myFavoriteColleges', JSON.stringify(existing));
+
+    // Clean the query parameters so refreshing doesn't re-trigger the import
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete('r');
+    cleanUrl.searchParams.delete('t');
+    cleanUrl.searchParams.delete('s');
+    window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.hash);
+
+    if (typeof renderFavoritesList === 'function') renderFavoritesList();
+    const favPanel = document.getElementById('favorites-panel');
+    if (favPanel) favPanel.classList.add('open');
+
+    if (addedCount > 0) {
+        showToast(`Loaded ${addedCount} shared ${addedCount === 1 ? 'college' : 'colleges'} into Favorites.`);
+    } else {
+        showToast("All shared colleges are already in your Favorites.");
+    }
 }
